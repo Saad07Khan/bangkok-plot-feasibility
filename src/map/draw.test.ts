@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GeoJSONStoreFeatures, TerraDrawEventListeners } from 'terra-draw'
 import { appStore } from '../state/store'
 import { createDrawing, ringFromGeoJSON, validatePlot } from './draw'
@@ -15,10 +15,23 @@ const fake = vi.hoisted(() => ({
   change: undefined as TerraDrawEventListeners['change'] | undefined,
   finish: undefined as TerraDrawEventListeners['finish'] | undefined,
   mode: 'polygon',
+  select: undefined as TerraDrawEventListeners['select'] | undefined,
+  deselect: undefined as TerraDrawEventListeners['deselect'] | undefined,
+  modes: [] as string[],
+  rejectAdd: false,
 }))
 vi.mock('terra-draw', async (original) => ({
   ...(await original<typeof import('terra-draw')>()),
   TerraDraw: class {
+    constructor(options: { modes: { mode: string }[] }) {
+      fake.modes = options.modes.map((mode) => mode.mode)
+    }
+    addFeatures = (features: GeoJSONStoreFeatures[]) => {
+      if (fake.rejectAdd) return features.map((feature) => ({ id: feature.id, valid: false }))
+      fake.features.push(...features)
+      return features.map((feature) => ({ id: feature.id, valid: true }))
+    }
+    deselectFeature = (id: string | number) => fake.deselect?.(id)
     start = fake.start
     stop = fake.stop
     setMode = (mode: string) => {
@@ -26,7 +39,10 @@ vi.mock('terra-draw', async (original) => ({
       fake.setMode(mode)
     }
     getMode = () => fake.mode
-    selectFeature = fake.selectFeature
+    selectFeature = (id: string | number) => {
+      fake.selectFeature(id)
+      fake.select?.(id)
+    }
     getSnapshot = () => fake.features
     getSnapshotFeature = (id: string | number) => fake.features.find((feature) => feature.id === id)
     removeFeatures = (ids: (string | number)[]) => {
@@ -35,10 +51,14 @@ vi.mock('terra-draw', async (original) => ({
     }
     on(
       event: string,
-      callback: TerraDrawEventListeners['change'] & TerraDrawEventListeners['finish'],
+      callback: TerraDrawEventListeners['change'] &
+        TerraDrawEventListeners['finish'] &
+        TerraDrawEventListeners['select'],
     ) {
       if (event === 'change') fake.change = callback
       if (event === 'finish') fake.finish = callback
+      if (event === 'select') fake.select = callback
+      if (event === 'deselect') fake.deselect = callback
     }
     off() {}
   },
@@ -70,14 +90,27 @@ function fakeMap() {
   }
   return { map, load: () => listeners.forEach((callback) => callback()), listeners }
 }
+const controllers: ReturnType<typeof createDrawing>[] = []
+afterEach(() => {
+  controllers.splice(0).forEach((controller) => controller.teardown())
+})
 function mountDrawing(map: ReturnType<typeof fakeMap>['map']) {
   // A real MapLibre map requires WebGL, so this test supplies only the consumed interface.
-  return createDrawing(map, { onValidation: vi.fn() })
+  const controller = createDrawing(map, { onValidation: vi.fn() })
+  controllers.push(controller)
+  return controller
 }
 
 beforeEach(() => {
-  appStore.getState().setPlot(null)
+  appStore.setState({
+    plot: null,
+    pastPlots: [],
+    futurePlots: [],
+    historyRoadKey: null,
+    selectedRoadKey: null,
+  })
   fake.features = []
+  fake.rejectAdd = false
   vi.clearAllMocks()
 })
 
@@ -95,6 +128,8 @@ describe('drawing boundary', () => {
     expect(fake.start).toHaveBeenCalledOnce()
     fake.features = [polygon()]
     fake.change?.(['plot'], 'update')
+    expect(appStore.getState().plot).toBeNull()
+    fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
     expect(appStore.getState().plot?.ring).toEqual(coordinates.slice(0, -1))
     drawing.teardown()
     expect(fake.stop).toHaveBeenCalledOnce()
@@ -112,7 +147,7 @@ describe('drawing boundary', () => {
     mountDrawing(map.map)
     map.load()
     fake.features = [polygon()]
-    fake.change?.(['plot'], 'create')
+    fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
     const ring = appStore.getState().plot?.ring ?? []
     const a = ring[0]
     const b = ring[1]
@@ -128,7 +163,7 @@ describe('drawing boundary', () => {
   it('reports a finished plot so the app can switch to editing', () => {
     const map = fakeMap()
     const onFinish = vi.fn()
-    createDrawing(map.map, { onValidation: vi.fn(), onFinish })
+    controllers.push(createDrawing(map.map, { onValidation: vi.fn(), onFinish }))
     map.load()
     fake.features = [polygon()]
     fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
@@ -139,7 +174,7 @@ describe('drawing boundary', () => {
     mountDrawing(map.map)
     map.load()
     fake.features = [polygon()]
-    fake.change?.(['plot'], 'create')
+    fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
     fake.features = []
     fake.change?.(['plot'], 'delete')
     expect(appStore.getState().plot).toBeNull()
@@ -185,7 +220,7 @@ it('publishes only coherent rings and road keys while splitting an edge', () => 
   mountDrawing(map.map)
   map.load()
   fake.features = [polygon()]
-  fake.change?.(['plot'], 'create')
+  fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
   const ring = appStore.getState().plot?.ring ?? []
   const a = ring[0]
   const b = ring[1]
@@ -213,4 +248,138 @@ it('publishes only coherent rings and road keys while splitting an edge', () => 
   expect(appStore.getState().plot?.roads).toHaveLength(2)
   expect(snapshots.length).toBeGreaterThan(0)
   expect(snapshots.every(Boolean)).toBe(true)
+})
+
+it.each(['rectangle', 'circle', 'freehand'])(
+  'normalizes a finished %s into an editable polygon and restores it without feedback',
+  (mode) => {
+    const map = fakeMap()
+    const drawing = mountDrawing(map.map)
+    map.load()
+    expect(fake.modes).toEqual(
+      expect.arrayContaining(['polygon', 'rectangle', 'circle', 'freehand', 'select']),
+    )
+    const feature = polygon('shape')
+    feature.properties.mode = mode
+    fake.features = [feature]
+    fake.finish?.('shape', { mode, action: 'draw' })
+    expect(appStore.getState().plot?.ring).toEqual(coordinates.slice(0, -1))
+    expect(fake.features.some((feature) => feature.properties.mode === 'polygon')).toBe(true)
+    const historyLength = appStore.getState().pastPlots.length
+    appStore.getState().undoPlot()
+    expect(fake.features.filter((feature) => feature.geometry.type === 'Polygon')).toEqual([])
+    appStore.getState().redoPlot()
+    expect(fake.features.some((feature) => feature.properties.mode === 'polygon')).toBe(true)
+    expect(appStore.getState().pastPlots).toHaveLength(historyLength)
+    drawing.teardown()
+  },
+)
+
+it('cancels an unfinished replacement on Escape or tool switch without history', () => {
+  const map = fakeMap()
+  const drawing = mountDrawing(map.map)
+  map.load()
+  fake.features = [polygon()]
+  fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
+  const before = appStore.getState().plot
+  const history = appStore.getState().pastPlots
+  drawing.setMode('rectangle')
+  const draft = polygon('draft')
+  draft.properties.mode = 'rectangle'
+  fake.features.push(draft)
+  fake.change?.(['draft'], 'create')
+  expect(appStore.getState().plot).toBe(before)
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  expect(fake.features.some((feature) => feature.id === 'draft')).toBe(false)
+  expect(appStore.getState().plot).toBe(before)
+  expect(appStore.getState().pastPlots).toBe(history)
+  fake.features.push(draft)
+  drawing.setMode('circle')
+  expect(fake.features.some((feature) => feature.id === 'draft')).toBe(false)
+  expect(appStore.getState().pastPlots).toBe(history)
+})
+
+it('commits a corner drag once and restores its road on undo', () => {
+  const map = fakeMap()
+  mountDrawing(map.map)
+  map.load()
+  fake.features = [polygon()]
+  fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
+  const a = coordinates[0],
+    b = coordinates[1]
+  if (
+    !a ||
+    !b ||
+    a[0] === undefined ||
+    a[1] === undefined ||
+    b[0] === undefined ||
+    b[1] === undefined
+  )
+    throw new Error('Missing edge')
+  const key = edgeKey([a[0], a[1]], [b[0], b[1]])
+  appStore.getState().setRoad(key, 12)
+  const old = appStore.getState().plot
+  const count = appStore.getState().pastPlots.length
+  const moved = polygon()
+  moved.geometry = {
+    type: 'Polygon',
+    coordinates: [[[100.5599, 13.73], ...coordinates.slice(1, -1), [100.5599, 13.73]]],
+  }
+  fake.features = [moved]
+  fake.change?.(['plot'], 'update')
+  fake.change?.(['plot'], 'update')
+  expect(appStore.getState().pastPlots).toHaveLength(count)
+  fake.finish?.('plot', { mode: 'select', action: 'dragCoordinate' })
+  expect(appStore.getState().pastPlots).toHaveLength(count + 1)
+  expect(appStore.getState().plot?.roads).toHaveLength(1)
+  appStore.getState().undoPlot()
+  expect(appStore.getState().plot).toEqual(old)
+})
+
+it('rejects an invalid shape finish while keeping the previous plot', () => {
+  const map = fakeMap()
+  mountDrawing(map.map)
+  map.load()
+  fake.features = [polygon()]
+  fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
+  const before = appStore.getState().plot
+  const bad = polygon('bad')
+  bad.geometry = {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [100, 13],
+        [100.000001, 13],
+        [100, 13.000001],
+        [100, 13],
+      ],
+    ],
+  }
+  bad.properties.mode = 'circle'
+  fake.features.push(bad)
+  fake.finish?.('bad', { mode: 'circle', action: 'draw' })
+  expect(appStore.getState().plot).toBe(before)
+})
+
+it('surfaces polygon conversion failures without replacing the saved plot or hiding the error', () => {
+  const map = fakeMap()
+  const onValidation = vi.fn(),
+    onFinish = vi.fn()
+  const drawing = createDrawing(map.map, { onValidation, onFinish })
+  controllers.push(drawing)
+  map.load()
+  fake.features = [polygon()]
+  fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
+  const before = appStore.getState().plot
+  drawing.setMode('rectangle')
+  const draft = polygon('draft')
+  draft.properties.mode = 'rectangle'
+  fake.features.push(draft)
+  fake.rejectAdd = true
+  onFinish.mockClear()
+  fake.finish?.('draft', { mode: 'rectangle', action: 'draw' })
+  expect(appStore.getState().plot).toBe(before)
+  expect(onValidation).toHaveBeenLastCalledWith(expect.stringContaining('could not'))
+  expect(fake.mode).toBe('rectangle')
+  expect(onFinish).not.toHaveBeenCalled()
 })

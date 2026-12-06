@@ -30,7 +30,7 @@ export function MapControls({ onMove }: { onMove(move: Move): void }) {
         ))}
       </div>
       <p className={styles.help}>
-        Drag to move. Scroll to zoom. Right-drag or Ctrl + drag to turn and tilt.
+        Drag to turn around the plot. Shift + drag to move. Scroll to zoom.
       </p>
     </>
   )

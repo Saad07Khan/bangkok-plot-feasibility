@@ -173,3 +173,32 @@ export const icons = {
   turnRight: TurnRightIcon,
   compass: CompassIcon,
 }
+
+export function UndoIcon() {
+  return (
+    <Icon>
+      <path d="M3 7v6h6" />
+      <path d="M21 17a9 9 0 0 0-15.5-6.5L3 13" />
+    </Icon>
+  )
+}
+
+export function RedoIcon() {
+  return (
+    <Icon>
+      <path d="M21 7v6h-6" />
+      <path d="M3 17a9 9 0 0 1 15.5-6.5L21 13" />
+    </Icon>
+  )
+}
+
+export function DeleteIcon() {
+  return (
+    <Icon>
+      <path d="M3 6h18" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M10 10v8M14 10v8" />
+    </Icon>
+  )
+}

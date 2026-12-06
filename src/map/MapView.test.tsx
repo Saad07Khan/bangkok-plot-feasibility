@@ -148,6 +148,6 @@ it('zooms, turns and resets the view from its buttons', () => {
 
 it('says how to move the map', () => {
   render(<MapView onValidation={vi.fn()} />)
-  expect(screen.getByText(/Drag to move/)).toBeTruthy()
-  expect(screen.getByText(/Right-drag or Ctrl \+ drag to turn and tilt/)).toBeTruthy()
+  expect(screen.getByText(/Drag to turn around the plot/)).toBeTruthy()
+  expect(screen.getByText(/Shift \+ drag to move/)).toBeTruthy()
 })
