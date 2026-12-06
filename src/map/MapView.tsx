@@ -1,0 +1,66 @@
+import { useEffect, useEffectEvent, useRef } from 'react'
+import type { Map as MapLibreMap } from 'maplibre-gl'
+import { appStore } from '../state/store'
+import type { EdgeKey } from '../types/plot'
+import { createDrawing } from './draw'
+import { nearestEdge } from './edges'
+import { createMap } from './map'
+import styles from './MapView.module.css'
+
+const DEFAULT_ROAD_WIDTH_M = 12
+
+type MapViewProps = {
+  mode?: 'polygon' | 'select'
+  onValidation(reason: string | null): void
+  onRoadSelect?(key: EdgeKey): void
+  onMapReady?(map: MapLibreMap): void
+}
+
+export function MapView({
+  mode = 'polygon',
+  onValidation,
+  onRoadSelect,
+  onMapReady,
+}: MapViewProps) {
+  const container = useRef<HTMLDivElement>(null)
+  const drawing = useRef<ReturnType<typeof createDrawing> | null>(null)
+  const reportValidation = useEffectEvent((reason: string | null) => onValidation(reason))
+  const selectRoad = useEffectEvent((key: EdgeKey) => onRoadSelect?.(key))
+  const mapReady = useEffectEvent((map: MapLibreMap) => onMapReady?.(map))
+
+  useEffect(() => {
+    if (!container.current) return
+    const { map, teardown } = createMap(container.current)
+    const controller = createDrawing(map, { onValidation: reportValidation })
+    drawing.current = controller
+    const click = (event: { point: { x: number; y: number } }) => {
+      const plot = appStore.getState().plot
+      if (controller.draw?.getMode() !== 'select' || !plot) return
+      const key = nearestEdge(
+        { project: (point) => map.project([point[0], point[1]]) },
+        plot.ring,
+        event.point,
+      )
+      if (!key) return
+      if (!plot.roads.some((road) => road.key === key))
+        appStore.getState().setRoad(key, DEFAULT_ROAD_WIDTH_M)
+      selectRoad(key)
+    }
+    const load = () => mapReady(map)
+    map.on('click', click)
+    map.on('load', load)
+    return () => {
+      map.off('click', click)
+      map.off('load', load)
+      controller.teardown()
+      drawing.current = null
+      teardown()
+    }
+  }, [])
+
+  useEffect(() => {
+    drawing.current?.setMode(mode)
+  }, [mode])
+
+  return <div ref={container} className={styles.map} aria-label="Bangkok plot map" />
+}
