@@ -90,3 +90,4 @@
 - Clicking a corner of a finished plot no longer drops its selection, so corners stay draggable.
 - Left drag now turns and tilts the view around its centre; Shift + drag moves the map. The hint says so.
 - The side panel sits on a white card with a border and soft shadow, and scrolls on its own on desktop.
+- "Updating…" removed from the panel at Saad's request; values change in place. Side panel widened again to 440px (expanded) and 560px (large and up).

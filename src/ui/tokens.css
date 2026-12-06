@@ -66,13 +66,13 @@
 
 @media (min-width: 840px) {
   :root {
-    --side-panel: 400px;
+    --side-panel: 440px;
   }
 }
 
 @media (min-width: 1200px) {
   :root {
-    --side-panel: 480px;
+    --side-panel: 560px;
   }
 }
 
