@@ -2,3 +2,4 @@ node_modules
 dist
 private
 package-lock.json
+.claude/worktrees
