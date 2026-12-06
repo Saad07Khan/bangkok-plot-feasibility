@@ -16,6 +16,7 @@ import { attachRenderLayer } from './render/attach'
 import { appStore } from './state/store'
 import { Alert } from './ui/Alert'
 import { Button } from './ui/Button'
+import { Logo } from './ui/Logo'
 
 const hints: Record<DrawMode, string> = {
   rectangle: 'Click one corner, then the opposite corner.',
@@ -33,6 +34,7 @@ export function App() {
   return (
     <div className={styles.app}>
       <header className={styles.navbar}>
+        <Logo />
         <h1 className={styles.title}>Bangkok Plot Feasibility</h1>
       </header>
       <main className={styles.workspace}>

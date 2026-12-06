@@ -26,6 +26,8 @@ describe('App', () => {
       .closest('header')
     expect(navbar?.contains(main)).toBe(false)
     expect(navbar?.parentElement?.contains(main)).toBe(true)
+    const logo = navbar?.querySelector('svg[data-logo]')
+    expect(logo?.getAttribute('aria-hidden')).toBe('true')
     expect(within(main).getByTestId('map-view')).toBeTruthy()
   })
 

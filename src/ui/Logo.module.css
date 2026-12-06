@@ -1,0 +1,6 @@
+.logo {
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  color: var(--color-text);
+}

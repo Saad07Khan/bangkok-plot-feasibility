@@ -10,6 +10,7 @@
   z-index: 3;
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   min-height: var(--space-8);
   padding: 0 var(--margin);
   border-bottom: 1px solid var(--color-border);
