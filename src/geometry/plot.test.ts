@@ -32,6 +32,29 @@ describe('plot boundary', () => {
     expect(areaD([...plot.ring])).toBeCloseTo(2000, 2)
     expect(plot.issues).toEqual([])
   })
+  it('keeps a road marked on half of an edge split by a collinear point', () => {
+    const input = inputFor()
+    const first = input.ring[0],
+      second = input.ring[1]
+    if (!first || !second) throw new Error('Missing edge')
+    const midpoint: LngLat = [(first[0] + second[0]) / 2, first[1]]
+    const ring = [first, midpoint, ...input.ring.slice(1)]
+    const half = edgeKey(first, midpoint),
+      otherHalf = edgeKey(midpoint, second)
+    const oneHalf = preparePlot({ ring, roads: [{ key: half, widthM: 12 }] })
+    expect(oneHalf.issues).toEqual([])
+    expect(oneHalf.edges.find((e) => e.widthM !== null)).toMatchObject({ key: half, widthM: 12 })
+    const bothHalves = preparePlot({
+      ring,
+      roads: [
+        { key: half, widthM: 12 },
+        { key: otherHalf, widthM: 8 },
+      ],
+    })
+    expect(bothHalves.edges.filter((e) => e.widthM !== null)).toEqual([
+      expect.objectContaining({ key: otherHalf, widthM: 8 }),
+    ])
+  })
   it('rejects crossed rings, missing roads and invalid widths', () => {
     expect(
       preparePlot(

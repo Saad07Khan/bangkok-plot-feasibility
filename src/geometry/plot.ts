@@ -1,6 +1,6 @@
 import { areaD } from 'clipper2-ts'
 import type { LngLat, Ring, Vec2 } from '../types/geometry'
-import type { EdgeKey, PlotInput, PlotIssue } from '../types/plot'
+import type { EdgeKey, PlotInput, PlotIssue, RoadEdge } from '../types/plot'
 import { project } from './projection'
 
 export type LocalEdge = {
@@ -51,10 +51,20 @@ function intersects(a: Vec2, b: Vec2, c: Vec2, d: Vec2): boolean {
   )
 }
 
+// A road marked on any piece of a merged collinear edge marks the whole edge, at the narrowest width.
+function narrowestRoad(input: PlotInput, keys: readonly EdgeKey[]): RoadEdge | undefined {
+  return input.roads
+    .filter((r) => keys.includes(r.key))
+    .reduce<RoadEdge | undefined>(
+      (best, r) => (!best || r.widthM < best.widthM ? r : best),
+      undefined,
+    )
+}
+
 export function preparePlot(input: PlotInput): PreparedPlot {
   const issues: PlotIssue[] = []
   const origin: LngLat = input.ring[0] ?? [0, 0]
-  const vertices = input.ring
+  const kept = input.ring
     .map((geo) => ({ geo, p: project(geo, origin) }))
     .filter((v, i, all) => {
       const previous = all[(i + all.length - 1) % all.length]
@@ -62,6 +72,10 @@ export function preparePlot(input: PlotInput): PreparedPlot {
         !previous || Math.hypot(v.p.x - previous.p.x, v.p.y - previous.p.y) > POSITION_EPSILON_M
       )
     })
+  const vertices = kept.map((v, i) => {
+    const next = kept[(i + 1) % kept.length]
+    return { ...v, pieces: next ? [edgeKey(v.geo, next.geo)] : [] }
+  })
   let removed = true
   while (removed && vertices.length >= 3) {
     removed = false
@@ -70,6 +84,7 @@ export function preparePlot(input: PlotInput): PreparedPlot {
         current = vertices[i],
         next = vertices[(i + 1) % vertices.length]
       if (previous && current && next && onSegment(current.p, previous.p, next.p)) {
+        previous.pieces = [...previous.pieces, ...current.pieces]
         vertices.splice(i, 1)
         removed = true
         break
@@ -84,9 +99,8 @@ export function preparePlot(input: PlotInput): PreparedPlot {
     const next = vertices[(i + 1) % vertices.length]
     if (!next) return []
     const key = edgeKey(v.geo, next.geo)
-    return [
-      { a: v.p, b: next.p, key, widthM: input.roads.find((r) => r.key === key)?.widthM ?? null },
-    ]
+    const road = narrowestRoad(input, [key, ...v.pieces])
+    return [{ a: v.p, b: next.p, key: road?.key ?? key, widthM: road?.widthM ?? null }]
   })
   for (let i = 0; i < edges.length; i++)
     for (let j = i + 2; j < edges.length; j++) {
