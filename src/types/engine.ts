@@ -22,7 +22,8 @@ export type RoadStrip = {
   readonly key: EdgeKey
   readonly widthM: number
   readonly strip: Ring
-  readonly centreline: readonly [Vec2, Vec2]
+  // Pieces of the line at half width that lie on the strip, so it never crosses the plot.
+  readonly centreline: readonly (readonly [Vec2, Vec2])[]
 }
 
 export type EngineOk = {

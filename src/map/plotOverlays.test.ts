@@ -42,8 +42,10 @@ function strip(key: string, widthM: number): RoadStrip {
       { x: 0, y: 0 },
     ],
     centreline: [
-      { x: 0, y: -widthM / 2 },
-      { x: 40, y: -widthM / 2 },
+      [
+        { x: 0, y: -widthM / 2 },
+        { x: 40, y: -widthM / 2 },
+      ],
     ],
   }
 }

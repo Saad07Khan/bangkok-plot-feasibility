@@ -32,13 +32,34 @@ function strip(key: string, widthM: number, side: 'south' | 'west'): RoadStrip {
           { x: -widthM / 2, y: 0 },
           { x: -widthM / 2, y: 50 },
         ]
-  return { key, widthM, strip: ring, centreline }
+  return { key, widthM, strip: ring, centreline: [centreline] }
 }
 
 const local = (coordinates: readonly (readonly number[])[]) =>
   coordinates.map(([lng = 0, lat = 0]) => project([lng, lat], TEST_ORIGIN))
 
 describe('road strip features', () => {
+  it('draws each centreline piece, and no section or width when the plot covers the whole line', () => {
+    const base = strip('a', 12, 'south')
+    const split = {
+      ...base,
+      centreline: [
+        [
+          { x: 0, y: -6 },
+          { x: 10, y: -6 },
+        ],
+        [
+          { x: 20, y: -6 },
+          { x: 40, y: -6 },
+        ],
+      ] as const,
+    }
+    const kindsOf = (s: typeof base) =>
+      roadStripFeatures([s], TEST_ORIGIN).features.map((f) => f.properties.kind)
+    expect(kindsOf(split).filter((k) => k === 'centreline')).toHaveLength(2)
+    expect(kindsOf(split).filter((k) => k === 'width')).toHaveLength(1)
+    expect(kindsOf({ ...base, centreline: [] })).toEqual(['area'])
+  })
   it('draws the strip, a centreline, a cross-section with its width and the assumed right of way label', () => {
     const features = roadStripFeatures([strip('s', 12, 'south')], TEST_ORIGIN).features
     const kinds = features.map((f) => f.properties.kind)

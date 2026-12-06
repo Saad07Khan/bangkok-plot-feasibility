@@ -34,9 +34,14 @@ function closed(ring: Ring, origin: LngLat): Position[] {
   return positions(first ? [...ring, first] : [], origin)
 }
 
+const pieceLengthM = ([a, b]: readonly [Vec2, Vec2]) => Math.hypot(b.x - a.x, b.y - a.y)
+
+// The cross-section and width label sit on the longest piece of the centreline.
 function sectionAndWidth(strip: RoadStrip, origin: LngLat): Feature<Geometry, StripProperties>[] {
-  const [a, b] = strip.centreline
-  const lengthM = Math.hypot(b.x - a.x, b.y - a.y)
+  const longest = [...strip.centreline].sort((p, q) => pieceLengthM(q) - pieceLengthM(p))[0]
+  if (!longest) return []
+  const [a, b] = longest
+  const lengthM = pieceLengthM(longest)
   if (lengthM === 0) return []
   const half = strip.widthM / 2
   const nx = (-(b.y - a.y) / lengthM) * half
@@ -69,10 +74,12 @@ export function roadStripFeatures(strips: readonly RoadStrip[], origin: LngLat):
     ),
   )
   const lines = strips.flatMap((strip) => [
-    feature(
-      { type: 'LineString', coordinates: positions(strip.centreline, origin) },
-      'centreline',
-      ASSUMED_ROW_LABEL,
+    ...strip.centreline.map((piece) =>
+      feature(
+        { type: 'LineString', coordinates: positions(piece, origin) },
+        'centreline',
+        ASSUMED_ROW_LABEL,
+      ),
     ),
     ...sectionAndWidth(strip, origin),
   ])
