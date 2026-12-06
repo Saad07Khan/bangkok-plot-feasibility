@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { App } from '../App'
 import { appStore, createAppStore } from '../state/store'
@@ -8,6 +9,9 @@ import { RulesPanel } from './RulesPanel'
 import { DesignPanel } from './DesignPanel'
 import { StatusPanel } from './StatusPanel'
 import { fixtureResult } from './fixtureResult'
+
+vi.mock('../map/MapView', () => ({ MapView: () => <div data-testid="map-view" /> }))
+vi.mock('../render/attach', () => ({ attachRenderLayer: vi.fn() }))
 
 function fixtureStore() {
   const store = createAppStore()
