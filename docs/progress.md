@@ -72,3 +72,7 @@
 - Found: in the narrow stacked layout, a rectangle drawn with four clicks came out as a crossing shape ("Plot edges must not intersect"). Not reproduced at desktop width. Check in the iteration 3 break-it pass.
 - Side panel widened to 400px (expanded) and 480px (large and up) at Saad's request; `.claude/rules/ui.md` updated.
 - Found: margins at exactly zero show as "-0.00 m". No visible control to rotate the map (only right-drag or Ctrl+drag). Iteration 4.
+- Each check has an info button; hover or focus shows the rule in plain words and its source clause (`src/ui/InfoTip.tsx`).
+- Map buttons at the bottom right (zoom in, zoom out, turn left, turn right, reset view) and a one-line how-to-move hint at the bottom left.
+- Found: "The engine stopped on this plot" appears whenever House is picked. `pickRules` throws for house until iteration 2a adds house rules; the UI offers House without saying so. 400 random condo plots ran without an error.
+- Found: the status panel inserts "Updating…" and error alerts above the inputs, so everything below jumps on each update.

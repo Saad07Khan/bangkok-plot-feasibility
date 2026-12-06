@@ -46,6 +46,8 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/map/map.ts`              | MapLibre setup, OpenFreeMap style, 3D buildings, worker URL                                 |
 | `src/map/draw.ts`             | terra-draw setup, validation, finish callback                                               |
 | `src/map/edges.ts`            | Pick the plot edge under a click, keep road flags across edits                              |
+| `src/map/camera.ts`           | Camera moves for the map buttons: zoom, turn, reset view                                    |
+| `src/map/MapControls.tsx`     | Map view buttons and the how-to-move hint                                                   |
 | `src/map/MapView.tsx`         | React boundary for the map; writes the ring and road picks to the store                     |
 | `src/render/attach.ts`        | Adds the three.js layer once the style is ready                                             |
 | `src/render/layer.ts`         | Custom layer: shared context, `autoClear=false`, `resetState()`, repaint only on change     |
