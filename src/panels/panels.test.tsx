@@ -125,6 +125,19 @@ it('renders all selected design metrics with icons and all check margins', () =>
   }
 })
 
+it('explains each check with its rule text, or its limit when no rule matches, and the source', () => {
+  render(<DesignPanel store={fixtureStore()} />)
+  const tip = (label: string) => {
+    const id = screen
+      .getByRole('button', { name: `About ${label}` })
+      .getAttribute('aria-describedby')
+    return document.getElementById(id ?? '')?.textContent ?? ''
+  }
+  expect(tip('Floor area ratio')).toContain('8:1')
+  expect(tip('Floor area ratio')).toContain(fixtureResult.rules[0]?.source.clause ?? 'missing')
+  expect(tip('Road connection')).toContain('Continues to a public road at least 10 m wide')
+})
+
 it('uses the selected design and maps a failed check to Fail', () => {
   const store = fixtureStore()
   const first = fixtureResult.designs[0]

@@ -11,13 +11,33 @@ import {
   HeightIcon,
   FootprintIcon,
 } from '../ui/icons'
+import type { AppState } from '../state/store'
+import type { Check } from '../types/results'
+import type { AppliedRule } from '../types/rules'
 import styles from './Panels.module.css'
 
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 })
 const percent = new Intl.NumberFormat('en-GB', { style: 'percent', maximumFractionDigits: 2 })
 
+const NO_RULES: readonly AppliedRule[] = []
+const selectRules = (state: AppState) =>
+  state.result?.kind === 'ok' ? state.result.rules : NO_RULES
+
+function CheckInfo({ check, rules }: { check: Check; rules: readonly AppliedRule[] }) {
+  const rule = rules.find((r) => r.id === check.id)
+  return (
+    <>
+      <span>{rule?.value ?? check.limit}</span>
+      <span className={styles.note}>
+        Source: {check.source.doc} {check.source.clause}
+      </span>
+    </>
+  )
+}
+
 export function DesignPanel({ store = appStore }: { store?: AppStore }) {
   const design = useStore(store, selectSelectedDesign)
+  const rules = useStore(store, selectRules)
   if (!design) return null
   const metrics = design.metrics
   return (
@@ -69,6 +89,7 @@ export function DesignPanel({ store = appStore }: { store?: AppStore }) {
             label: check.label,
             status: check.status,
             detail: check.margin,
+            info: <CheckInfo check={check} rules={rules} />,
           }))}
         />
       </div>
