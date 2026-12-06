@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest'
+import type { EngineOk, EngineResult } from '../types/engine'
+import type { Design } from '../types/results'
+import { createAppStore, selectSelectedDesign } from './store'
+
+const plot = {
+  ring: [
+    [100.56, 13.73],
+    [100.5604, 13.73],
+    [100.5604, 13.7304],
+  ] as const,
+  roads: [],
+}
+
+function design(id: string): Design {
+  return {
+    id,
+    name: id,
+    floors: [],
+    metrics: {
+      plotAreaM2: 0,
+      footprintM2: 0,
+      gfaM2: 0,
+      far: 0,
+      openSpaceM2: 0,
+      osr: 0,
+      coverage: 0,
+      heightM: 0,
+      floorCount: 0,
+    },
+    checks: [],
+    buildingClass: { highRise: false, large: false, extraLarge: false },
+  }
+}
+
+function ok(id: number, designs: Design[]): EngineOk {
+  const empty = {
+    positions: new Float32Array(),
+    indices: new Uint32Array(),
+    edges: new Float32Array(),
+  }
+  return {
+    id,
+    kind: 'ok',
+    origin: [100.56, 13.73],
+    plotAreaM2: 0,
+    envelope: [],
+    rules: [],
+    designs,
+    meshes: { envelope: empty, designs: designs.map(() => empty) },
+  }
+}
+
+describe('app store', () => {
+  it('starts empty, as a condo', () => {
+    const s = createAppStore().getState()
+    expect(s.plot).toBeNull()
+    expect(s.buildingType).toBe('condo')
+    expect(s.result).toBeNull()
+    expect(s.pending).toBe(false)
+  })
+
+  it('sets, updates and removes road edges by key', () => {
+    const store = createAppStore()
+    store.getState().setPlot(plot)
+    store.getState().setRoad('e1', 12)
+    store.getState().setRoad('e1', 8)
+    store.getState().setRoad('e2', 20)
+    expect(store.getState().plot?.roads).toEqual([
+      { key: 'e1', widthM: 8 },
+      { key: 'e2', widthM: 20 },
+    ])
+    store.getState().removeRoad('e1')
+    expect(store.getState().plot?.roads).toEqual([{ key: 'e2', widthM: 20 }])
+  })
+
+  it('ignores road changes when there is no plot', () => {
+    const store = createAppStore()
+    store.getState().setRoad('e1', 12)
+    expect(store.getState().plot).toBeNull()
+  })
+
+  it('keeps road picks when the ring changes', () => {
+    const store = createAppStore()
+    store.getState().setPlot(plot)
+    store.getState().setRoad('e1', 12)
+    store.getState().setRing(plot.ring)
+    expect(store.getState().plot?.roads).toEqual([{ key: 'e1', widthM: 12 }])
+  })
+
+  it('applies only the latest request result', () => {
+    const store = createAppStore()
+    const first = store.getState().beginRequest()
+    const second = store.getState().beginRequest()
+    expect(store.getState().pending).toBe(true)
+    store.getState().applyResult(ok(first, [design('old')]))
+    expect(store.getState().result).toBeNull()
+    expect(store.getState().pending).toBe(true)
+    store.getState().applyResult(ok(second, [design('new')]))
+    expect(store.getState().result?.id).toBe(second)
+    expect(store.getState().pending).toBe(false)
+  })
+
+  it('records an engine error only for the latest request, and clears it on success', () => {
+    const store = createAppStore()
+    const first = store.getState().beginRequest()
+    const second = store.getState().beginRequest()
+    store.getState().failRequest(first, 'stale')
+    expect(store.getState().engineError).toBeNull()
+    store.getState().failRequest(second, 'Engine failed')
+    expect(store.getState().engineError).toBe('Engine failed')
+    expect(store.getState().pending).toBe(false)
+    const third = store.getState().beginRequest()
+    store.getState().applyResult(ok(third, []))
+    expect(store.getState().engineError).toBeNull()
+  })
+
+  it('selects the first design when the selected one is gone', () => {
+    const store = createAppStore()
+    store.getState().selectDesign('missing')
+    const id = store.getState().beginRequest()
+    store.getState().applyResult(ok(id, [design('a'), design('b')]))
+    expect(store.getState().selectedDesignId).toBe('a')
+    store.getState().selectDesign('b')
+    const next = store.getState().beginRequest()
+    store.getState().applyResult(ok(next, [design('a'), design('b')]))
+    expect(store.getState().selectedDesignId).toBe('b')
+  })
+
+  it('keeps the selection when a result is invalid', () => {
+    const store = createAppStore()
+    store.getState().selectDesign('b')
+    const id = store.getState().beginRequest()
+    const invalid: EngineResult = { id, kind: 'invalid', issues: ['too-small'] }
+    store.getState().applyResult(invalid)
+    expect(store.getState().selectedDesignId).toBe('b')
+    expect(selectSelectedDesign(store.getState())).toBeNull()
+  })
+
+  it('returns the same design object on repeated selection', () => {
+    const store = createAppStore()
+    const id = store.getState().beginRequest()
+    store.getState().applyResult(ok(id, [design('a')]))
+    const s = store.getState()
+    expect(selectSelectedDesign(s)).toBe(selectSelectedDesign(s))
+    expect(selectSelectedDesign(s)?.id).toBe('a')
+  })
+})
