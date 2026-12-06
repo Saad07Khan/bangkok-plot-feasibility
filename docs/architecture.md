@@ -43,7 +43,7 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/geometry/check-values.ts`     | Check context, numeric pass/fail with margin, review (warn) checks                                                   |
 | `src/geometry/spatial-checks.ts`   | Setback and road-height checks measured on each floor's geometry                                                     |
 | `src/geometry/access-check.ts`     | High-rise road access from the frontage chain, with the calculated shortfall                                         |
-| `src/geometry/triangulate.ts`      | Ear clipping for polygons with holes                                                                                 |
+| `src/geometry/triangulate.ts`      | Floor triangulation via three.js Earcut, winding fixed per triangle                                                  |
 | `src/geometry/mesh.ts`             | Floors to mesh buffers (positions, indices, edge lines)                                                              |
 | `src/worker/policy.ts`             | Rule values to the geometry policy                                                                                   |
 | `src/worker/engine.ts`             | One request to one result: validate, concepts, checks, road strips, not-evaluated, meshes                            |

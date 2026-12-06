@@ -96,3 +96,21 @@
 ## 2026-12-06: iteration 2 contracts
 
 - Shared types for two concepts, check categories and suggestions, road strips, not-evaluated items, and layer visibility in the store. Product spec copied to `docs/research/master-spec.md`. Session prompts in `docs/prompts/sessions/2*.md`.
+
+## 2026-12-06: iteration 2 engine, map and inspector
+
+- Inspector: status row, concept switcher, checks grouped by category with counts, not-evaluated list. Navbar with logo, and a How to use card at the top of the panel.
+- Engine: a low-rise and a tower concept on every result, classified from their own height and area. House rules (fixture F passes). Frontage is the longest continuous road chain. Suggestions on failing FAR, height and road access. Road strips and not-evaluated items in the result.
+- Map: edge lengths and plot area in metres, edge hover and click to mark roads, assumed right of way strips, Layers control, 2D/3D and focus plot buttons, a lighter envelope ghost, OSM buildings on the plot hidden by tile id.
+- Checks on main after both merges: 441 tests, typecheck, lint (existing `icons.tsx` warning only), format and build pass. Not checked in the browser after the merge.
+
+### Found
+
+- "Runs plot A in less than 30 ms" fails when the whole suite runs under machine load (162 ms); alone it passes in 6 to 9 ms.
+- Clicking near an edge midpoint inserts a vertex; a road marked on one half is then lost to collinear simplification ("no road edge").
+- The design mesh stacks a translucent top and bottom face per floor, so it reads dark.
+- `preparePlot` only rejects zero-area plots; the 50 m² minimum is enforced only in the drawing UI.
+- Road strip centrelines aren't clipped, so on concave plots they can cross the plot.
+- The panel hint "Choose a road edge on the map." stays while an invalid result is shown.
+- Map labels use the basemap's Noto Sans, not Exo 2.
+- `triangulate.ts` uses three.js inside geometry, against `.claude/rules/geometry.md`; the `earcut` package would need Saad's approval.
