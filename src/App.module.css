@@ -1,10 +1,46 @@
 .app {
   min-height: 100vh;
   display: grid;
-  place-items: center;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-5);
+  padding: var(--margin);
 }
 
 .title {
-  font-size: 1.5rem;
+  font: var(--type-page-title);
   font-weight: 600;
+}
+
+.workspace {
+  display: grid;
+  gap: var(--pane-gap);
+  min-height: 0;
+}
+
+.map {
+  min-width: 0;
+  min-height: calc(var(--space-8) * 5);
+  background: var(--color-subtle);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (min-width: 840px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) var(--side-panel);
+    align-items: start;
+  }
+
+  .map {
+    position: sticky;
+    top: var(--margin);
+    height: calc(100dvh - var(--space-8) * 2);
+  }
 }
