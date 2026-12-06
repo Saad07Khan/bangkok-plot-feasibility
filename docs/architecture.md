@@ -61,7 +61,6 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/ui/DrawingToolbar.tsx`        | Area-tool selection, history and delete controls with store-backed disabled states                                   |
 | `src/map/edges.ts`                 | Pick the plot edge under a click, keep road flags across edits                                                       |
 | `src/map/camera.ts`                | Camera moves for the map buttons: zoom, turn, reset view                                                             |
-| `src/map/orbit.ts`                 | Left drag turns and tilts the view; Shift + drag moves it; leaves corner drags to terra-draw                         |
 | `src/map/MapControls.tsx`          | Map view buttons and the how-to-move hint                                                                            |
 | `src/map/mapSession.ts`            | Creates map and drawing; on load adds overlays, edge picking and building hiding; view state                         |
 | `src/map/overlay.ts`               | One GeoJSON source and its layers: install, data, visibility, style reload, removal                                  |

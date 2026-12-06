@@ -42,7 +42,7 @@ export function MapControls({ tilted, onMove, onTilt }: Props) {
         </button>
       </div>
       <p className={styles.help}>
-        Drag to turn around the plot. Shift + drag to move. Scroll to zoom.
+        Drag to move. Scroll to zoom. Right-drag or Ctrl + drag to turn and tilt.
       </p>
     </>
   )

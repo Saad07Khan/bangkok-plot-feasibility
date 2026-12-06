@@ -10,8 +10,6 @@ const mocks = vi.hoisted(() => ({
   setProjection: vi.fn(),
   setWorkerUrl: vi.fn(),
 }))
-const orbit = vi.hoisted(() => ({ detach: vi.fn() }))
-vi.mock('./orbit', () => ({ attachOrbit: () => orbit.detach }))
 vi.mock('maplibre-gl', () => ({
   setWorkerUrl: mocks.setWorkerUrl,
   Map: class {
@@ -38,11 +36,10 @@ it('creates an attributed Mercator Bangkok view with antialiasing and tears down
       zoom: 16,
       pitch: 50,
       canvasContextAttributes: { antialias: true },
-      dragPan: false,
-      boxZoom: false,
     }),
   )
   expect(mocks.options.mock.calls[0]?.[0]).not.toHaveProperty('attributionControl', false)
+  expect(mocks.options.mock.calls[0]?.[0]).not.toHaveProperty('dragPan')
   const styleLoad = mocks.on.mock.calls.find(([event]) => event === 'style.load')?.[1]
   if (typeof styleLoad !== 'function') throw new Error('Missing projection listener')
   styleLoad()
@@ -50,5 +47,4 @@ it('creates an attributed Mercator Bangkok view with antialiasing and tears down
   teardown()
   teardown()
   expect(mocks.remove).toHaveBeenCalledTimes(1)
-  expect(orbit.detach).toHaveBeenCalledTimes(1)
 })
