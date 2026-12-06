@@ -7,7 +7,7 @@ paths:
 
 # Geometry and rules
 
-- Pure functions only: no DOM, no three.js, no store imports.
+- Pure functions only: no DOM, no store imports, and no three.js except `ShapeUtils` in `triangulate.ts` (Saad's call).
 - Units are metres in the local tangent plane from `projection.ts`. Convert at the boundary, never inside the maths.
 - Polygons: counter-clockwise outer rings, no repeated closing point inside the engine.
 - Use clipper2-ts for offsets and booleans. Per-edge setbacks = offset each edge as an open path by its own distance, union, subtract from the plot.

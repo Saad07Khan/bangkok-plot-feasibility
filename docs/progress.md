@@ -114,3 +114,15 @@
 - The panel hint "Choose a road edge on the map." stays while an invalid result is shown.
 - Map labels use the basemap's Noto Sans, not Exo 2.
 - `triangulate.ts` uses three.js inside geometry, against `.claude/rules/geometry.md`; the `earcut` package would need Saad's approval.
+
+## 2026-12-06: iteration 2 fixes
+
+- A road marked on half of a straight edge survives the engine merging that edge; the merged edge takes the narrower width and keeps a key the map knows.
+- Design mesh caps only where the floor outline changes, plus ground and roof, so stacked translucent faces no longer darken it.
+- While the plot is invalid or the engine fails, the last valid concepts, checks and rules stay on screen and the status row adds "Showing the last valid result."
+- "Choose a road edge on the map." shows once; the inputs card drops it when the status row already says it.
+- The engine rejects plots under 50 m² (`MIN_PLOT_AREA_M2` in `plot.ts`, shared with drawing).
+- `RoadStrip.centreline` is now a list of pieces clipped to the strip, so it never crosses a concave plot; the map draws each piece and puts the cross-section on the longest.
+- Left drag pans again and right drag or Ctrl + drag turns, at Saad's request; `orbit.ts` removed.
+- Timing tests take the best of 3 warm runs. three.js `ShapeUtils` in `triangulate.ts` is accepted (Saad).
+- Not checked in the browser (Saad asked me not to open it).
