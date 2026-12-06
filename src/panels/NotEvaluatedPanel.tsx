@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { useStore } from 'zustand'
-import { appStore, type AppStore } from '../state/store'
+import { appStore, selectShownResult, type AppStore } from '../state/store'
 import { Card } from '../ui/Card'
 import { Checklist } from '../ui/Checklist'
 import { Collapsible } from '../ui/Collapsible'
 import { sourceLink } from './format'
 
 export function NotEvaluatedPanel({ store = appStore }: { store?: AppStore }) {
-  const result = useStore(store, (state) => state.result)
+  const result = useStore(store, selectShownResult)
   const [open, setOpen] = useState(false)
-  if (result?.kind !== 'ok' || result.notEvaluated.length === 0) return null
+  if (!result || result.notEvaluated.length === 0) return null
   const count = result.notEvaluated.length
   return (
     <Card>

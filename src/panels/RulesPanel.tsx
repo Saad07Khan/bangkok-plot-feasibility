@@ -1,11 +1,11 @@
 import { useStore } from 'zustand'
-import { appStore, type AppStore } from '../state/store'
+import { appStore, selectShownResult, type AppStore } from '../state/store'
 import { Card } from '../ui/Card'
 import { RulesTable } from '../ui/RulesTable'
 
 export function RulesPanel({ store = appStore }: { store?: AppStore }) {
-  const result = useStore(store, (state) => state.result)
-  if (result?.kind !== 'ok') return null
+  const result = useStore(store, selectShownResult)
+  if (!result) return null
   return (
     <Card title="Rules">
       <RulesTable

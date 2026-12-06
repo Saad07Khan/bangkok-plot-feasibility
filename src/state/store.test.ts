@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EngineOk, EngineResult } from '../types/engine'
 import type { Design } from '../types/results'
-import { createAppStore, selectSelectedDesign } from './store'
+import { createAppStore, selectSelectedDesign, selectShownResult } from './store'
 
 const plot = {
   ring: [
@@ -157,6 +157,21 @@ describe('app store', () => {
     const invalid: EngineResult = { id, kind: 'invalid', issues: ['too-small'] }
     store.getState().applyResult(invalid)
     expect(store.getState().selectedDesignId).toBe('b')
+    expect(selectSelectedDesign(store.getState())).toBeNull()
+  })
+
+  it('keeps showing the last valid result while the plot is invalid, until the plot is cleared', () => {
+    const store = createAppStore()
+    const first = store.getState().beginRequest()
+    const valid = ok(first, [design('a')])
+    store.getState().applyResult(valid)
+    const second = store.getState().beginRequest()
+    store.getState().applyResult({ id: second, kind: 'invalid', issues: ['self-intersecting'] })
+    expect(store.getState().result?.kind).toBe('invalid')
+    expect(selectShownResult(store.getState())).toBe(valid)
+    expect(selectSelectedDesign(store.getState())?.id).toBe('a')
+    store.getState().clearResult()
+    expect(selectShownResult(store.getState())).toBeNull()
     expect(selectSelectedDesign(store.getState())).toBeNull()
   })
 

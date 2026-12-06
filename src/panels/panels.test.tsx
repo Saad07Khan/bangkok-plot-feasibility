@@ -9,6 +9,7 @@ import { RulesPanel } from './RulesPanel'
 import { DesignPanel } from './DesignPanel'
 import { StatusPanel } from './StatusPanel'
 import { ChecksPanel } from './ChecksPanel'
+import { ConceptsPanel } from './ConceptsPanel'
 import { fixtureResult } from './fixtureResult'
 import { fixtureStore } from './fixtureStore'
 
@@ -216,6 +217,24 @@ describe('StatusPanel', () => {
     expect(statusText()).toContain('Passes modeled checks')
     expect(screen.queryByText(/Updating/)).toBeNull()
   })
+})
+
+it('keeps the concepts, checks and rules on screen while the plot is invalid', () => {
+  const store = createAppStore()
+  const first = store.getState().beginRequest()
+  act(() => store.getState().applyResult({ ...fixtureResult, id: first }))
+  render(
+    <>
+      <ConceptsPanel store={store} />
+      <ChecksPanel store={store} />
+      <RulesPanel store={store} />
+    </>,
+  )
+  const second = store.getState().beginRequest()
+  act(() => store.getState().applyResult({ id: second, kind: 'invalid', issues: ['too-small'] }))
+  expect(screen.getByRole('heading', { name: 'Concepts' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Checks' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Rules' })).toBeTruthy()
 })
 
 it('lays out the map and store-backed panels without em dashes', () => {

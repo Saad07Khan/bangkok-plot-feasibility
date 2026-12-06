@@ -47,7 +47,7 @@ describe('statusLine', () => {
   })
 
   it('puts an engine error before other status and keeps plot issues', () => {
-    expect(statusLine(input({ engineError: 'Worker unavailable' }))).toEqual({
+    expect(statusLine(input({ engineError: 'Worker unavailable', design: null }))).toEqual({
       tone: 'error',
       text: 'Could not update the design. Worker unavailable',
     })
@@ -56,11 +56,21 @@ describe('statusLine', () => {
         input({
           engineError: 'Worker unavailable',
           result: { id: 2, kind: 'invalid', issues: ['too-small'] },
+          design: null,
         }),
       )?.text,
     ).toBe(
       'Could not update the design. Worker unavailable This plot is too small. Draw a larger plot.',
     )
+  })
+
+  it('marks the design on screen as the last valid one while the plot is invalid', () => {
+    expect(
+      statusLine(input({ result: { id: 2, kind: 'invalid', issues: ['self-intersecting'] } })),
+    ).toEqual({
+      tone: 'error',
+      text: 'Plot edges cross. Move a corner to fix them. Showing the last valid result.',
+    })
   })
 
   it('counts failures, singular and plural', () => {

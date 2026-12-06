@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla'
-import type { EngineResult } from '../types/engine'
+import type { EngineOk, EngineResult } from '../types/engine'
 import type { LngLat } from '../types/geometry'
 import type { BuildingType, EdgeKey, PlotInput } from '../types/plot'
 import type { Design } from '../types/results'
@@ -22,6 +22,7 @@ export type AppState = {
   readonly layers: LayerVisibility
   setLayerVisible(id: LayerId, visible: boolean): void
   readonly result: EngineResult | null
+  readonly lastOk: EngineOk | null
   readonly pending: boolean
   readonly engineError: string | null
   readonly latestRequestId: number
@@ -72,6 +73,7 @@ export function createAppStore() {
     selectedRoadKey: null,
     layers: { envelope: true, design: true, roads: true, labels: true, context: true },
     result: null,
+    lastOk: null,
     pending: false,
     engineError: null,
     latestRequestId: 0,
@@ -163,6 +165,7 @@ export function createAppStore() {
       if (result.id !== latestRequestId) return
       set({
         result,
+        lastOk: result.kind === 'ok' ? result : get().lastOk,
         pending: false,
         engineError: null,
         selectedDesignId: keepSelection(selectedDesignId, result),
@@ -175,15 +178,24 @@ export function createAppStore() {
     },
 
     clearResult: () =>
-      set({ result: null, pending: false, latestRequestId: get().latestRequestId + 1 }),
+      set({
+        result: null,
+        lastOk: null,
+        pending: false,
+        latestRequestId: get().latestRequestId + 1,
+      }),
   }))
 }
 
 export type AppStore = ReturnType<typeof createAppStore>
 
+// While the plot is invalid the last valid result stays on screen, marked by the status row.
+export function selectShownResult(state: AppState): EngineOk | null {
+  return state.result?.kind === 'ok' ? state.result : state.lastOk
+}
+
 export function selectSelectedDesign(state: AppState): Design | null {
-  if (state.result?.kind !== 'ok') return null
-  return state.result.designs.find((d) => d.id === state.selectedDesignId) ?? null
+  return selectShownResult(state)?.designs.find((d) => d.id === state.selectedDesignId) ?? null
 }
 
 export const appStore = createAppStore()

@@ -29,14 +29,17 @@ function designLine(design: Design): StatusLine {
   return { tone: 'pass', text: `Passes modeled checks${review}` }
 }
 
-function errorLine(result: EngineResult | null, engineError: string | null): StatusLine | null {
+const STALE_COPY = 'Showing the last valid result.'
+
+function errorLine({ result, engineError, design }: Inputs): StatusLine | null {
   const issues = result?.kind === 'invalid' ? result.issues.map((issue) => issueCopy[issue]) : []
   const parts = engineError ? [`Could not update the design. ${engineError}`, ...issues] : issues
-  return parts.length > 0 ? { tone: 'error', text: parts.join(' ') } : null
+  if (parts.length === 0) return null
+  return { tone: 'error', text: [...parts, ...(design ? [STALE_COPY] : [])].join(' ') }
 }
 
 export function statusLine({ plot, result, engineError, design }: Inputs): StatusLine | null {
-  const error = errorLine(result, engineError)
+  const error = errorLine({ plot, result, engineError, design })
   if (error) return error
   if (!plot) return { tone: 'empty', text: 'Draw your plot on the map' }
   if (design) return designLine(design)

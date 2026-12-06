@@ -1,5 +1,5 @@
 import { useStore } from 'zustand'
-import { appStore, type AppStore } from '../state/store'
+import { appStore, selectShownResult, type AppStore } from '../state/store'
 import type { Design } from '../types/results'
 import { Card } from '../ui/Card'
 import { ConceptSwitcher, type ConceptOption } from '../ui/ConceptSwitcher'
@@ -22,10 +22,10 @@ const toOption = (design: Design): ConceptOption => ({
 })
 
 export function ConceptsPanel({ store = appStore }: { store?: AppStore }) {
-  const result = useStore(store, (state) => state.result)
+  const result = useStore(store, selectShownResult)
   const selectedId = useStore(store, (state) => state.selectedDesignId)
   const selectDesign = useStore(store, (state) => state.selectDesign)
-  if (result?.kind !== 'ok') return null
+  if (!result) return null
   const options = result.designs.map(toOption)
   return (
     <Card title="Concepts">

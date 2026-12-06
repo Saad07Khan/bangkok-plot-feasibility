@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { useStore } from 'zustand'
-import { appStore, selectSelectedDesign, type AppStore, type AppState } from '../state/store'
+import {
+  appStore,
+  selectSelectedDesign,
+  selectShownResult,
+  type AppStore,
+  type AppState,
+} from '../state/store'
 import type { Check } from '../types/results'
 import type { AppliedRule } from '../types/rules'
 import { Card } from '../ui/Card'
@@ -11,8 +17,7 @@ import { sourceLink } from './format'
 import styles from './Panels.module.css'
 
 const NO_RULES: readonly AppliedRule[] = []
-const selectRules = (state: AppState) =>
-  state.result?.kind === 'ok' ? state.result.rules : NO_RULES
+const selectRules = (state: AppState) => selectShownResult(state)?.rules ?? NO_RULES
 
 function CheckInfo({ check, rules }: { check: Check; rules: readonly AppliedRule[] }) {
   const rule = rules.find((r) => r.id === check.id)
