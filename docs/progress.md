@@ -9,6 +9,12 @@
 
 - Step 1 scaffold: Vite 8 + React 19 + TS 7 strict, Vitest 4, oxlint + Prettier, all deps pinned exactly. Smoke test written first (failed), app shell added (passes). test, typecheck, lint, format and build green.
 - Changed lint from ESLint to oxlint (template default); recorded in tech-stack.md.
+- UI kit: `.claude/rules/ui.md` (look, copy rules, sizes from M3, WCAG 2.2 and Apple HIG with links), tokens, 12 components tested first, kit page at `/#kit`. test, typecheck, lint, format and build green.
+- Font changed to Exo 2. Outline icon set and grey icon badges on metrics.
+- Fixed the Stats test selector. Alerts: tone icon, no left bar, darker error text. Metric values down to title-m. Icons redrawn from Lucide shapes (ISC, `licenses/lucide.txt`). Status chips and card summaries are plain coloured text. Card header divider and more spacing.
+- Moved the project out of `maared-gpt-prices` into its own Desktop folder.
+- Rules research arrived. Verified MR55 (setbacks, height, open space) in the official consolidated text and filled `docs/rules-table.md`. CP13, MR33/MR50 and BMA44 could not be fetched (403 or timeout), so the zone is not picked yet.
+- Saad approved the report's values for those three. Added them to `docs/rules-table.md` as UNVERIFIED. Zone picked: ย.10 (reasons under Decisions).
 
 ## Next
 
