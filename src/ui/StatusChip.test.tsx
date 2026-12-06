@@ -6,7 +6,8 @@ describe('StatusChip', () => {
   it.each([
     ['pass', 'Pass'],
     ['fail', 'Fail'],
-    ['warn', 'Check'],
+    ['warn', 'Review'],
+    ['not-evaluated', 'Not evaluated'],
   ] as const)('shows %s as text, not colour alone', (status, text) => {
     render(<StatusChip status={status} />)
     expect(screen.getByText(text).closest('[data-status]')?.getAttribute('data-status')).toBe(

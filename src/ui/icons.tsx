@@ -160,6 +160,14 @@ export function CompassIcon() {
   )
 }
 
+export function ChevronIcon() {
+  return (
+    <Icon>
+      <path d="m6 9 6 6 6-6" />
+    </Icon>
+  )
+}
+
 export const icons = {
   plot: PlotIcon,
   floorArea: FloorAreaIcon,
@@ -172,6 +180,7 @@ export const icons = {
   turnLeft: TurnLeftIcon,
   turnRight: TurnRightIcon,
   compass: CompassIcon,
+  chevron: ChevronIcon,
 }
 
 export function UndoIcon() {
