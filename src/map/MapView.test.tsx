@@ -62,6 +62,7 @@ it('marks a clicked edge as a 12 m road and selects it without replacing an exis
   const key = edgeKey(a, b)
   expect(appStore.getState().plot?.roads).toEqual([{ key, widthM: 12 }])
   expect(onRoadSelect).toHaveBeenLastCalledWith(key)
+  expect(appStore.getState().selectedRoadKey).toBe(key)
   appStore.getState().setRoad(key, 8)
   act(() => fake.click?.({ point: { x: 50, y: 3 } }))
   expect(appStore.getState().plot?.roads).toEqual([{ key, widthM: 8 }])

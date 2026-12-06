@@ -125,6 +125,15 @@ describe('drawing boundary', () => {
     expect(fake.setMode).toHaveBeenLastCalledWith('select')
     expect(fake.selectFeature).toHaveBeenCalledWith('replacement')
   })
+  it('reports a finished plot so the app can switch to editing', () => {
+    const map = fakeMap()
+    const onFinish = vi.fn()
+    createDrawing(map.map, { onValidation: vi.fn(), onFinish })
+    map.load()
+    fake.features = [polygon()]
+    fake.finish?.('plot', { mode: 'polygon', action: 'draw' })
+    expect(onFinish).toHaveBeenCalledOnce()
+  })
   it('clears the plot when the tracked polygon is deleted', () => {
     const map = fakeMap()
     mountDrawing(map.map)

@@ -71,7 +71,7 @@ type MapLifecycle = {
   on(event: 'load', callback: () => void): unknown
   off(event: 'load', callback: () => void): unknown
 }
-export type DrawingOptions = { onValidation: ValidationCallback }
+export type DrawingOptions = { onValidation: ValidationCallback; onFinish?(): void }
 
 function startDrawing(map: MapLifecycle, options: DrawingOptions) {
   const validation: NonNullable<
@@ -129,6 +129,7 @@ function startDrawing(map: MapLifecycle, options: DrawingOptions) {
     if (oldIds.length) draw.removeFeatures(oldIds)
     draw.setMode('select')
     draw.selectFeature(id)
+    options.onFinish?.()
   }
   draw.on('change', change)
   draw.on('finish', finish)

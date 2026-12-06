@@ -14,6 +14,7 @@ type MapViewProps = {
   onValidation(reason: string | null): void
   onRoadSelect?(key: EdgeKey): void
   onMapReady?(map: MapLibreMap): void
+  onFinish?(): void
 }
 
 export function MapView({
@@ -21,17 +22,19 @@ export function MapView({
   onValidation,
   onRoadSelect,
   onMapReady,
+  onFinish,
 }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null)
   const drawing = useRef<ReturnType<typeof createDrawing> | null>(null)
   const reportValidation = useEffectEvent((reason: string | null) => onValidation(reason))
   const selectRoad = useEffectEvent((key: EdgeKey) => onRoadSelect?.(key))
   const mapReady = useEffectEvent((map: MapLibreMap) => onMapReady?.(map))
+  const finished = useEffectEvent(() => onFinish?.())
 
   useEffect(() => {
     if (!container.current) return
     const { map, teardown } = createMap(container.current)
-    const controller = createDrawing(map, { onValidation: reportValidation })
+    const controller = createDrawing(map, { onValidation: reportValidation, onFinish: finished })
     drawing.current = controller
     const click = (event: { point: { x: number; y: number } }) => {
       const plot = appStore.getState().plot
@@ -44,6 +47,7 @@ export function MapView({
       if (!key) return
       if (!plot.roads.some((road) => road.key === key))
         appStore.getState().setRoad(key, DEFAULT_ROAD_WIDTH_M)
+      appStore.getState().selectRoad(key)
       selectRoad(key)
     }
     const load = () => mapReady(map)

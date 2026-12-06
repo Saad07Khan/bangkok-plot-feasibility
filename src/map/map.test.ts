@@ -8,8 +8,10 @@ const mocks = vi.hoisted(() => ({
   on: vi.fn(),
   off: vi.fn(),
   setProjection: vi.fn(),
+  setWorkerUrl: vi.fn(),
 }))
 vi.mock('maplibre-gl', () => ({
+  setWorkerUrl: mocks.setWorkerUrl,
   Map: class {
     constructor(options: unknown) {
       mocks.options(options)
@@ -25,6 +27,7 @@ it('creates an attributed Mercator Bangkok view with antialiasing and tears down
   const container = document.createElement('div')
   const { map, teardown } = createMap(container)
   expect(map).toBeDefined()
+  expect(mocks.setWorkerUrl).toHaveBeenCalledWith(expect.stringContaining('maplibre-gl-worker'))
   expect(mocks.options).toHaveBeenCalledWith(
     expect.objectContaining({
       container,
