@@ -1,0 +1,43 @@
+---
+paths:
+  - 'src/ui/**'
+  - 'src/**/*.css'
+  - 'src/App.tsx'
+  - 'index.html'
+---
+
+# UI
+
+Use the tokens in `src/ui/tokens.css`. Never hard-code a colour, size, radius or shadow in a component.
+
+## Look
+
+- Font: Exo 2, everywhere.
+- White background. Text near-black.
+- Buttons: black fill with white text, or white fill with a black outline. Radius 8px, never pill-shaped.
+- Cards: rounded (16px), soft shadow, lift slightly on hover. No lift when the user prefers reduced motion.
+- Icons: outline SVGs in `src/ui/icons.tsx`, shapes from Lucide (ISC, `licenses/lucide.txt`). 24 x 24 viewBox, no fill, `currentColor` stroke 1.5, round caps and joins, `aria-hidden`. Colour `--color-icon` (#292D32).
+- Metrics (floor area, floors, open space and so on) show their icon in a grey circle, left of the label and value.
+- Build our own components. No shadcn or other kits.
+
+## Copy
+
+- Crisp, human, short. Say it once. Never over-explain.
+- No numbered labels like "01", "02".
+- No em dashes. Use a comma, a full stop or "to".
+- No eyebrows (small kicker text above a heading).
+
+## Sizes, from published guidelines
+
+| What             | Value                                                                                                                                      | Source                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Breakpoints      | compact < 600, medium 600 to 839, expanded 840 to 1199, large 1200 to 1599, extra-large 1600+                                              | [M3 breakpoints](https://m3.material.io/foundations/layout/breakpoints/overview)                                                                                                         |
+| Page margins     | 16px compact; 24px from medium up. Gap between panes 24px                                                                                  | M3 [compact](https://m3.material.io/foundations/layout/breakpoints/compact), [medium](https://m3.material.io/foundations/layout/breakpoints/medium)                                      |
+| Side panel width | 360px at expanded, 412px at large and up                                                                                                   | M3 [expanded](https://m3.material.io/foundations/layout/breakpoints/expanded), [large](https://m3.material.io/foundations/layout/breakpoints/large-extra-large)                          |
+| Line length      | 40 to 60 characters                                                                                                                        | [M3 breakpoints overview](https://m3.material.io/foundations/layout/breakpoints/overview)                                                                                                |
+| Type (size/line) | display-s 36/44, headline-m 28/36, headline-s 24/32, title-l 22/28, title-m 16/24, body-l 16/24, body-m 14/20, body-s 12/16, label-l 14/20 | [M3 type scale tokens](https://m3.material.io/styles/typography/type-scale-tokens)                                                                                                       |
+| Spacing          | 4px base: 4, 8, 12, 16, 24, 32, 48, 64                                                                                                     | Our choice; matches the M3 margin and type values above                                                                                                                                  |
+| Target size      | at least 24 x 24px (AA). We use 40px on desktop, 44px on touch                                                                             | [WCAG 2.2 SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), [Apple HIG 44pt](https://developer.apple.com/design/human-interface-guidelines/accessibility) |
+| Text contrast    | at least 4.5:1                                                                                                                             | [WCAG 2.2 SC 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)                                                                                                                      |
+
+Type sizes are the same on every device (M3 sizes are fixed). Only the page title steps down on compact: display-s to headline-m.
