@@ -14,6 +14,7 @@ const fake = vi.hoisted(() => ({
   on: vi.fn(),
   off: vi.fn(),
   onValidation: undefined as ((reason: string | null) => void) | undefined,
+  onFinish: undefined as (() => void) | undefined,
 }))
 vi.mock('./map', () => ({
   createMap: () => ({
@@ -29,8 +30,12 @@ vi.mock('./map', () => ({
   }),
 }))
 vi.mock('./draw', () => ({
-  createDrawing: (_map: unknown, options: { onValidation: (reason: string | null) => void }) => {
+  createDrawing: (
+    _map: unknown,
+    options: { onValidation: (reason: string | null) => void; onFinish?: () => void },
+  ) => {
     fake.onValidation = options.onValidation
+    fake.onFinish = options.onFinish
     return {
       draw: { getMode: () => fake.mode },
       setMode: fake.setMode,
@@ -107,4 +112,13 @@ it('provides the map for renderer integration only after load', () => {
   expect(onMapReady).toHaveBeenCalledOnce()
   view.unmount()
   expect(fake.off).toHaveBeenCalledWith('load', load)
+})
+
+it('does not mark a road with the click that closes the plot', () => {
+  const onFinish = vi.fn()
+  render(<MapView onValidation={vi.fn()} onFinish={onFinish} />)
+  act(() => fake.onFinish?.())
+  act(() => fake.click?.({ point: { x: 50, y: 3 } }))
+  expect(onFinish).toHaveBeenCalledOnce()
+  expect(appStore.getState().plot?.roads).toEqual([])
 })

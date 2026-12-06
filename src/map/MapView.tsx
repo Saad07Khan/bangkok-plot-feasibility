@@ -8,6 +8,8 @@ import { createMap } from './map'
 import styles from './MapView.module.css'
 
 const DEFAULT_ROAD_WIDTH_M = 12
+// The click that closes a polygon reaches the map after the drawing has switched to select mode.
+const CLOSING_CLICK_MS = 300
 
 type MapViewProps = {
   mode?: 'polygon' | 'select'
@@ -29,7 +31,11 @@ export function MapView({
   const reportValidation = useEffectEvent((reason: string | null) => onValidation(reason))
   const selectRoad = useEffectEvent((key: EdgeKey) => onRoadSelect?.(key))
   const mapReady = useEffectEvent((map: MapLibreMap) => onMapReady?.(map))
-  const finished = useEffectEvent(() => onFinish?.())
+  const ignoreClicksUntil = useRef(0)
+  const finished = useEffectEvent(() => {
+    ignoreClicksUntil.current = performance.now() + CLOSING_CLICK_MS
+    onFinish?.()
+  })
 
   useEffect(() => {
     if (!container.current) return
@@ -37,6 +43,7 @@ export function MapView({
     const controller = createDrawing(map, { onValidation: reportValidation, onFinish: finished })
     drawing.current = controller
     const click = (event: { point: { x: number; y: number } }) => {
+      if (performance.now() < ignoreClicksUntil.current) return
       const plot = appStore.getState().plot
       if (controller.draw?.getMode() !== 'select' || !plot) return
       const key = nearestEdge(
