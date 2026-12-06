@@ -8,6 +8,9 @@ import { InputsPanel } from './panels/InputsPanel'
 import { RulesPanel } from './panels/RulesPanel'
 import { DesignPanel } from './panels/DesignPanel'
 import { StatusPanel } from './panels/StatusPanel'
+import { ConceptsPanel } from './panels/ConceptsPanel'
+import { ChecksPanel } from './panels/ChecksPanel'
+import { NotEvaluatedPanel } from './panels/NotEvaluatedPanel'
 import { attachRenderLayer } from './render/attach'
 import { appStore } from './state/store'
 import { Alert } from './ui/Alert'
@@ -52,7 +55,10 @@ export function App() {
         <aside className={styles.panel} aria-label="Plot feasibility">
           <StatusPanel />
           <InputsPanel />
+          <ConceptsPanel />
           <DesignPanel />
+          <ChecksPanel />
+          <NotEvaluatedPanel />
           <RulesPanel />
         </aside>
       </div>

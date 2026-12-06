@@ -14,3 +14,15 @@
   font: var(--type-body-m);
   color: var(--color-muted);
 }
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+}
+
+.error {
+  font: var(--type-body-m);
+  font-weight: 600;
+  color: var(--color-fail);
+}

@@ -8,26 +8,12 @@ import { InputsPanel } from './InputsPanel'
 import { RulesPanel } from './RulesPanel'
 import { DesignPanel } from './DesignPanel'
 import { StatusPanel } from './StatusPanel'
+import { ChecksPanel } from './ChecksPanel'
 import { fixtureResult } from './fixtureResult'
+import { fixtureStore } from './fixtureStore'
 
 vi.mock('../map/MapView', () => ({ MapView: () => <div data-testid="map-view" /> }))
 vi.mock('../render/attach', () => ({ attachRenderLayer: vi.fn() }))
-
-function fixtureStore() {
-  const store = createAppStore()
-  store.setState({
-    plot: {
-      ring: [],
-      roads: [
-        { key: 'south', widthM: 12 },
-        { key: 'west', widthM: 20 },
-      ],
-    },
-    result: fixtureResult,
-    selectedDesignId: fixtureResult.designs[0]?.id ?? null,
-  })
-  return store
-}
 
 afterEach(() => {
   cleanup()
@@ -100,7 +86,7 @@ it('renders every applied rule with its value, clause, status and source link', 
   }
 })
 
-it('renders all selected design metrics with icons and all check margins', () => {
+it('renders all selected design metrics with icons', () => {
   const store = fixtureStore()
   const { container } = render(<DesignPanel store={store} />)
   expect(screen.getByRole('heading', { name: 'Plot A condo' })).toBeTruthy()
@@ -118,18 +104,13 @@ it('renders all selected design metrics with icons and all check margins', () =>
     expect(screen.getByText(value)).toBeTruthy()
   }
   expect(container.querySelectorAll('[data-icon-badge]')).toHaveLength(9)
-  for (const check of fixtureResult.designs[0]?.checks ?? []) {
-    const item = within(screen.getByRole('list')).getByText(check.label).closest('li')
-    expect(item?.textContent).toContain(check.margin)
-    expect(item?.querySelector('[data-status]')?.getAttribute('data-status')).toBe(check.status)
-  }
 })
 
 it('explains each check with its rule text, or its limit when no rule matches, and the source', () => {
-  render(<DesignPanel store={fixtureStore()} />)
+  render(<ChecksPanel store={fixtureStore()} />)
   const tip = (label: string) => {
     const id = screen
-      .getByRole('button', { name: `About ${label}` })
+      .getByRole('button', { name: `About ${label}`, hidden: true })
       .getAttribute('aria-describedby')
     return document.getElementById(id ?? '')?.textContent ?? ''
   }
@@ -157,7 +138,12 @@ it('uses the selected design and maps a failed check to Fail', () => {
       ],
     },
   })
-  render(<DesignPanel store={store} />)
+  render(
+    <>
+      <DesignPanel store={store} />
+      <ChecksPanel store={store} />
+    </>,
+  )
   expect(screen.getByRole('heading', { name: 'Other design' })).toBeTruthy()
   expect(screen.getAllByText('Fail').length).toBeGreaterThan(0)
 })
@@ -178,6 +164,8 @@ const issueCopy = [
 ]
 
 describe('StatusPanel', () => {
+  const statusText = () => screen.getByTestId('status-row').textContent
+
   it.each(issues)('has specific, human copy for %s', (issue) => {
     const store = fixtureStore()
     store.setState({ result: { id: 1, kind: 'invalid', issues: [issue] } })
@@ -186,25 +174,47 @@ describe('StatusPanel', () => {
     expect(screen.getByRole('alert').textContent).not.toContain('—')
   })
 
-  it('shows one alert per issue and an engine error', () => {
+  it('keeps every issue and an engine error in one line', () => {
     const store = fixtureStore()
-    store.setState({
-      result: { id: 1, kind: 'invalid', issues },
-      engineError: 'Worker unavailable',
-    })
+    store.setState({ result: { id: 1, kind: 'invalid', issues } })
     render(<StatusPanel store={store} />)
-    expect(screen.getAllByRole('alert')).toHaveLength(issues.length + 1)
-    expect(screen.getByText('Worker unavailable')).toBeTruthy()
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(screen.getByRole('alert').textContent).toBe(issueCopy.join(' '))
+    act(() => store.setState({ engineError: 'Worker unavailable' }))
+    expect(screen.getByRole('alert').textContent).toBe(
+      `Could not update the design. Worker unavailable ${issueCopy.join(' ')}`,
+    )
   })
 
-  it('shows nothing while updating and an empty state before drawing', () => {
+  it('summarises the selected design', () => {
+    const store = fixtureStore()
+    render(<StatusPanel store={store} />)
+    expect(statusText()).toContain('Passes modeled checks · 3 to review')
+    const first = fixtureResult.designs[0]
+    if (!first) throw new Error('Missing fixture design')
+    act(() =>
+      store.setState({
+        result: {
+          ...fixtureResult,
+          designs: [{ ...first, checks: first.checks.map((c) => ({ ...c, status: 'fail' })) }],
+        },
+      }),
+    )
+    expect(statusText()).toContain(`${first.checks.length} checks fail`)
+  })
+
+  it('shows nothing while updating, keeps the last result, and an empty state before drawing', () => {
     const store = createAppStore()
     render(<StatusPanel store={store} />)
-    expect(screen.getByText('Draw your plot on the map')).toBeTruthy()
+    expect(statusText()).toBe('Draw your plot on the map')
     act(() => store.setState({ plot: { ring: [], roads: [] }, pending: true }))
     expect(screen.queryByText(/Updating/)).toBeNull()
-    expect(screen.queryByRole('status')).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
+    expect(statusText()).toBe('')
+    act(() => store.setState({ result: fixtureResult, selectedDesignId: 'plot-a-condo' }))
+    act(() => store.getState().beginRequest())
+    expect(statusText()).toContain('Passes modeled checks')
+    expect(screen.queryByText(/Updating/)).toBeNull()
   })
 })
 
@@ -217,4 +227,27 @@ it('lays out the map and store-backed panels without em dashes', () => {
   expect(container.textContent).not.toContain('—')
   fireEvent.click(screen.getByRole('radio', { name: 'House' }))
   expect(appStore.getState().buildingType).toBe('house')
+})
+
+it('orders the inspector: status, inputs, concepts, metrics, checks, not evaluated, rules', () => {
+  const { plot, result, selectedDesignId } = fixtureStore().getState()
+  appStore.setState({ plot, result, selectedDesignId })
+  render(<App />)
+  const panel = screen.getByRole('complementary', { name: 'Plot feasibility' })
+  const order = [
+    screen.getByTestId('status-row'),
+    screen.getByRole('heading', { name: 'Inputs' }),
+    screen.getByRole('heading', { name: 'Concepts' }),
+    screen.getByRole('heading', { name: 'Plot A condo' }),
+    screen.getByRole('heading', { name: 'Checks' }),
+    screen.getByRole('button', { name: /Not evaluated/ }),
+    screen.getByRole('heading', { name: 'Rules' }),
+  ]
+  for (const element of order) expect(panel.contains(element)).toBe(true)
+  for (let i = 1; i < order.length; i += 1) {
+    const before = order[i - 1]
+    const after = order[i]
+    if (!before || !after) throw new Error('Missing inspector part')
+    expect(before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  }
 })
