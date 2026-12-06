@@ -4,6 +4,7 @@ import styles from './App.module.css'
 import { MapView } from './map/MapView'
 import type { DrawMode } from './map/drawingModes'
 import { DrawingToolbar } from './ui/DrawingToolbar'
+import { HowToPanel } from './panels/HowToPanel'
 import { InputsPanel } from './panels/InputsPanel'
 import { RulesPanel } from './panels/RulesPanel'
 import { DesignPanel } from './panels/DesignPanel'
@@ -55,6 +56,7 @@ export function App() {
           </div>
         </div>
         <aside className={styles.panel} aria-label="Plot feasibility">
+          <HowToPanel />
           <StatusPanel />
           <InputsPanel />
           <ConceptsPanel />

@@ -229,12 +229,13 @@ it('lays out the map and store-backed panels without em dashes', () => {
   expect(appStore.getState().buildingType).toBe('house')
 })
 
-it('orders the inspector: status, inputs, concepts, metrics, checks, not evaluated, rules', () => {
+it('orders the inspector: how to use, status, inputs, concepts, metrics, checks, not evaluated, rules', () => {
   const { plot, result, selectedDesignId } = fixtureStore().getState()
   appStore.setState({ plot, result, selectedDesignId })
   render(<App />)
   const panel = screen.getByRole('complementary', { name: 'Plot feasibility' })
   const order = [
+    screen.getByRole('heading', { name: 'How to use' }),
     screen.getByTestId('status-row'),
     screen.getByRole('heading', { name: 'Inputs' }),
     screen.getByRole('heading', { name: 'Concepts' }),

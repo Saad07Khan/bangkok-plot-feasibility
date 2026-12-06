@@ -1,7 +1,7 @@
 .stat {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -44,6 +44,6 @@
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5) var(--space-4);
   margin: 0;
 }
