@@ -3,9 +3,12 @@ import type { LngLat, Vec2 } from '../types/geometry'
 import type { EdgeKey, RoadEdge } from '../types/plot'
 
 const EDGE_PICK_RADIUS_PX = 12
+// A click this close to a corner belongs to the corner handle, capped so short edges stay clickable.
+const CORNER_HANDLE_PX = 8
+const CORNER_SHARE_OF_EDGE = 1 / 3
 
-type Edge = { a: LngLat; b: LngLat; key: EdgeKey }
-function edges(ring: readonly LngLat[]): Edge[] {
+export type Edge = { a: LngLat; b: LngLat; key: EdgeKey }
+export function ringEdges(ring: readonly LngLat[]): Edge[] {
   return ring.flatMap((a, index) => {
     const b = ring[(index + 1) % ring.length]
     return b && endpointKey(a) !== endpointKey(b) ? [{ a, b, key: edgeKey(a, b) }] : []
@@ -24,11 +27,22 @@ function distanceSquared(point: Vec2, a: Vec2, b: Vec2): number {
   return (point.x - a.x - t * dx) ** 2 + (point.y - a.y - t * dy) ** 2
 }
 
+function onCorner(click: Vec2, a: Vec2, b: Vec2): boolean {
+  const zone = Math.min(CORNER_HANDLE_PX, Math.hypot(b.x - a.x, b.y - a.y) * CORNER_SHARE_OF_EDGE)
+  return (
+    Math.hypot(click.x - a.x, click.y - a.y) < zone ||
+    Math.hypot(click.x - b.x, click.y - b.y) < zone
+  )
+}
+
 export function nearestEdge(map: Projector, ring: readonly LngLat[], click: Vec2): EdgeKey | null {
   let nearest: EdgeKey | null = null
   let bestSquared = EDGE_PICK_RADIUS_PX ** 2
-  for (const edge of edges(ring)) {
-    const squared = distanceSquared(click, map.project(edge.a), map.project(edge.b))
+  for (const edge of ringEdges(ring)) {
+    const a = map.project(edge.a)
+    const b = map.project(edge.b)
+    if (onCorner(click, a, b)) continue
+    const squared = distanceSquared(click, a, b)
     if (squared <= bestSquared) {
       nearest = edge.key
       bestSquared = squared
@@ -89,7 +103,7 @@ function followDraggedVertex(
   const replace = (point: LngLat) =>
     endpointKey(point) === endpointKey(oldPoint) ? newPoint : point
   const keys = new Map(
-    edges(previous).map((edge) => [edge.key, edgeKey(replace(edge.a), replace(edge.b))]),
+    ringEdges(previous).map((edge) => [edge.key, edgeKey(replace(edge.a), replace(edge.b))]),
   )
   return {
     previous: previous.map(replace),
@@ -105,10 +119,10 @@ export function rematchRoads(
   const adjusted = followDraggedVertex(previous, next, roads)
   previous = adjusted.previous
   const widths = new Map(adjusted.roads.map((road) => [road.key, road.widthM]))
-  const nextEdges = edges(next)
+  const nextEdges = ringEdges(next)
   const nextKeys = new Set(nextEdges.map((edge) => edge.key))
   const matched = new Map<EdgeKey, number>()
-  for (const edge of edges(previous)) {
+  for (const edge of ringEdges(previous)) {
     const widthM = widths.get(edge.key)
     if (widthM === undefined) continue
     if (nextKeys.has(edge.key)) matched.set(edge.key, widthM)

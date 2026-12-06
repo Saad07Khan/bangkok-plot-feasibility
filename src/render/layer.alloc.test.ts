@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { createAppStore } from '../state/store'
 import { createRenderLayer } from './layer'
-import { fakeHost, fakeRenderer, okResult, pushResult } from './testing'
+import {
+  fakeHost,
+  fakeRenderer,
+  okResult,
+  pushResult,
+  TRIANGLE_FLOOR,
+  triangleBuffers,
+} from './testing'
 
 const constructed = vi.hoisted(() => ({ count: 0 }))
 
@@ -31,6 +38,8 @@ vi.mock('three', async (importOriginal) => {
 })
 
 describe('render loop', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   it('constructs nothing per frame', () => {
     const store = createAppStore()
     pushResult(store, okResult())
@@ -46,5 +55,20 @@ describe('render loop', () => {
 
     expect(constructed.count).toBe(before)
     expect(typedArrays).not.toHaveBeenCalled()
+  })
+
+  it('keeps GPU buffers flat over 100 edits and layer switches', () => {
+    const store = createAppStore()
+    const layer = createRenderLayer(store, () => fakeRenderer().renderer)
+    layer.onAdd(fakeHost(), {})
+    pushResult(store, okResult())
+    const before = constructed.count
+    for (let i = 0; i < 100; i++) {
+      const floors = [{ ...TRIANGLE_FLOOR, heightM: 3 + i }]
+      pushResult(store, okResult({ envelope: floors, designs: [triangleBuffers(i)] }))
+      store.getState().setLayerVisible('envelope', i % 2 === 0)
+    }
+    expect(constructed.count).toBe(before)
+    layer.onRemove()
   })
 })

@@ -6,7 +6,7 @@ export type LayerMap = {
   getLayer(id: string): unknown
   removeLayer(id: string): unknown
   isStyleLoaded(): boolean | void
-  on(type: 'webglcontextrestored', listener: () => void): unknown
+  on(type: 'webglcontextrestored' | 'style.load', listener: () => void): unknown
   once(type: 'style.load' | 'idle', listener: () => void): unknown
   off(type: 'webglcontextrestored' | 'style.load' | 'idle', listener: () => void): unknown
 }
@@ -27,6 +27,8 @@ export function attachRenderLayer(map: LayerMap, store: AppStore): () => void {
 
   addWhenStyleLoaded()
   map.on('webglcontextrestored', addWhenStyleLoaded)
+  // A new style drops custom layers too.
+  map.on('style.load', add)
 
   return () => {
     map.off('webglcontextrestored', addWhenStyleLoaded)

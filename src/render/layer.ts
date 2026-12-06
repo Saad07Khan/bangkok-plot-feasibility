@@ -58,10 +58,14 @@ export function createRenderLayer(
       renderer.autoClear = false
       const view = createResultScene()
       const unsubscribe = store.subscribe((state, prev) => {
-        if (state.result === prev.result && state.selectedDesignId === prev.selectedDesignId) return
-        if (view.show(state)) map.triggerRepaint()
+        const shown =
+          (state.result !== prev.result || state.selectedDesignId !== prev.selectedDesignId) &&
+          view.show(state)
+        const toggled = state.layers !== prev.layers && view.setLayers(state.layers)
+        if (shown || toggled) map.triggerRepaint()
       })
       session = { renderer, view, unsubscribe }
+      view.setLayers(store.getState().layers)
       if (view.show(store.getState())) map.triggerRepaint()
     },
 

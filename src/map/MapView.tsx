@@ -1,18 +1,15 @@
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { useStore } from 'zustand'
 import { appStore } from '../state/store'
 import type { EdgeKey } from '../types/plot'
-import { createDrawing } from './draw'
+import { Button } from '../ui/Button'
 import type { DrawMode } from './drawingModes'
-import { nearestEdge } from './edges'
-import { cameraMoves } from './camera'
-import { createMap } from './map'
+import { cameraMoves, flatOrTilted, focusPlot } from './camera'
+import { LayersControl } from './LayersControl'
 import { MapControls } from './MapControls'
+import { startMapSession, type MapViewState } from './mapSession'
 import styles from './MapView.module.css'
-
-const DEFAULT_ROAD_WIDTH_M = 12
-// The click that closes a polygon reaches the map after the drawing has switched to select mode.
-const CLOSING_CLICK_MS = 300
 
 type MapViewProps = {
   mode?: DrawMode
@@ -32,67 +29,63 @@ export function MapView({
   onModeChange,
 }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null)
-  const drawing = useRef<ReturnType<typeof createDrawing> | null>(null)
+  const session = useRef<ReturnType<typeof startMapSession> | null>(null)
+  const [tilted, setTilted] = useState(true)
+  const [buildingsShown, setBuildingsShown] = useState(true)
+  const hasPlot = useStore(appStore, (state) => state.plot !== null)
   const reportValidation = useEffectEvent((reason: string | null) => onValidation(reason))
-  const changeMode = useEffectEvent((mode: DrawMode) => onModeChange?.(mode))
+  const changeMode = useEffectEvent((next: DrawMode) => onModeChange?.(next))
   const selectRoad = useEffectEvent((key: EdgeKey) => onRoadSelect?.(key))
   const mapReady = useEffectEvent((map: MapLibreMap) => onMapReady?.(map))
-  const ignoreClicksUntil = useRef(0)
-  const mapRef = useRef<MapLibreMap | null>(null)
-  const finished = useEffectEvent(() => {
-    ignoreClicksUntil.current = performance.now() + CLOSING_CLICK_MS
-    onFinish?.()
+  const finished = useEffectEvent(() => onFinish?.())
+  const showView = useEffectEvent((view: MapViewState) => {
+    setTilted(view.tilted)
+    setBuildingsShown(view.buildingsShown)
   })
 
   useEffect(() => {
     if (!container.current) return
-    const { map, teardown } = createMap(container.current)
-    mapRef.current = map
-    const controller = createDrawing(map, {
+    const started = startMapSession(container.current, appStore, {
       onValidation: reportValidation,
       onFinish: finished,
       onModeChange: changeMode,
+      onRoadPick: selectRoad,
+      onReady: mapReady,
+      onView: showView,
     })
-    drawing.current = controller
-    const click = (event: { point: { x: number; y: number } }) => {
-      if (performance.now() < ignoreClicksUntil.current) return
-      const plot = appStore.getState().plot
-      if (controller.draw?.getMode() !== 'select' || !plot) return
-      const key = nearestEdge(
-        { project: (point) => map.project([point[0], point[1]]) },
-        plot.ring,
-        event.point,
-      )
-      if (!key) return
-      if (!plot.roads.some((road) => road.key === key))
-        appStore.getState().setRoad(key, DEFAULT_ROAD_WIDTH_M)
-      appStore.getState().selectRoad(key)
-      selectRoad(key)
-    }
-    const load = () => mapReady(map)
-    map.on('click', click)
-    map.on('load', load)
+    session.current = started
     return () => {
-      map.off('click', click)
-      map.off('load', load)
-      controller.teardown()
-      drawing.current = null
-      mapRef.current = null
-      teardown()
+      session.current = null
+      started.teardown()
     }
   }, [])
 
   useEffect(() => {
-    drawing.current?.setMode(mode)
+    session.current?.setMode(mode)
   }, [mode])
+
+  const withMap = (action: (map: MapLibreMap) => void) => {
+    if (session.current) action(session.current.map)
+  }
 
   return (
     <>
       <div ref={container} className={styles.map} aria-label="Bangkok plot map" />
+      <div className={styles.toolbar}>
+        <LayersControl />
+        <Button
+          variant="secondary"
+          disabled={!hasPlot}
+          onClick={() => withMap((map) => focusPlot(map, appStore.getState().plot?.ring ?? []))}
+        >
+          Focus plot
+        </Button>
+        {!buildingsShown && <p className={styles.note}>Zoom in to see surrounding buildings</p>}
+      </div>
       <MapControls
-        onMove={(move) => {
-          if (mapRef.current) cameraMoves[move](mapRef.current)
-        }}
+        tilted={tilted}
+        onTilt={() => withMap(flatOrTilted)}
+        onMove={(move) => withMap(cameraMoves[move])}
       />
     </>
   )

@@ -3,7 +3,7 @@ import type { Camera, Object3D } from 'three'
 import type { AppStore } from '../state/store'
 import type { EngineOk } from '../types/engine'
 import type { LngLat } from '../types/geometry'
-import type { Design, MeshBuffers } from '../types/results'
+import type { Design, Floor, MeshBuffers } from '../types/results'
 import type { LayerRenderer } from './layer'
 
 export const TEST_ORIGIN: LngLat = [100.56, 13.73]
@@ -16,6 +16,25 @@ export function triangleBuffers(heightM = 0): MeshBuffers {
     edges: new Float32Array([0, 0, heightM, 10, 0, heightM]),
   }
 }
+
+// One storey whose outline is the triangle above; its ghost is three wall quads.
+export const TRIANGLE_FLOOR: Floor = {
+  index: 0,
+  baseM: 0,
+  heightM: 3,
+  area: [
+    {
+      outer: [
+        { x: 0, y: 0 },
+        { x: 10, y: 0 },
+        { x: 0, y: 10 },
+      ],
+      holes: [],
+    },
+  ],
+  areaM2: 50,
+}
+export const GHOST_TRIANGLES = 6
 
 function design(id: string): Design {
   return {
@@ -42,7 +61,11 @@ function design(id: string): Design {
 }
 
 export function okResult(
-  overrides: { origin?: LngLat; designs?: readonly MeshBuffers[] } = {},
+  overrides: {
+    origin?: LngLat
+    designs?: readonly MeshBuffers[]
+    envelope?: readonly Floor[]
+  } = {},
 ): Omit<EngineOk, 'id'> {
   const designs = overrides.designs ?? [triangleBuffers(3)]
   return {
@@ -51,7 +74,7 @@ export function okResult(
     notEvaluated: [],
     origin: overrides.origin ?? TEST_ORIGIN,
     plotAreaM2: 0,
-    envelope: [],
+    envelope: overrides.envelope ?? [TRIANGLE_FLOOR],
     rules: [],
     designs: designs.map((_, i) => design(`design-${i}`)),
     meshes: { envelope: triangleBuffers(), designs },

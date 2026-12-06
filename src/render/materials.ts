@@ -30,12 +30,12 @@ export type RenderMaterials = {
 const DESIGN_COLOR = 0x2563eb
 const DESIGN_EDGE_COLOR = 0x1e3a8a
 const OUTSIDE_COLOR = 0xd92d20
-const ENVELOPE_COLOR = 0x111111
+const ENVELOPE_COLOR = 0x334155
 
 const DESIGN_FILL_OPACITY = 0.3
 const OUTSIDE_FILL_OPACITY = 0.45
-const ENVELOPE_FILL_OPACITY = 0.05
-const ENVELOPE_EDGE_OPACITY = 0.45
+const ENVELOPE_FILL_OPACITY = 0.04
+const ENVELOPE_EDGE_OPACITY = 0.4
 
 // MapLibre blends custom layers with ONE, ONE_MINUS_SRC_ALPHA, so translucent output must be premultiplied.
 function translucentFill(color: number, opacity: number): MeshBasicMaterial {

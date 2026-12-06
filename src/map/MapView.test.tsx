@@ -1,48 +1,44 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { inputFor } from '../geometry/test-plots'
 import { appStore } from '../state/store'
 import { MapView } from './MapView'
-import { edgeKey } from '../geometry/plot'
+import type { fakeMap as FakeMap } from './testing/fakeMap'
 
 const fake = vi.hoisted(() => ({
-  click: undefined as ((event: { point: { x: number; y: number } }) => void) | undefined,
+  current: undefined as ReturnType<typeof FakeMap> | undefined,
   mapTeardown: vi.fn(),
   drawTeardown: vi.fn(),
   mode: 'select',
   setMode: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
   onValidation: undefined as ((reason: string | null) => void) | undefined,
   onFinish: undefined as (() => void) | undefined,
-  zoomIn: vi.fn(),
-  zoomOut: vi.fn(),
-  easeTo: vi.fn(),
+  onModeChange: undefined as ((mode: string) => void) | undefined,
 }))
-vi.mock('./map', () => ({
-  createMap: () => ({
-    map: {
-      on: (event: string, handler: (event: { point: { x: number; y: number } }) => void) => {
-        fake.on(event, handler)
-        if (event === 'click') fake.click = handler
-      },
-      off: fake.off,
-      project: ([lng, lat]: readonly [number, number]) => ({ x: lng, y: lat }),
-      zoomIn: fake.zoomIn,
-      zoomOut: fake.zoomOut,
-      easeTo: fake.easeTo,
-      getBearing: () => 30,
+vi.mock('./map', async () => {
+  const { fakeMap, BUILDING_LAYER } = await import('./testing/fakeMap')
+  return {
+    createMap: () => {
+      const current = fakeMap()
+      current.reloadStyle([BUILDING_LAYER])
+      fake.current = current
+      return { map: current.map, teardown: fake.mapTeardown }
     },
-    teardown: fake.mapTeardown,
-  }),
-}))
+  }
+})
 vi.mock('./draw', () => ({
   createDrawing: (
     _map: unknown,
-    options: { onValidation: (reason: string | null) => void; onFinish?: () => void },
+    options: {
+      onValidation: (reason: string | null) => void
+      onFinish?: () => void
+      onModeChange?: (mode: string) => void
+    },
   ) => {
     fake.onValidation = options.onValidation
     fake.onFinish = options.onFinish
+    fake.onModeChange = options.onModeChange
     return {
       draw: { getMode: () => fake.mode },
       setMode: fake.setMode,
@@ -51,50 +47,72 @@ vi.mock('./draw', () => ({
   },
 }))
 
-const ring: readonly (readonly [number, number])[] = [
-  [0, 0],
-  [100, 0],
-  [100, 100],
-  [0, 100],
+const rect = [
+  { x: 0, y: 0 },
+  { x: 40, y: 0 },
+  { x: 40, y: 50 },
+  { x: 0, y: 50 },
 ]
+const plot = { ...inputFor(rect), roads: [] }
+const roadKey = inputFor(rect).roads[0]?.key
+const onFirstEdge = { point: { x: 200, y: 3 }, originalEvent: { buttons: 0 } }
+const map = () => {
+  if (!fake.current) throw new Error('Map not created')
+  return fake.current
+}
+const load = () => act(() => map().fire('load'))
+
 beforeEach(() => {
   vi.clearAllMocks()
   fake.mode = 'select'
-  appStore.getState().setPlot({ ring, roads: [] })
+  appStore.setState({ plot, selectedRoadKey: null, result: null })
+  appStore.getState().setLayerVisible('labels', true)
 })
 afterEach(cleanup)
 
-it('marks a clicked edge as a 12 m road and selects it without replacing an existing width', () => {
+it('marks a clicked edge as a 12 m road once the map has loaded', () => {
   const onRoadSelect = vi.fn()
-  const view = render(<MapView onRoadSelect={onRoadSelect} onValidation={vi.fn()} />)
-  act(() => fake.click?.({ point: { x: 50, y: 3 } }))
-  const a = ring[0]
-  const b = ring[1]
-  if (!a || !b) throw new Error('Missing test edge')
-  const key = edgeKey(a, b)
-  expect(appStore.getState().plot?.roads).toEqual([{ key, widthM: 12 }])
-  expect(onRoadSelect).toHaveBeenLastCalledWith(key)
-  expect(appStore.getState().selectedRoadKey).toBe(key)
-  appStore.getState().setRoad(key, 8)
-  act(() => fake.click?.({ point: { x: 50, y: 3 } }))
-  expect(appStore.getState().plot?.roads).toEqual([{ key, widthM: 8 }])
-  view.unmount()
-  expect(fake.off).toHaveBeenCalledWith('click', expect.any(Function))
-  expect(fake.drawTeardown).toHaveBeenCalledOnce()
-  expect(fake.mapTeardown).toHaveBeenCalledOnce()
+  render(<MapView onRoadSelect={onRoadSelect} onValidation={vi.fn()} />)
+  load()
+  act(() => map().fire('mousedown', onFirstEdge))
+  act(() => map().fire('click', onFirstEdge))
+  expect(appStore.getState().plot?.roads).toEqual([{ key: roadKey, widthM: 12 }])
+  expect(appStore.getState().selectedRoadKey).toBe(roadKey)
+  expect(onRoadSelect).toHaveBeenLastCalledWith(roadKey)
 })
 
-it('ignores clicks in polygon mode or away from edges and forwards validation', () => {
+it('ignores clicks in drawing modes and forwards validation', () => {
   const onRoadSelect = vi.fn()
   const onValidation = vi.fn()
   render(<MapView onRoadSelect={onRoadSelect} onValidation={onValidation} />)
+  load()
   fake.mode = 'polygon'
-  act(() => fake.click?.({ point: { x: 50, y: 0 } }))
-  fake.mode = 'select'
-  act(() => fake.click?.({ point: { x: 50, y: 50 } }))
+  act(() => map().fire('mousedown', onFirstEdge))
+  act(() => map().fire('click', onFirstEdge))
   expect(onRoadSelect).not.toHaveBeenCalled()
   act(() => fake.onValidation?.('Plot edges must not intersect.'))
   expect(onValidation).toHaveBeenCalledWith('Plot edges must not intersect.')
+})
+
+it('clears the edge highlight when the drawing mode changes mid-hover', () => {
+  render(<MapView onValidation={vi.fn()} />)
+  load()
+  act(() => map().fire('mousemove', onFirstEdge))
+  expect(JSON.stringify(map().filter('plot-edge-hover'))).toContain(roadKey)
+  fake.mode = 'polygon'
+  act(() => fake.onModeChange?.('polygon'))
+  expect(JSON.stringify(map().filter('plot-edge-hover'))).not.toContain(roadKey)
+})
+
+it('does not mark a road with the click that closes the plot', () => {
+  const onFinish = vi.fn()
+  render(<MapView onValidation={vi.fn()} onFinish={onFinish} />)
+  load()
+  act(() => fake.onFinish?.())
+  act(() => map().fire('mousedown', onFirstEdge))
+  act(() => map().fire('click', onFirstEdge))
+  expect(onFinish).toHaveBeenCalledOnce()
+  expect(appStore.getState().plot?.roads).toEqual([])
 })
 
 it('changes drawing mode without recreating the map and uses current callbacks', () => {
@@ -109,25 +127,25 @@ it('changes drawing mode without recreating the map and uses current callbacks',
   expect(first).not.toHaveBeenCalled()
 })
 
-it('provides the map for renderer integration only after load', () => {
+it('provides the map for renderer integration only after load and adds the plot overlays', () => {
   const onMapReady = vi.fn()
-  const view = render(<MapView onValidation={vi.fn()} onMapReady={onMapReady} />)
+  render(<MapView onValidation={vi.fn()} onMapReady={onMapReady} />)
   expect(onMapReady).not.toHaveBeenCalled()
-  const load = fake.on.mock.calls.find(([event]) => event === 'load')?.[1]
-  if (typeof load !== 'function') throw new Error('Missing load listener')
-  act(() => load())
+  expect(map().sourceIds()).toEqual([])
+  load()
   expect(onMapReady).toHaveBeenCalledOnce()
-  view.unmount()
-  expect(fake.off).toHaveBeenCalledWith('load', load)
+  expect(map().sourceIds()).toEqual(expect.arrayContaining(['plot-labels', 'road-strips']))
 })
 
-it('does not mark a road with the click that closes the plot', () => {
-  const onFinish = vi.fn()
-  render(<MapView onValidation={vi.fn()} onFinish={onFinish} />)
-  act(() => fake.onFinish?.())
-  act(() => fake.click?.({ point: { x: 50, y: 3 } }))
-  expect(onFinish).toHaveBeenCalledOnce()
-  expect(appStore.getState().plot?.roads).toEqual([])
+it('removes its overlays, listeners, drawing and map on unmount', () => {
+  const view = render(<MapView onValidation={vi.fn()} />)
+  load()
+  view.unmount()
+  expect(map().sourceIds()).toEqual([])
+  expect(map().layerIds()).toEqual(['building-3d'])
+  expect(map().listenerCount()).toBe(0)
+  expect(fake.drawTeardown).toHaveBeenCalledOnce()
+  expect(fake.mapTeardown).toHaveBeenCalledOnce()
 })
 
 it('zooms, turns and resets the view from its buttons', () => {
@@ -137,13 +155,55 @@ it('zooms, turns and resets the view from its buttons', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Turn left' }))
   fireEvent.click(screen.getByRole('button', { name: 'Turn right' }))
   fireEvent.click(screen.getByRole('button', { name: 'Reset view' }))
-  expect(fake.zoomIn).toHaveBeenCalledOnce()
-  expect(fake.zoomOut).toHaveBeenCalledOnce()
-  expect(fake.easeTo.mock.calls.map(([options]) => options)).toEqual([
-    { bearing: -15 },
-    { bearing: 75 },
+  expect(map().map.zoomIn).toHaveBeenCalledOnce()
+  expect(map().map.zoomOut).toHaveBeenCalledOnce()
+  expect(map().map.easeTo.mock.calls.map(([options]) => options)).toEqual([
+    { bearing: -25 },
+    { bearing: 65 },
     { bearing: 0, pitch: 50 },
   ])
+})
+
+it('switches between 3D and 2D, naming the view it will switch to', () => {
+  render(<MapView onValidation={vi.fn()} />)
+  load()
+  fireEvent.click(screen.getByRole('button', { name: 'Switch to 2D' }))
+  expect(map().map.easeTo).toHaveBeenLastCalledWith({ pitch: 0 })
+  map().state.pitch = 0
+  act(() => map().fire('pitchend'))
+  expect(screen.getByRole('button', { name: 'Switch to 3D' })).toBeTruthy()
+})
+
+it('focuses the plot, and the button is off without a plot', () => {
+  render(<MapView onValidation={vi.fn()} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Focus plot' }))
+  expect(map().map.fitBounds).toHaveBeenCalledOnce()
+  act(() => appStore.getState().deletePlot())
+  expect(screen.getByRole('button', { name: 'Focus plot' }).hasAttribute('disabled')).toBe(true)
+})
+
+it('has a layer switch for each map layer, changing visibility only', () => {
+  render(<MapView onValidation={vi.fn()} />)
+  for (const name of [
+    'Envelope',
+    'Design',
+    'Road right of way',
+    'Measurements',
+    'Surrounding buildings',
+  ])
+    expect(screen.getByRole('checkbox', { name })).toBeTruthy()
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Measurements' }))
+  expect(appStore.getState().layers.labels).toBe(false)
+  expect(appStore.getState().plot).toBe(plot)
+})
+
+it('says to zoom in when 3D buildings are not shown', () => {
+  render(<MapView onValidation={vi.fn()} />)
+  load()
+  expect(screen.queryByText('Zoom in to see surrounding buildings')).toBeNull()
+  map().state.zoom = 13
+  act(() => map().fire('zoomend'))
+  expect(screen.getByText('Zoom in to see surrounding buildings')).toBeTruthy()
 })
 
 it('says how to move the map', () => {

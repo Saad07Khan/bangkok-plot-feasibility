@@ -32,6 +32,11 @@ describe('createMaterials', () => {
     expect(materials.envelopeFill.opacity).toBeLessThan(materials.designFill.opacity)
   })
 
+  it('keeps the envelope fill very light so it never darkens the design', () => {
+    expect(materials.envelopeFill.opacity).toBeLessThanOrEqual(0.04)
+    expect(materials.envelopeEdges.opacity).toBeLessThanOrEqual(0.4)
+  })
+
   it('has its own red material for volume outside the envelope', () => {
     expect(materials.outsideFill).not.toBe(materials.designFill)
     const { r, g, b } = materials.outsideFill.color

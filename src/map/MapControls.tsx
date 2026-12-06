@@ -12,7 +12,10 @@ const buttons: readonly { move: Move; label: string; icon: ReactNode }[] = [
   { move: 'reset', label: 'Reset view', icon: <CompassIcon /> },
 ]
 
-export function MapControls({ onMove }: { onMove(move: Move): void }) {
+type Props = { tilted: boolean; onMove(move: Move): void; onTilt(): void }
+
+export function MapControls({ tilted, onMove, onTilt }: Props) {
+  const tiltLabel = tilted ? 'Switch to 2D' : 'Switch to 3D'
   return (
     <>
       <div className={styles.controls} role="group" aria-label="Map view">
@@ -28,6 +31,15 @@ export function MapControls({ onMove }: { onMove(move: Move): void }) {
             {icon}
           </button>
         ))}
+        <button
+          type="button"
+          className={`${styles.button} ${styles.text}`}
+          aria-label={tiltLabel}
+          title={tiltLabel}
+          onClick={onTilt}
+        >
+          {tilted ? '2D' : '3D'}
+        </button>
       </div>
       <p className={styles.help}>
         Drag to turn around the plot. Shift + drag to move. Scroll to zoom.
