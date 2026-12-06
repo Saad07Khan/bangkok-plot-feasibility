@@ -25,7 +25,7 @@ describe('InputsPanel', () => {
   it('shows the inputs and explicit assumptions', () => {
     render(<InputsPanel store={fixtureStore()} />)
     expect(screen.getByRole('radio', { name: 'Condo' }).getAttribute('checked')).not.toBeNull()
-    expect(screen.getByRole('spinbutton', { name: 'Road width' }).getAttribute('value')).toBe('12')
+    expect(screen.getByRole('slider', { name: 'Road width' }).getAttribute('value')).toBe('12')
     expect(screen.getByText('Zone ย.10')).toBeTruthy()
     expect(screen.getByText(/Assumed for this plot/)).toBeTruthy()
     expect(screen.getByText(/3.0 m/)).toBeTruthy()
@@ -42,35 +42,39 @@ describe('InputsPanel', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Road edge' }), {
       target: { value: 'west' },
     })
-    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '8' } })
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '8' } })
     expect(road).toHaveBeenCalledWith('west', 8)
     fireEvent.click(screen.getByRole('button', { name: 'Remove road' }))
     expect(remove).toHaveBeenCalledWith('west')
-    expect(screen.getByRole('spinbutton').getAttribute('value')).toBe('12')
+    expect(screen.getByRole('slider').getAttribute('value')).toBe('12')
   })
 
   it('shows the road edge selected on the map', () => {
     const store = fixtureStore()
     store.getState().selectRoad('west')
     render(<InputsPanel store={store} />)
-    expect(screen.getByRole('spinbutton', { name: 'Road width' }).getAttribute('value')).toBe('20')
+    expect(screen.getByRole('slider', { name: 'Road width' }).getAttribute('value')).toBe('20')
   })
 
-  it('keeps invalid and cleared widths visible for correction', () => {
-    render(<InputsPanel store={fixtureStore()} />)
-    for (const value of ['0', '-1', '']) {
-      fireEvent.change(screen.getByRole('spinbutton'), { target: { value } })
-      expect(screen.getByText('Enter a road width greater than zero.')).toBeTruthy()
-    }
+  it('sets the road width with a slider in half metres, and flags a bad stored width', () => {
+    const store = fixtureStore()
+    render(<InputsPanel store={store} />)
+    const slider = screen.getByRole('slider', { name: 'Road width' })
+    expect(slider.getAttribute('min')).toBe('1')
+    expect(slider.getAttribute('max')).toBe('60')
+    expect(slider.getAttribute('step')).toBe('0.5')
+    expect(screen.getByText('12 m')).toBeTruthy()
+    act(() => store.getState().setRoad('south', Number.NaN))
+    expect(screen.getByText('Enter a road width greater than zero.')).toBeTruthy()
   })
 
   it('handles no road and removal of the selected edge from the store', () => {
     const store = fixtureStore()
     render(<InputsPanel store={store} />)
     act(() => store.getState().removeRoad('south'))
-    expect(screen.getByRole('spinbutton').getAttribute('value')).toBe('20')
+    expect(screen.getByRole('slider').getAttribute('value')).toBe('20')
     act(() => store.getState().removeRoad('west'))
-    expect(screen.queryByRole('spinbutton')).toBeNull()
+    expect(screen.queryByRole('slider')).toBeNull()
     expect(screen.getByText('Choose a road edge on the map.')).toBeTruthy()
   })
 

@@ -3,10 +3,15 @@ import { appStore, type AppStore } from '../state/store'
 import type { BuildingType } from '../types/plot'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
-import { NumberField } from '../ui/NumberField'
 import { SegmentedControl } from '../ui/SegmentedControl'
 import { Select } from '../ui/Select'
+import { Slider } from '../ui/Slider'
 import styles from './Panels.module.css'
+
+// Slider range for the assumed right of way; widths outside it are not offered.
+const ROAD_WIDTH_MIN_M = 1
+const ROAD_WIDTH_MAX_M = 60
+const ROAD_WIDTH_STEP_M = 0.5
 
 const buildingTypes: readonly { value: BuildingType; label: string }[] = [
   { value: 'condo', label: 'Condo' },
@@ -50,17 +55,18 @@ export function InputsPanel({ store = appStore }: { store?: AppStore }) {
                 onChange={selectRoad}
               />
             )}
-            <NumberField
+            <Slider
               label="Road width"
               unit="m"
-              value={Number.isNaN(road.widthM) ? null : road.widthM}
-              onChange={(value) => setRoad(road.key, value ?? Number.NaN)}
-              error={
-                !Number.isFinite(road.widthM) || road.widthM <= 0
-                  ? 'Enter a road width greater than zero.'
-                  : undefined
-              }
+              min={ROAD_WIDTH_MIN_M}
+              max={ROAD_WIDTH_MAX_M}
+              step={ROAD_WIDTH_STEP_M}
+              value={Number.isFinite(road.widthM) ? road.widthM : ROAD_WIDTH_MIN_M}
+              onChange={(value) => setRoad(road.key, value)}
             />
+            {(!Number.isFinite(road.widthM) || road.widthM <= 0) && (
+              <p className={styles.error}>Enter a road width greater than zero.</p>
+            )}
             <Button variant="secondary" onClick={() => removeRoad(road.key)}>
               Remove road
             </Button>
