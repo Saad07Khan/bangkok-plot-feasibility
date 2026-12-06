@@ -63,4 +63,8 @@
 - A plot set straight into the store does not appear in the draw layer. Undo and redo will need the map to follow the store.
 - The engine has its own triangulation (`src/geometry/triangulate.ts`); the iteration 3 break-it pass should target it.
 - Hiding OSM buildings on the plot still needs the building-id check (2b).
-- `src/geometry/bangkok-polygons.json` (projection test data) is an OSM snapshot taken from a public running-demo repo, ODbL attributed. Confirm it's fine to keep.
+
+## 2026-12-06: own projection test data, MVP deploy
+
+- Removed `src/geometry/bangkok-polygons.json`, test data copied from another repo. The projection test now uses our own shapes (rectangle, L, thin strip, district, courtyard with a hole, two lots), checked against Turf. Mutating the projection fails it.
+- Deployed the MVP to https://bangkok-plot-feasibility-beta.vercel.app. An allowlist `.vercelignore` uploads only the app source and build config, so `private/` and `docs/` never leave the machine.
