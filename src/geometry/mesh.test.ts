@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { meshBuffers } from './mesh'
 import { triangulate } from './triangulate'
 import { cross } from './plot'
-import type { Polygon } from '../types/geometry'
+import type { Polygon, Ring } from '../types/geometry'
+import type { Floor, MeshBuffers } from '../types/results'
 
 const courtyard: Polygon = {
   outer: [
@@ -73,4 +74,38 @@ it('keeps multiple holes and a concave outline out of the triangles', () => {
     648,
     8,
   )
+})
+
+const square = (sizeM: number): Ring => [
+  { x: 0, y: 0 },
+  { x: sizeM, y: 0 },
+  { x: sizeM, y: sizeM },
+  { x: 0, y: sizeM },
+]
+const stack = (sizesM: readonly number[]): Floor[] =>
+  sizesM.map((sizeM, index) => ({
+    index,
+    baseM: index * 3,
+    heightM: 3,
+    area: [{ outer: square(sizeM), holes: [] }],
+    areaM2: sizeM * sizeM,
+  }))
+const capHeights = (mesh: MeshBuffers): number[] => {
+  const heights = new Set<number>()
+  for (let t = 0; t < mesh.indices.length; t += 3) {
+    const z = [0, 1, 2].map((k) => mesh.positions[(mesh.indices[t + k] ?? 0) * 3 + 2])
+    if (z[0] === z[1] && z[1] === z[2] && z[0] !== undefined) heights.add(z[0])
+  }
+  return [...heights].sort((a, b) => a - b)
+}
+
+describe('design mesh caps', () => {
+  it('caps a stack of identical floors only at the ground and the roof', () => {
+    expect(capHeights(meshBuffers(stack(Array(10).fill(20))))).toEqual([0, 30])
+  })
+  it('adds caps where the floor outline steps in', () => {
+    expect(capHeights(meshBuffers(stack([20, 20, 20, 20, 20, 10, 10, 10, 10, 10])))).toEqual([
+      0, 15, 30,
+    ])
+  })
 })
