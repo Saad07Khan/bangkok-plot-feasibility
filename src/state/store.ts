@@ -4,7 +4,16 @@ import type { LngLat } from '../types/geometry'
 import type { BuildingType, EdgeKey, PlotInput } from '../types/plot'
 import type { Design } from '../types/results'
 
+export const PLOT_HISTORY_LIMIT = 100
+
 export type AppState = {
+  readonly pastPlots: readonly (PlotInput | null)[]
+  readonly futurePlots: readonly (PlotInput | null)[]
+  readonly historyRoadKey: EdgeKey | null
+  commitPlot(plot: PlotInput | null, before?: PlotInput | null): void
+  deletePlot(): void
+  undoPlot(): void
+  redoPlot(): void
   readonly plot: PlotInput | null
   readonly buildingType: BuildingType
   readonly selectedDesignId: string | null
@@ -32,8 +41,28 @@ function keepSelection(selected: string | null, result: EngineResult): string | 
   return result.designs[0]?.id ?? null
 }
 
+function copyPlot(plot: PlotInput | null): PlotInput | null {
+  return (
+    plot && {
+      ring: plot.ring.map(([lng, lat]) => [lng, lat]),
+      roads: plot.roads.map((road) => ({ ...road })),
+    }
+  )
+}
+
+function samePlot(a: PlotInput | null, b: PlotInput | null) {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+function selectedRoad(plot: PlotInput | null, key: EdgeKey | null) {
+  return plot?.roads.some((road) => road.key === key) ? key : null
+}
+
 export function createAppStore() {
   return createStore<AppState>()((set, get) => ({
+    pastPlots: [],
+    futurePlots: [],
+    historyRoadKey: null,
     plot: null,
     buildingType: 'condo',
     selectedDesignId: null,
@@ -43,7 +72,46 @@ export function createAppStore() {
     engineError: null,
     latestRequestId: 0,
 
-    setPlot: (plot) => set({ plot }),
+    setPlot: (plot) => set({ plot, selectedRoadKey: selectedRoad(plot, get().selectedRoadKey) }),
+
+    commitPlot: (plot, before = get().plot) => {
+      if (samePlot(before, plot)) return
+      set({
+        plot,
+        selectedRoadKey: selectedRoad(plot, get().selectedRoadKey),
+        pastPlots: [...get().pastPlots, copyPlot(before)].slice(-PLOT_HISTORY_LIMIT),
+        futurePlots: [],
+        historyRoadKey: null,
+      })
+    },
+
+    deletePlot: () => get().commitPlot(null),
+
+    undoPlot: () => {
+      const { pastPlots, futurePlots, plot } = get()
+      if (!pastPlots.length) return
+      const restored = copyPlot(pastPlots.at(-1) ?? null)
+      set({
+        plot: restored,
+        selectedRoadKey: selectedRoad(restored, get().selectedRoadKey),
+        pastPlots: pastPlots.slice(0, -1),
+        futurePlots: [copyPlot(plot), ...futurePlots],
+        historyRoadKey: null,
+      })
+    },
+
+    redoPlot: () => {
+      const { pastPlots, futurePlots, plot } = get()
+      if (!futurePlots.length) return
+      const restored = copyPlot(futurePlots[0] ?? null)
+      set({
+        plot: restored,
+        selectedRoadKey: selectedRoad(restored, get().selectedRoadKey),
+        pastPlots: [...pastPlots, copyPlot(plot)].slice(-PLOT_HISTORY_LIMIT),
+        futurePlots: futurePlots.slice(1),
+        historyRoadKey: null,
+      })
+    },
 
     setRing: (ring) => {
       const { plot } = get()
@@ -57,14 +125,19 @@ export function createAppStore() {
       const roads = exists
         ? plot.roads.map((r) => (r.key === key ? { key, widthM } : r))
         : [...plot.roads, { key, widthM }]
-      set({ plot: { ...plot, roads } })
+      const next = { ...plot, roads }
+      if (samePlot(plot, next)) return
+      if (exists && get().historyRoadKey === key) set({ plot: next, futurePlots: [] })
+      else {
+        get().commitPlot(next)
+        if (exists) set({ historyRoadKey: key })
+      }
     },
 
     removeRoad: (key) => {
       const { plot } = get()
       if (!plot) return
-      const selectedRoadKey = get().selectedRoadKey === key ? null : get().selectedRoadKey
-      set({ plot: { ...plot, roads: plot.roads.filter((r) => r.key !== key) }, selectedRoadKey })
+      get().commitPlot({ ...plot, roads: plot.roads.filter((r) => r.key !== key) })
     },
 
     setBuildingType: (buildingType) => set({ buildingType }),
