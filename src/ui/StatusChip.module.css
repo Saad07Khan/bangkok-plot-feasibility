@@ -18,3 +18,7 @@
 .chip[data-status='warn'] {
   color: var(--color-warn-text);
 }
+
+.chip[data-status='not-evaluated'] {
+  color: var(--color-muted);
+}

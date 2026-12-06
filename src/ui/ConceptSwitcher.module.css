@@ -1,0 +1,101 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-8) * 3), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--ease),
+    box-shadow var(--ease);
+}
+
+.card:hover {
+  transform: var(--lift);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.card[data-selected='true'] {
+  border-color: var(--color-strong);
+  outline: 1px solid var(--color-strong);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: var(--type-title-m);
+  font-weight: 600;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* The whole card is the click target for its name button. */
+.name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stat dt {
+  font: var(--type-body-s);
+  color: var(--color-muted);
+}
+
+.stat dd {
+  margin: 0;
+  font: var(--type-body-m);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font: var(--type-body-m);
+  color: var(--color-muted);
+}
