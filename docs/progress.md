@@ -70,3 +70,5 @@
 - Deployed the MVP to https://bangkok-plot-feasibility-beta.vercel.app. An allowlist `.vercelignore` uploads only the app source and build config, so `private/` and `docs/` never leave the machine.
 - Live click-through at 1440 x 900: a drawn plot runs in the worker on Vercel, the road edge marks, and the 3D envelope, metrics and checks show.
 - Found: in the narrow stacked layout, a rectangle drawn with four clicks came out as a crossing shape ("Plot edges must not intersect"). Not reproduced at desktop width. Check in the iteration 3 break-it pass.
+- Side panel widened to 400px (expanded) and 480px (large and up) at Saad's request; `.claude/rules/ui.md` updated.
+- Found: margins at exactly zero show as "-0.00 m". No visible control to rotate the map (only right-drag or Ctrl+drag). Iteration 4.
