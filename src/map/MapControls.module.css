@@ -33,6 +33,11 @@
   height: 20px;
 }
 
+.text {
+  font: var(--type-label-l);
+  font-weight: 600;
+}
+
 .button:hover {
   background: var(--color-subtle);
 }
