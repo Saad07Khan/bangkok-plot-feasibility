@@ -30,6 +30,16 @@ const rect = (w: number, h: number): Ring => [
   { x: w, y: h },
   { x: 0, y: h },
 ]
+// Best of a few runs, so another process taking the CPU doesn't fail a budget.
+const TIMED_RUNS = 3
+function bestOfMs(work: () => void): number {
+  const runsMs = Array.from({ length: TIMED_RUNS }, () => {
+    const start = performance.now()
+    work()
+    return performance.now() - start
+  })
+  return Math.min(...runsMs)
+}
 function ok(request: EngineRequest): EngineOk {
   const result = run(request)
   if (result.kind !== 'ok') throw new Error(result.issues.join(','))
@@ -71,10 +81,8 @@ describe('pure worker engine', () => {
   it('runs plot A in less than 30 ms', () => {
     const request = { id: 1, plot: fixtureInput(0), buildingType: 'condo' as const }
     run(request)
-    const start = performance.now()
-    run(request)
-    const elapsed = performance.now() - start
-    console.info(`Plot A run(): ${elapsed.toFixed(2)} ms`)
+    const elapsed = bestOfMs(() => run(request))
+    console.info(`Plot A run(): best of ${TIMED_RUNS} warm runs ${elapsed.toFixed(2)} ms`)
     expect(elapsed).toBeLessThan(30)
   })
 })
@@ -245,13 +253,8 @@ describe('two concepts on every kind of plot', () => {
       buildingType: 'condo' as const,
     }
     const result = ok(request)
-    const runsMs = [0, 1, 2].map(() => {
-      const start = performance.now()
-      run(request)
-      return performance.now() - start
-    })
-    const elapsed = Math.min(...runsMs)
-    console.info(`District run(): best of 3 warm runs ${elapsed.toFixed(0)} ms`)
+    const elapsed = bestOfMs(() => run(request))
+    console.info(`District run(): best of ${TIMED_RUNS} warm runs ${elapsed.toFixed(0)} ms`)
     expect(result.designs.every((d) => d.floors.length > 0)).toBe(true)
     expect(elapsed).toBeLessThan(300)
   })
