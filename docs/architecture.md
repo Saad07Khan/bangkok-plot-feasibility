@@ -53,10 +53,22 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/map/camera.ts`           | Camera moves for the map buttons: zoom, turn, reset view                                        |
 | `src/map/orbit.ts`            | Left drag turns and tilts the view; Shift + drag moves it; leaves corner drags to terra-draw    |
 | `src/map/MapControls.tsx`     | Map view buttons and the how-to-move hint                                                       |
-| `src/map/MapView.tsx`         | React boundary for the map; writes the ring and road picks to the store                         |
+| `src/map/mapSession.ts`       | Creates map and drawing; on load adds overlays, edge picking and building hiding; view state    |
+| `src/map/overlay.ts`          | One GeoJSON source and its layers: install, data, visibility, style reload, removal             |
+| `src/map/plotOverlays.ts`     | Feeds labels, road edge marks and road strips from the store; re-measures on move and resize    |
+| `src/map/labels.ts`           | Edge length and plot area labels in metres; hides labels longer than their edge on screen       |
+| `src/map/plotEdges.ts`        | Plot edges as features for the hover and road layers                                            |
+| `src/map/roadStrips.ts`       | Assumed right of way: merged strip, centreline, cross-section and width; drops removed roads    |
+| `src/map/plotShape.ts`        | Plot ring in local metres: area, winding, a label point inside concave plots                    |
+| `src/map/format.ts`           | The one formatter per unit for map labels: metres and square metres                             |
+| `src/map/edgePicking.ts`      | Hover highlights an edge, a click marks or selects a road; corner handles keep priority         |
+| `src/map/contextBuildings.ts` | Hides OSM buildings standing on the plot by tile id; the surrounding buildings switch           |
+| `src/map/LayersControl.tsx`   | Layer switches; visibility only                                                                 |
+| `src/map/MapView.tsx`         | React boundary for the map; layers, focus plot, 2D/3D and the zoom-in note                      |
 | `src/render/attach.ts`        | Adds the three.js layer once the style is ready                                                 |
 | `src/render/layer.ts`         | Custom layer: shared context, `autoClear=false`, `resetState()`, repaint only on change         |
-| `src/render/scene.ts`         | Store results to the scene; origin matrix per plot                                              |
+| `src/render/scene.ts`         | Store results and layer switches to the scene; origin matrix per plot                           |
+| `src/render/envelopeGhost.ts` | Envelope as a ghost: walls and outlines per tier of identical floors, no stacked caps           |
 | `src/render/meshes.ts`        | Role meshes updated in place; dispose on replace                                                |
 | `src/render/materials.ts`     | Materials per role (envelope ghost, design, outside-envelope red)                               |
 | `src/render/origin.ts`        | Local metres to Mercator matrix                                                                 |
