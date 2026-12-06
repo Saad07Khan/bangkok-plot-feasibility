@@ -68,3 +68,5 @@
 
 - Removed `src/geometry/bangkok-polygons.json`, test data copied from another repo. The projection test now uses our own shapes (rectangle, L, thin strip, district, courtyard with a hole, two lots), checked against Turf. Mutating the projection fails it.
 - Deployed the MVP to https://bangkok-plot-feasibility-beta.vercel.app. An allowlist `.vercelignore` uploads only the app source and build config, so `private/` and `docs/` never leave the machine.
+- Live click-through at 1440 x 900: a drawn plot runs in the worker on Vercel, the road edge marks, and the 3D envelope, metrics and checks show.
+- Found: in the narrow stacked layout, a rectangle drawn with four clicks came out as a crossing shape ("Plot edges must not intersect"). Not reproduced at desktop width. Check in the iteration 3 break-it pass.
