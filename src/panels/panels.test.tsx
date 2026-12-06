@@ -73,6 +73,23 @@ describe('InputsPanel', () => {
     expect(screen.queryByRole('spinbutton')).toBeNull()
     expect(screen.getByText('Choose a road edge on the map.')).toBeTruthy()
   })
+
+  it('asks for a road edge once when the status row already says so', () => {
+    const store = fixtureStore()
+    render(
+      <>
+        <StatusPanel store={store} />
+        <InputsPanel store={store} />
+      </>,
+    )
+    act(() => {
+      store.getState().removeRoad('south')
+      store.getState().removeRoad('west')
+      const id = store.getState().beginRequest()
+      store.getState().applyResult({ id, kind: 'invalid', issues: ['no-road-edge'] })
+    })
+    expect(screen.getAllByText(/Choose a road edge on the map\./)).toHaveLength(1)
+  })
 })
 
 it('renders every applied rule with its value, clause, status and source link', () => {

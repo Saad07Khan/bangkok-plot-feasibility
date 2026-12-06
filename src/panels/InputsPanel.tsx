@@ -21,6 +21,10 @@ export function InputsPanel({ store = appStore }: { store?: AppStore }) {
   const removeRoad = useStore(store, (state) => state.removeRoad)
   const selectedRoadKey = useStore(store, (state) => state.selectedRoadKey)
   const selectRoad = useStore(store, (state) => state.selectRoad)
+  const statusAsksForRoad = useStore(
+    store,
+    (state) => state.result?.kind === 'invalid' && state.result.issues.includes('no-road-edge'),
+  )
   const road = plot?.roads.find((item) => item.key === selectedRoadKey) ?? plot?.roads[0]
   return (
     <Card title="Inputs">
@@ -62,7 +66,7 @@ export function InputsPanel({ store = appStore }: { store?: AppStore }) {
             </Button>
           </>
         ) : (
-          <p className={styles.note}>Choose a road edge on the map.</p>
+          !statusAsksForRoad && <p className={styles.note}>Choose a road edge on the map.</p>
         )}
         <div className={styles.stackSmall}>
           <p>Zone ย.10</p>
