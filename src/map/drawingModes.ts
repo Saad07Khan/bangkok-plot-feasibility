@@ -9,13 +9,12 @@ import {
 } from 'terra-draw'
 import type { GeoJSONStoreFeatures } from 'terra-draw'
 import type { LngLat } from '../types/geometry'
+import { MIN_PLOT_AREA_M2 } from '../geometry/plot'
 
 export type DrawMode = 'polygon' | 'rectangle' | 'circle' | 'freehand' | 'select'
 // Twenty-four segments keep lot-sized circles smooth without crowding their road-pick targets.
 export const CIRCLE_SEGMENTS = 24
 export const FREEHAND_MIN_DISTANCE_PX = 12
-
-const MIN_PLOT_AREA_M2 = 50
 
 export type ValidationCallback = (reason: string | null) => void
 export function validatePlot(

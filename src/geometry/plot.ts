@@ -16,6 +16,8 @@ export type PreparedPlot = {
   readonly issues: readonly PlotIssue[]
 }
 const POSITION_EPSILON_M = 0.000001
+// Smallest plot the tool accepts; a product limit, not a rule value.
+export const MIN_PLOT_AREA_M2 = 50
 
 const EDGE_KEY_DECIMALS = 7
 
@@ -110,7 +112,7 @@ export function preparePlot(input: PlotInput): PreparedPlot {
       if (a && b && intersects(a.a, a.b, b.a, b.b) && !issues.includes('self-intersecting'))
         issues.push('self-intersecting')
     }
-  if (Math.abs(areaD([...ring])) <= POSITION_EPSILON_M ** 2) issues.push('too-small')
+  if (Math.abs(areaD([...ring])) < MIN_PLOT_AREA_M2) issues.push('too-small')
   if (!edges.some((e) => e.widthM !== null)) issues.push('no-road-edge')
   if (input.roads.some((r) => !Number.isFinite(r.widthM) || r.widthM <= 0))
     issues.push('bad-road-width')

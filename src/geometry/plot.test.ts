@@ -87,4 +87,13 @@ it('rejects degenerate rings and treats deleted road endpoints as no road', () =
       ]),
     ).issues,
   ).toContain('too-small')
+  const rectangleOf = (widthM: number, depthM: number) =>
+    inputFor([
+      { x: 0, y: 0 },
+      { x: widthM, y: 0 },
+      { x: widthM, y: depthM },
+      { x: 0, y: depthM },
+    ])
+  expect(preparePlot(rectangleOf(5, 9.998)).issues).toContain('too-small')
+  expect(preparePlot(rectangleOf(5, 10)).issues).not.toContain('too-small')
 })

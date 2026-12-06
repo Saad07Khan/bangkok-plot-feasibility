@@ -204,10 +204,16 @@ describe('two concepts on every kind of plot', () => {
       expect(design.note).toMatch(/no floor fits/i)
     }
   })
-  it('runs a tiny plot under 50 m² without crashing and explains each concept', () => {
-    const result = ok({
+  it('rejects a plot under 50 m² and explains each concept on the smallest allowed plot', () => {
+    const tiny = run({
       id: 1,
       plot: plotOn(rect(6, 8), [{ edge: 0, widthM: 12 }]),
+      buildingType: 'condo',
+    })
+    expect(tiny).toMatchObject({ kind: 'invalid', issues: ['too-small'] })
+    const result = ok({
+      id: 2,
+      plot: plotOn(rect(5, 10), [{ edge: 0, widthM: 12 }]),
       buildingType: 'condo',
     })
     expect(result.designs).toHaveLength(2)
