@@ -55,3 +55,67 @@ it.each([0, 1, 2, 3])('generated floors pass the envelope checks on reference pl
   )
   expect(failed).toEqual([])
 })
+
+describe('concave plots that broke the old triangulation', () => {
+  const plots = [
+    {
+      ring: [
+        [100.5602565, 13.73],
+        [100.5600749, 13.7300544],
+        [100.5600792, 13.7302439],
+        [100.5599714, 13.7300881],
+        [100.5597925, 13.7301507],
+        [100.5598484, 13.73],
+        [100.5597925, 13.7298493],
+        [100.5599687, 13.7299036],
+        [100.5600792, 13.7297561],
+        [100.5601074, 13.729922],
+      ],
+      roads: [
+        { key: '100.5600749,13.7300544|100.5602565,13.7300000', widthM: 10 },
+        { key: '100.5597925,13.7298493|100.5598484,13.7300000', widthM: 10 },
+      ],
+    },
+    {
+      ring: [
+        [100.5605295, 13.73],
+        [100.5601164, 13.730146],
+        [100.5598822, 13.7305162],
+        [100.5597983, 13.7300972],
+        [100.5595229, 13.7297703],
+        [100.5599559, 13.7298068],
+        [100.5603301, 13.729586],
+      ],
+      roads: [
+        { key: '100.5601164,13.7301460|100.5605295,13.7300000', widthM: 20 },
+        { key: '100.5598822,13.7305162|100.5601164,13.7301460', widthM: 20 },
+      ],
+    },
+  ] as const
+
+  it.each(plots.map((plot, i) => [i, plot] as const))(
+    'runs star plot %i and meshes every floor',
+    (_, plot) => {
+      const result = run({ id: 1, plot, buildingType: 'condo' })
+      if (result.kind !== 'ok') throw new Error(result.issues.join(','))
+      const triangleArea = (positions: Float32Array, indices: Uint32Array, z: number) => {
+        let area = 0
+        for (let i = 0; i < indices.length; i += 3) {
+          const [a, b, c] = [indices[i]!, indices[i + 1]!, indices[i + 2]!].map((k) => k * 3)
+          if (positions[a! + 2] !== z || positions[b! + 2] !== z || positions[c! + 2] !== z)
+            continue
+          area +=
+            Math.abs(
+              (positions[b!]! - positions[a!]!) * (positions[c! + 1]! - positions[a! + 1]!) -
+                (positions[c!]! - positions[a!]!) * (positions[b! + 1]! - positions[a! + 1]!),
+            ) / 2
+        }
+        return area
+      }
+      const ground = result.envelope[0]
+      if (!ground) throw new Error('Expected a ground floor')
+      const mesh = result.meshes.envelope
+      expect(triangleArea(mesh.positions, mesh.indices, ground.baseM)).toBeCloseTo(ground.areaM2, 0)
+    },
+  )
+})
