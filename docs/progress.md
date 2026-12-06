@@ -42,3 +42,25 @@
 - `src/types/`: shared contracts. `src/fixtures/plots.ts`: reference plots A to F with hand-worked values and clauses (25 tests). `src/state/store.ts`: inputs, road edges by key, latest-wins `beginRequest`/`applyResult`/`failRequest`, design selection (9 tests).
 - Not done yet: public repo and Vercel deploy with a trivial worker (waiting for Saad's go-ahead); Saad's sign-off on the fixture values and the four open questions.
 - Saad approved the four build-plan decisions (3.0 m floor height, walls with openings, nearest road per point, three assumed checks). Saad signed off fixture values A to F the same day.
+
+## 2026-12-06: iteration 1 merge and integration
+
+- Merged the engine, map, panels and render branches into `main`.
+- Integration: one edge-key function shared by map and engine, engine bridge (one call in flight, latest wins), worker start-up errors shown, map wired to the store, render layer attached after the style is ready, the click that closes a plot no longer marks a road.
+- Click-through on port 5173:
+  - a concave plot draws, the envelope and design render in 3D, the panels show metrics, checks and sources
+  - road width 12 m to 8 m switches the road tier (1.2 m to 2.0 m) and the envelope (110 to 107 floors)
+  - floor areas sum to GFA exactly
+  - crossing edges show "Plot edges cross. Move a corner to fix them."
+  - live update over 20 edits: median 55 ms, max 112 ms (target under 100 ms; the max is over)
+
+### Found
+
+- The envelope draws as a near-black wedge of floor lines and hides the design. Legibility, iteration 4.
+- On large plots the design fills to the FAR cap with no open-space cap, so OSR and open space can fail. Iteration 2a should cap designs by open space.
+- A crossing-edge plot also shows "too small" and "choose a road edge", because the ring change drops the road. Only the crossing message should show.
+- Check copy is raw in places: "Class applied: true", "2.00 m road" for a margin. Iteration 4.
+- A plot set straight into the store does not appear in the draw layer. Undo and redo will need the map to follow the store.
+- The engine has its own triangulation (`src/geometry/triangulate.ts`); the iteration 3 break-it pass should target it.
+- Hiding OSM buildings on the plot still needs the building-id check (2b).
+- `src/geometry/bangkok-polygons.json` (projection test data) is an OSM snapshot taken from a public running-demo repo, ODbL attributed. Confirm it's fine to keep.
