@@ -4,7 +4,9 @@ import { appStore } from '../state/store'
 import type { EdgeKey } from '../types/plot'
 import { createDrawing } from './draw'
 import { nearestEdge } from './edges'
+import { cameraMoves } from './camera'
 import { createMap } from './map'
+import { MapControls } from './MapControls'
 import styles from './MapView.module.css'
 
 const DEFAULT_ROAD_WIDTH_M = 12
@@ -32,6 +34,7 @@ export function MapView({
   const selectRoad = useEffectEvent((key: EdgeKey) => onRoadSelect?.(key))
   const mapReady = useEffectEvent((map: MapLibreMap) => onMapReady?.(map))
   const ignoreClicksUntil = useRef(0)
+  const mapRef = useRef<MapLibreMap | null>(null)
   const finished = useEffectEvent(() => {
     ignoreClicksUntil.current = performance.now() + CLOSING_CLICK_MS
     onFinish?.()
@@ -40,6 +43,7 @@ export function MapView({
   useEffect(() => {
     if (!container.current) return
     const { map, teardown } = createMap(container.current)
+    mapRef.current = map
     const controller = createDrawing(map, { onValidation: reportValidation, onFinish: finished })
     drawing.current = controller
     const click = (event: { point: { x: number; y: number } }) => {
@@ -65,6 +69,7 @@ export function MapView({
       map.off('load', load)
       controller.teardown()
       drawing.current = null
+      mapRef.current = null
       teardown()
     }
   }, [])
@@ -73,5 +78,14 @@ export function MapView({
     drawing.current?.setMode(mode)
   }, [mode])
 
-  return <div ref={container} className={styles.map} aria-label="Bangkok plot map" />
+  return (
+    <>
+      <div ref={container} className={styles.map} aria-label="Bangkok plot map" />
+      <MapControls
+        onMove={(move) => {
+          if (mapRef.current) cameraMoves[move](mapRef.current)
+        }}
+      />
+    </>
+  )
 }

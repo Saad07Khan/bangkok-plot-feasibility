@@ -116,6 +116,50 @@ export function InfoIcon() {
   )
 }
 
+export function ZoomInIcon() {
+  return (
+    <Icon>
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </Icon>
+  )
+}
+
+export function ZoomOutIcon() {
+  return (
+    <Icon>
+      <path d="M5 12h14" />
+    </Icon>
+  )
+}
+
+export function TurnLeftIcon() {
+  return (
+    <Icon>
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </Icon>
+  )
+}
+
+export function TurnRightIcon() {
+  return (
+    <Icon>
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+    </Icon>
+  )
+}
+
+export function CompassIcon() {
+  return (
+    <Icon>
+      <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" />
+      <path d="m16.24 7.76-1.8 5.41a2 2 0 0 1-1.27 1.27L7.76 16.24l1.8-5.41a2 2 0 0 1 1.27-1.27z" />
+    </Icon>
+  )
+}
+
 export const icons = {
   plot: PlotIcon,
   floorArea: FloorAreaIcon,
@@ -123,4 +167,9 @@ export const icons = {
   openSpace: OpenSpaceIcon,
   height: HeightIcon,
   footprint: FootprintIcon,
+  zoomIn: ZoomInIcon,
+  zoomOut: ZoomOutIcon,
+  turnLeft: TurnLeftIcon,
+  turnRight: TurnRightIcon,
+  compass: CompassIcon,
 }

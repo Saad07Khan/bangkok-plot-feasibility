@@ -1,11 +1,10 @@
 import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { START_PITCH } from './camera'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 
 const BANGKOK_CENTER: [number, number] = [100.56, 13.73]
 const START_ZOOM = 16
-const START_PITCH = 50
-
 export function createMap(container: HTMLElement) {
   // Vite's dependency pre-bundling separates maplibre from its worker file.
   setWorkerUrl(workerUrl)

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { appStore } from '../state/store'
 import { MapView } from './MapView'
@@ -15,6 +15,9 @@ const fake = vi.hoisted(() => ({
   off: vi.fn(),
   onValidation: undefined as ((reason: string | null) => void) | undefined,
   onFinish: undefined as (() => void) | undefined,
+  zoomIn: vi.fn(),
+  zoomOut: vi.fn(),
+  easeTo: vi.fn(),
 }))
 vi.mock('./map', () => ({
   createMap: () => ({
@@ -25,6 +28,10 @@ vi.mock('./map', () => ({
       },
       off: fake.off,
       project: ([lng, lat]: readonly [number, number]) => ({ x: lng, y: lat }),
+      zoomIn: fake.zoomIn,
+      zoomOut: fake.zoomOut,
+      easeTo: fake.easeTo,
+      getBearing: () => 30,
     },
     teardown: fake.mapTeardown,
   }),
@@ -121,4 +128,26 @@ it('does not mark a road with the click that closes the plot', () => {
   act(() => fake.click?.({ point: { x: 50, y: 3 } }))
   expect(onFinish).toHaveBeenCalledOnce()
   expect(appStore.getState().plot?.roads).toEqual([])
+})
+
+it('zooms, turns and resets the view from its buttons', () => {
+  render(<MapView onValidation={vi.fn()} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Turn left' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Turn right' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Reset view' }))
+  expect(fake.zoomIn).toHaveBeenCalledOnce()
+  expect(fake.zoomOut).toHaveBeenCalledOnce()
+  expect(fake.easeTo.mock.calls.map(([options]) => options)).toEqual([
+    { bearing: -15 },
+    { bearing: 75 },
+    { bearing: 0, pitch: 50 },
+  ])
+})
+
+it('says how to move the map', () => {
+  render(<MapView onValidation={vi.fn()} />)
+  expect(screen.getByText(/Drag to move/)).toBeTruthy()
+  expect(screen.getByText(/Right-drag or Ctrl \+ drag to turn and tilt/)).toBeTruthy()
 })
