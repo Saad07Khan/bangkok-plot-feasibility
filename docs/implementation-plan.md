@@ -5,7 +5,7 @@ Do one step at a time. Each step: failing test first (where testable), then code
 ## 0. Research (blocking for phase 2)
 
 - [x] Rules research returned with sources (ChatGPT prompt)
-- [ ] Verify each value against its official source; fill `docs/rules-table.md`
+- [x] Verify each value against its official source; fill `docs/rules-table.md` (BMA44 cross-checked only)
 - [x] Choose the zone; record why
 
 ## 1. Scaffold

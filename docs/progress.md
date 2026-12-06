@@ -15,6 +15,8 @@
 - Moved the project out of `maared-gpt-prices` into its own Desktop folder.
 - Rules research arrived. Verified MR55 (setbacks, height, open space) in the official consolidated text and filled `docs/rules-table.md`. CP13, MR33/MR50 and BMA44 could not be fetched (403 or timeout), so the zone is not picked yet.
 - Saad approved the report's values for those three. Added them to `docs/rules-table.md` as UNVERIFIED. Zone picked: ย.10 (reasons under Decisions).
+- Found Internet Archive copies of the Royal Gazette CP13 and the consolidated MR33/MR50. All 13 of those rows match the report; now VERIFIED with page numbers. Only the 4 BMA44 rows stay UNVERIFIED (no archived copy). Source PDFs kept in `private/sources/` (gitignored).
+- BMA44 read in the Association of Siamese Architects' copy (official host blocked). All rows match; marked CROSS-CHECKED, plus a new ข้อ 50 road-setback row.
 
 ## Next
 
