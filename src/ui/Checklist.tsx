@@ -18,14 +18,24 @@ export type CheckItem = {
 
 function Facts({ facts }: { facts: readonly CheckFact[] }) {
   return (
-    <dl className={styles.facts}>
-      {facts.map((fact) => (
-        <div key={fact.label} className={styles.fact}>
-          <dt>{fact.label}</dt>
-          <dd>{fact.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <table className={styles.facts}>
+      <thead>
+        <tr>
+          {facts.map((fact) => (
+            <th key={fact.label} scope="col">
+              {fact.label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          {facts.map((fact) => (
+            <td key={fact.label}>{fact.value}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
   )
 }
 

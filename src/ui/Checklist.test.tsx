@@ -59,8 +59,17 @@ describe('Checklist', () => {
     )
     const [far, height] = screen.getAllByRole('listitem')
     if (!far || !height) throw new Error('Missing rows')
-    for (const text of ['Actual', '8.4', 'Required', '8:1', 'Margin', '800 m² over'])
-      expect(within(far).getByText(text)).toBeTruthy()
+    const table = within(far).getByRole('table')
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((th) => th.textContent),
+    ).toEqual(['Actual', 'Required', 'Margin'])
+    expect(
+      within(table)
+        .getAllByRole('cell')
+        .map((td) => td.textContent),
+    ).toEqual(['8.4', '8:1', '800 m² over'])
     const link = within(far).getByRole('link', { name: 'CP13 ข้อ 17' })
     expect(link.getAttribute('href')).toBe('https://example.org/cp13.pdf')
     expect(link.getAttribute('target')).toBe('_blank')
@@ -68,7 +77,7 @@ describe('Checklist', () => {
     expect(within(far).getByText('Reduce floor area by 800 m², then recheck.')).toBeTruthy()
     expect(within(far).queryByRole('button', { name: /apply/i })).toBeNull()
     expect(within(height).queryByRole('link')).toBeNull()
-    expect(within(height).queryByRole('term')).toBeNull()
+    expect(within(height).queryByRole('table')).toBeNull()
     expect(within(height).getByText('Review')).toBeTruthy()
   })
 })

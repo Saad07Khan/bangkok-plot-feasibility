@@ -72,13 +72,13 @@ describe('ChecksPanel', () => {
     fireEvent.click(group(/^FAR and open space/))
     const row = screen.getByText('Floor area ratio').closest('li')
     if (!row) throw new Error('Missing row')
-    const facts = [...row.querySelectorAll('dt, dd')].map((el) => el.textContent)
+    const facts = [...row.querySelectorAll('th, td')].map((el) => el.textContent)
     expect(facts).toEqual([
       'Actual',
-      '4.26',
       'Required',
-      '8:1',
       'Margin',
+      '4.26',
+      '8:1',
       '7,488 m² below the limit',
     ])
     expect(row.querySelector('[data-status]')?.getAttribute('data-status')).toBe('pass')
