@@ -1,0 +1,41 @@
+.wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-body-m);
+}
+
+.caption {
+  text-align: left;
+  padding-bottom: var(--space-3);
+  font: var(--type-title-m);
+  font-weight: 600;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-2);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table thead th {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+}
+
+.table a {
+  color: var(--color-text);
+  text-underline-offset: 3px;
+}

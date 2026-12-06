@@ -1,0 +1,20 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-body-m);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip[data-status='pass'] {
+  color: var(--color-pass-text);
+}
+
+.chip[data-status='fail'] {
+  color: var(--color-fail);
+}
+
+.chip[data-status='warn'] {
+  color: var(--color-warn-text);
+}

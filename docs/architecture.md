@@ -19,29 +19,29 @@ UI (React) ──writes inputs──▶ store ◀──subscribe── engine br
 
 ## Modules (planned; update as built)
 
-Built so far: `src/main.tsx` (mounts the app), `src/App.tsx` (app shell).
+Built so far: `src/main.tsx` (mounts the app; `#kit` shows the UI kit), `src/App.tsx` (app shell), `src/ui/tokens.css` (design tokens), `src/ui/icons.tsx` (outline icons), `src/ui/*.tsx` (Button, Card, NumberField, Select, SegmentedControl, Slider, Switch, StatusChip, Stat/Stats, Alert, RulesTable, Checklist), `src/ui/kit/KitPage.tsx` (every component on one page).
 
-| Path                          | Responsibility                                                                                                        |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `src/rules/zone-*.json`       | Rule values for the chosen zone, each with source document, clause and URL                                            |
-| `src/rules/rules.ts`          | Load and type rule data; pick rules for a building type and road width                                                |
-| `src/geometry/projection.ts`  | lon/lat ⇄ local metres around a plot origin (tangent plane)                                                           |
-| `src/geometry/plot.ts`        | Plot polygon in metres, edge list, edge types (road / neighbour), validation                                          |
-| `src/geometry/setbacks.ts`    | Per-edge setback: offset each edge as an open path, union strips, subtract from plot                                  |
-| `src/geometry/envelope.ts`    | Floor-by-floor allowed area: setback polygon ∩ road-height cut-off at each floor height                               |
-| `src/geometry/designs.ts`     | Concept designs generated inside the envelope, capped by FAR and OSR                                                  |
-| `src/geometry/metrics.ts`     | Areas, GFA, FAR, OSR, coverage; all reconcile                                                                         |
-| `src/geometry/checks.ts`      | Pass/fail checklist per design with margins and rule source                                                           |
-| `src/worker/engine.worker.ts` | Runs geometry; exposed via comlink                                                                                    |
-| `src/engine/bridge.ts`        | Store ⇄ worker; latest-wins requests                                                                                  |
-| `src/state/store.ts`          | Zustand store: inputs, results, UI state                                                                              |
-| `src/map/map.ts`              | MapLibre setup, OpenFreeMap style, context buildings, hide buildings on the plot                                      |
-| `src/map/draw.ts`             | terra-draw setup and validation                                                                                       |
-| `src/render/layer.ts`         | three.js custom layer: shared context, `autoClear=false`, `resetState()`, origin matrix, repaint only while animating |
-| `src/render/meshes.ts`        | Build/update envelope and design meshes and edge lines; dispose on replace                                            |
-| `src/render/materials.ts`     | Materials per role (envelope ghost, design by use, outside-envelope red)                                              |
-| `src/render/animate.ts`       | Floor-stack and footprint tweens on discrete changes only                                                             |
-| `src/ui/*`                    | Panels: inputs, rules table, design cards, checklist, metrics                                                         |
+| Path                          | Responsibility                                                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `src/rules/zone-*.json`       | Rule values for the chosen zone, each with source document, clause and URL                                                          |
+| `src/rules/rules.ts`          | Load and type rule data; pick rules for a building type and road width                                                              |
+| `src/geometry/projection.ts`  | lon/lat ⇄ local metres around a plot origin (tangent plane)                                                                         |
+| `src/geometry/plot.ts`        | Plot polygon in metres, edge list, edge types (road / neighbour), validation                                                        |
+| `src/geometry/setbacks.ts`    | Per-edge setback: offset each edge as an open path, union strips, subtract from plot                                                |
+| `src/geometry/envelope.ts`    | Floor-by-floor allowed area: setback polygon ∩ road-height cut-off at each floor height                                             |
+| `src/geometry/designs.ts`     | Concept designs generated inside the envelope, capped by FAR and OSR                                                                |
+| `src/geometry/metrics.ts`     | Areas, GFA, FAR, OSR, coverage; all reconcile                                                                                       |
+| `src/geometry/checks.ts`      | Pass/fail checklist per design with margins and rule source                                                                         |
+| `src/worker/engine.worker.ts` | Runs geometry; exposed via comlink                                                                                                  |
+| `src/engine/bridge.ts`        | Store ⇄ worker; latest-wins requests                                                                                                |
+| `src/state/store.ts`          | Zustand store: inputs, results, UI state                                                                                            |
+| `src/map/map.ts`              | MapLibre setup, OpenFreeMap style, context buildings, hide buildings on the plot                                                    |
+| `src/map/draw.ts`             | terra-draw setup and validation                                                                                                     |
+| `src/render/layer.ts`         | three.js custom layer: shared context, `autoClear=false`, `resetState()`, origin matrix, repaint only while animating               |
+| `src/render/meshes.ts`        | Build/update envelope and design meshes and edge lines; dispose on replace                                                          |
+| `src/render/materials.ts`     | Materials per role (envelope ghost, design by use, outside-envelope red)                                                            |
+| `src/render/animate.ts`       | Floor-stack and footprint tweens on discrete changes only                                                                           |
+| `src/ui/*`                    | Tokens and shared components; panels (inputs, rules, design cards, checklist, metrics) compose them. Rules in `.claude/rules/ui.md` |
 
 ## Rendering spec
 
