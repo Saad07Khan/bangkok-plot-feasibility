@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { areaD } from 'clipper2-ts'
+import { edgeKey, preparePlot } from './plot'
+import { inputFor } from './test-plots'
+import type { LngLat, Ring } from '../types/geometry'
+
+const origin: LngLat = [100.56, 13.73]
+const rectangle: Ring = [
+  { x: 0, y: 0 },
+  { x: 40, y: 0 },
+  { x: 40, y: 50 },
+  { x: 0, y: 50 },
+]
+describe('plot boundary', () => {
+  it('uses endpoint keys independent of order', () => {
+    expect(edgeKey(origin, [100.57, 13.74])).toBe(edgeKey([100.57, 13.74], origin))
+    expect(edgeKey([100.5600000001, 13.73], [100.57, 13.74])).toBe(
+      '100.5600000,13.7300000|100.5700000,13.7400000',
+    )
+  })
+  it('drops closing, duplicate and collinear points and forces CCW', () => {
+    const input = inputFor()
+    const first = input.ring[0],
+      second = input.ring[1]
+    if (!first || !second) throw new Error('Missing edge')
+    const midpoint: LngLat = [(first[0] + second[0]) / 2, first[1]]
+    const plot = preparePlot({
+      ...input,
+      ring: [first, first, midpoint, ...input.ring.slice(1), first].reverse(),
+    })
+    expect(plot.ring).toHaveLength(4)
+    expect(areaD([...plot.ring])).toBeCloseTo(2000, 2)
+    expect(plot.issues).toEqual([])
+  })
+  it('rejects crossed rings, missing roads and invalid widths', () => {
+    expect(
+      preparePlot(
+        inputFor([
+          { x: 0, y: 0 },
+          { x: 40, y: 50 },
+          { x: 0, y: 50 },
+          { x: 40, y: 0 },
+        ]),
+      ).issues,
+    ).toContain('self-intersecting')
+    for (const width of [0, -1, NaN])
+      expect(preparePlot(inputFor(rectangle, width)).issues).toContain('bad-road-width')
+    expect(preparePlot({ ...inputFor(), roads: [] }).issues).toContain('no-road-edge')
+    expect(preparePlot({ ring: [], roads: [] }).issues).toContain('too-few-points')
+  })
+})
+
+it('rejects degenerate rings and treats deleted road endpoints as no road', () => {
+  const input = inputFor()
+  expect(preparePlot({ ...input, roads: [{ key: 'deleted-edge', widthM: 12 }] }).issues).toContain(
+    'no-road-edge',
+  )
+  expect(
+    preparePlot(
+      inputFor([
+        { x: 0, y: 0 },
+        { x: 10, y: 0 },
+        { x: 20, y: 0 },
+      ]),
+    ).issues,
+  ).toContain('too-small')
+})
