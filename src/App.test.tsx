@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 
@@ -20,8 +20,13 @@ afterEach(cleanup)
 describe('App', () => {
   it('renders the app shell with its title and the map', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'Bangkok Plot Feasibility' })).toBeTruthy()
-    expect(screen.getByTestId('map-view')).toBeTruthy()
+    const main = screen.getByRole('main')
+    const navbar = screen
+      .getByRole('heading', { name: 'Bangkok Plot Feasibility' })
+      .closest('header')
+    expect(navbar?.contains(main)).toBe(false)
+    expect(navbar?.parentElement?.contains(main)).toBe(true)
+    expect(within(main).getByTestId('map-view')).toBeTruthy()
   })
 
   it('starts in drawing mode and switches to editing once a plot is finished', () => {

@@ -30,9 +30,11 @@ export function App() {
   const [mode, setMode] = useState<DrawMode>('polygon')
   const [drawError, setDrawError] = useState<string | null>(null)
   return (
-    <main className={styles.app}>
-      <h1 className={styles.title}>Bangkok Plot Feasibility</h1>
-      <div className={styles.workspace}>
+    <div className={styles.app}>
+      <header className={styles.navbar}>
+        <h1 className={styles.title}>Bangkok Plot Feasibility</h1>
+      </header>
+      <main className={styles.workspace}>
         <div className={styles.map} data-testid="map-area">
           <MapView
             mode={mode}
@@ -61,7 +63,7 @@ export function App() {
           <NotEvaluatedPanel />
           <RulesPanel />
         </aside>
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }
