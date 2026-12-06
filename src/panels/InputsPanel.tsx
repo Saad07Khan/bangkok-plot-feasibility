@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useStore } from 'zustand'
 import { appStore, type AppStore } from '../state/store'
 import type { BuildingType } from '../types/plot'
@@ -20,7 +19,8 @@ export function InputsPanel({ store = appStore }: { store?: AppStore }) {
   const setBuildingType = useStore(store, (state) => state.setBuildingType)
   const setRoad = useStore(store, (state) => state.setRoad)
   const removeRoad = useStore(store, (state) => state.removeRoad)
-  const [selectedRoadKey, selectRoad] = useState<string | null>(null)
+  const selectedRoadKey = useStore(store, (state) => state.selectedRoadKey)
+  const selectRoad = useStore(store, (state) => state.selectRoad)
   const road = plot?.roads.find((item) => item.key === selectedRoadKey) ?? plot?.roads[0]
   return (
     <Card title="Inputs">

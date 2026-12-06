@@ -58,6 +58,13 @@ describe('InputsPanel', () => {
     expect(screen.getByRole('spinbutton').getAttribute('value')).toBe('12')
   })
 
+  it('shows the road edge selected on the map', () => {
+    const store = fixtureStore()
+    store.getState().selectRoad('west')
+    render(<InputsPanel store={store} />)
+    expect(screen.getByRole('spinbutton', { name: 'Road width' }).getAttribute('value')).toBe('20')
+  })
+
   it('keeps invalid and cleared widths visible for correction', () => {
     render(<InputsPanel store={fixtureStore()} />)
     for (const value of ['0', '-1', '']) {

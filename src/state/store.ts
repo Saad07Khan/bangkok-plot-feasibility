@@ -8,6 +8,7 @@ export type AppState = {
   readonly plot: PlotInput | null
   readonly buildingType: BuildingType
   readonly selectedDesignId: string | null
+  readonly selectedRoadKey: EdgeKey | null
   readonly result: EngineResult | null
   readonly pending: boolean
   readonly engineError: string | null
@@ -18,9 +19,11 @@ export type AppState = {
   removeRoad(key: EdgeKey): void
   setBuildingType(type: BuildingType): void
   selectDesign(id: string): void
+  selectRoad(key: EdgeKey | null): void
   beginRequest(): number
   applyResult(result: EngineResult): void
   failRequest(id: number, message: string): void
+  clearResult(): void
 }
 
 function keepSelection(selected: string | null, result: EngineResult): string | null {
@@ -34,6 +37,7 @@ export function createAppStore() {
     plot: null,
     buildingType: 'condo',
     selectedDesignId: null,
+    selectedRoadKey: null,
     result: null,
     pending: false,
     engineError: null,
@@ -59,12 +63,15 @@ export function createAppStore() {
     removeRoad: (key) => {
       const { plot } = get()
       if (!plot) return
-      set({ plot: { ...plot, roads: plot.roads.filter((r) => r.key !== key) } })
+      const selectedRoadKey = get().selectedRoadKey === key ? null : get().selectedRoadKey
+      set({ plot: { ...plot, roads: plot.roads.filter((r) => r.key !== key) }, selectedRoadKey })
     },
 
     setBuildingType: (buildingType) => set({ buildingType }),
 
     selectDesign: (selectedDesignId) => set({ selectedDesignId }),
+
+    selectRoad: (selectedRoadKey) => set({ selectedRoadKey }),
 
     beginRequest: () => {
       const id = get().latestRequestId + 1
@@ -87,6 +94,9 @@ export function createAppStore() {
       if (id !== get().latestRequestId) return
       set({ pending: false, engineError: message })
     },
+
+    clearResult: () =>
+      set({ result: null, pending: false, latestRequestId: get().latestRequestId + 1 }),
   }))
 }
 
