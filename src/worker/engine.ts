@@ -33,6 +33,8 @@ export function run(request: EngineRequest): EngineResult {
   const design = {
     id: 'maximum-floor-area',
     name: built.fixedClass ? 'Maximum floor area (fixed high-rise concept)' : 'Maximum floor area',
+    concept: 'tower' as const,
+    note: null,
     floors: built.floors,
     metrics: built.metrics,
     buildingClass: built.buildingClass,
@@ -51,7 +53,9 @@ export function run(request: EngineRequest): EngineResult {
     plotAreaM2,
     envelope: built.envelope,
     rules,
-    designs: [design],
+    designs: [{ ...design, fits: design.checks.every((check) => check.status !== 'fail') }],
+    roads: [],
+    notEvaluated: [],
     meshes: { envelope: meshBuffers(built.envelope), designs: [meshBuffers(design.floors)] },
   }
 }

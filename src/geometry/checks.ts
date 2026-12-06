@@ -1,5 +1,46 @@
 import type { AppliedRule } from '../types/rules'
-import type { BuildingClass, Check, Floor, Metrics } from '../types/results'
+import type { BuildingClass, Check, CheckCategory, Floor, Metrics } from '../types/results'
+
+type RawCheck = Omit<Check, 'category'>
+
+const CATEGORIES: Readonly<Record<string, CheckCategory>> = {
+  zone: 'zoning',
+  'far-definition': 'zoning',
+  'osr-definition': 'zoning',
+  'large-building': 'classification',
+  'high-rise': 'classification',
+  'extra-large': 'classification',
+  'road-access': 'roads',
+  'road-continuation': 'roads',
+  'road-narrow': 'setbacks',
+  'road-under-10': 'setbacks',
+  'road-10-20': 'setbacks',
+  'road-over-20': 'setbacks',
+  'bangkok-road': 'setbacks',
+  'side-openings': 'setbacks',
+  'side-solid': 'setbacks',
+  'bangkok-side': 'setbacks',
+  'high-rise-setback': 'setbacks',
+  'clear-space': 'setbacks',
+  'design-fit': 'setbacks',
+  'height-road': 'height',
+  'bangkok-height': 'height',
+  far: 'far-open-space',
+  'national-far': 'far-open-space',
+  osr: 'far-open-space',
+  permeable: 'far-open-space',
+  'open-space-floor': 'far-open-space',
+  'high-rise-open-space': 'far-open-space',
+  'bangkok-open-space': 'far-open-space',
+  'open-space-governing': 'far-open-space',
+  'fire-road': 'fire-access',
+}
+
+function categorised(check: RawCheck): Check {
+  const category = CATEGORIES[check.id]
+  if (!category) throw new Error(`Missing check category: ${check.id}`)
+  return { ...check, category }
+}
 import type { LocalEdge } from './plot'
 import { cross } from './plot'
 import { distanceToEdge, nearestRoadCells } from './roads'
@@ -31,7 +72,7 @@ function numeric(
   minimum: boolean,
   unit: string,
   tolerance = METRIC_EPSILON,
-): Check {
+): RawCheck {
   const margin = minimum ? actual - limit : limit - actual
   return {
     id: rule.id,
@@ -69,7 +110,7 @@ function floorDistance(floor: Floor, edge: LocalEdge): number {
       ),
   )
 }
-function setbackCheck(rule: CheckRule, c: CheckContext): Check {
+function setbackCheck(rule: CheckRule, c: CheckContext): RawCheck {
   const margins = c.floors.flatMap((floor) =>
     c.edges.flatMap((edge) => {
       const topM = floor.baseM + floor.heightM,
@@ -113,7 +154,7 @@ function setbackCheck(rule: CheckRule, c: CheckContext): Check {
     ? numeric(rule, worst.actual, worst.limit, true, 'm', COORDINATE_ERROR_M)
     : { ...numeric(rule, 0, 0, true, 'm'), actual: 'No applicable wall' }
 }
-function heightCheck(rule: CheckRule, c: CheckContext): Check {
+function heightCheck(rule: CheckRule, c: CheckContext): RawCheck {
   const roads = c.edges.filter((edge) => edge.widthM !== null)
   const cells = nearestRoadCells(
     c.edges.map((edge) => edge.a),
@@ -154,7 +195,7 @@ function openRequirementM2(rule: CheckRule, c: CheckContext): number {
         : c.metrics.plotAreaM2
   return basis * number(rule, 'ratio')
 }
-function checkRule(rule: CheckRule, c: CheckContext): Check {
+function checkRule(rule: CheckRule, c: CheckContext): RawCheck {
   const m = c.metrics
   switch (rule.id) {
     case 'far':
@@ -245,7 +286,7 @@ function checkRule(rule: CheckRule, c: CheckContext): Check {
   }
 }
 export function checks(rules: readonly CheckRule[], context: CheckContext): readonly Check[] {
-  const result = rules.map((rule) => checkRule(rule, context))
+  const result: RawCheck[] = rules.map((rule) => checkRule(rule, context))
   const governingRule = rules
     .filter((rule) =>
       ['osr', 'open-space-floor', 'high-rise-open-space', 'bangkok-open-space'].includes(rule.id),
@@ -282,5 +323,5 @@ export function checks(rules: readonly CheckRule[], context: CheckContext): read
         source,
       })
   }
-  return result
+  return result.map(categorised)
 }

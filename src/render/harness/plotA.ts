@@ -115,6 +115,9 @@ function designOf(boxes: readonly Box[]): Design {
   return {
     id: 'harness-a',
     name: 'Plot A tower',
+    concept: 'tower',
+    fits: true,
+    note: null,
     floors,
     metrics: {
       plotAreaM2: fixture.areaM2,
@@ -137,6 +140,8 @@ export function plotAResult(): Omit<EngineOk, 'id'> {
   const design = designBoxes(envelope, expected('far-cap-gfa'))
   return {
     kind: 'ok',
+    roads: [],
+    notEvaluated: [],
     origin: fixture.origin,
     plotAreaM2: fixture.areaM2,
     envelope: envelope.map(floorOf),

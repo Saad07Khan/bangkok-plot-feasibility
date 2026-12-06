@@ -1,4 +1,5 @@
-export type RuleStatus = 'VERIFIED' | 'CROSS-CHECKED'
+// UNVERIFIED is only for not-evaluated items taken from research we have not re-read at source.
+export type RuleStatus = 'VERIFIED' | 'CROSS-CHECKED' | 'UNVERIFIED'
 
 export type RuleSource = {
   readonly doc: string

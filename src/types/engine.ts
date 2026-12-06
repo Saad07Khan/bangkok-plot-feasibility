@@ -1,6 +1,8 @@
 import type { LngLat } from './geometry'
 import type { BuildingType, PlotInput, PlotIssue } from './plot'
-import type { Design, Floor, MeshBuffers } from './results'
+import type { Design, Floor, MeshBuffers, NotEvaluated } from './results'
+import type { Ring, Vec2 } from './geometry'
+import type { EdgeKey } from './plot'
 import type { AppliedRule } from './rules'
 
 export type EngineRequest = {
@@ -15,6 +17,14 @@ export type EngineInvalid = {
   readonly issues: readonly PlotIssue[]
 }
 
+// Assumed public right of way drawn outward from a road edge, in local metres.
+export type RoadStrip = {
+  readonly key: EdgeKey
+  readonly widthM: number
+  readonly strip: Ring
+  readonly centreline: readonly [Vec2, Vec2]
+}
+
 export type EngineOk = {
   readonly id: number
   readonly kind: 'ok'
@@ -23,6 +33,8 @@ export type EngineOk = {
   readonly envelope: readonly Floor[]
   readonly rules: readonly AppliedRule[]
   readonly designs: readonly Design[]
+  readonly roads: readonly RoadStrip[]
+  readonly notEvaluated: readonly NotEvaluated[]
   readonly meshes: { readonly envelope: MeshBuffers; readonly designs: readonly MeshBuffers[] }
 }
 

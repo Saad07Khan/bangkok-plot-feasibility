@@ -3,6 +3,7 @@ import type { EngineResult } from '../types/engine'
 import type { LngLat } from '../types/geometry'
 import type { BuildingType, EdgeKey, PlotInput } from '../types/plot'
 import type { Design } from '../types/results'
+import type { LayerId, LayerVisibility } from '../types/view'
 
 export const PLOT_HISTORY_LIMIT = 100
 
@@ -18,6 +19,8 @@ export type AppState = {
   readonly buildingType: BuildingType
   readonly selectedDesignId: string | null
   readonly selectedRoadKey: EdgeKey | null
+  readonly layers: LayerVisibility
+  setLayerVisible(id: LayerId, visible: boolean): void
   readonly result: EngineResult | null
   readonly pending: boolean
   readonly engineError: string | null
@@ -67,6 +70,7 @@ export function createAppStore() {
     buildingType: 'condo',
     selectedDesignId: null,
     selectedRoadKey: null,
+    layers: { envelope: true, design: true, roads: true, labels: true, context: true },
     result: null,
     pending: false,
     engineError: null,
@@ -145,6 +149,8 @@ export function createAppStore() {
     selectDesign: (selectedDesignId) => set({ selectedDesignId }),
 
     selectRoad: (selectedRoadKey) => set({ selectedRoadKey }),
+
+    setLayerVisible: (id, visible) => set({ layers: { ...get().layers, [id]: visible } }),
 
     beginRequest: () => {
       const id = get().latestRequestId + 1

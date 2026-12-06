@@ -16,6 +16,9 @@ function design(id: string): Design {
   return {
     id,
     name: id,
+    concept: 'tower',
+    fits: true,
+    note: null,
     floors: [],
     metrics: {
       plotAreaM2: 0,
@@ -42,6 +45,8 @@ function ok(id: number, designs: Design[]): EngineOk {
   return {
     id,
     kind: 'ok',
+    roads: [],
+    notEvaluated: [],
     origin: [100.56, 13.73],
     plotAreaM2: 0,
     envelope: [],
@@ -52,6 +57,24 @@ function ok(id: number, designs: Design[]): EngineOk {
 }
 
 describe('app store', () => {
+  it('shows every layer at first and toggles one without touching the others', () => {
+    const store = createAppStore()
+    expect(store.getState().layers).toEqual({
+      envelope: true,
+      design: true,
+      roads: true,
+      labels: true,
+      context: true,
+    })
+    const plot = store.getState().plot
+    store.getState().setLayerVisible('envelope', false)
+    expect(store.getState().layers.envelope).toBe(false)
+    expect(store.getState().layers.design).toBe(true)
+    expect(store.getState().plot).toBe(plot)
+    store.getState().setLayerVisible('envelope', true)
+    expect(store.getState().layers.envelope).toBe(true)
+  })
+
   it('starts empty, as a condo', () => {
     const s = createAppStore().getState()
     expect(s.plot).toBeNull()

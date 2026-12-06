@@ -21,6 +21,9 @@ function design(id: string): Design {
   return {
     id,
     name: id,
+    concept: 'tower',
+    fits: true,
+    note: null,
     floors: [],
     metrics: {
       plotAreaM2: 0,
@@ -44,6 +47,8 @@ export function okResult(
   const designs = overrides.designs ?? [triangleBuffers(3)]
   return {
     kind: 'ok',
+    roads: [],
+    notEvaluated: [],
     origin: overrides.origin ?? TEST_ORIGIN,
     plotAreaM2: 0,
     envelope: [],

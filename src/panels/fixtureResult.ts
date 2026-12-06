@@ -51,6 +51,8 @@ const emptyMesh = (): MeshBuffers => ({
 export const fixtureResult: EngineOk = {
   id: 1,
   kind: 'ok',
+  roads: [],
+  notEvaluated: [],
   origin: [100.56, 13.73],
   plotAreaM2: 2000,
   envelope: floors,
@@ -64,6 +66,9 @@ export const fixtureResult: EngineOk = {
     {
       id: 'plot-a-condo',
       name: 'Plot A condo',
+      concept: 'tower',
+      fits: true,
+      note: null,
       floors,
       metrics: {
         plotAreaM2: 2000,
@@ -80,6 +85,7 @@ export const fixtureResult: EngineOk = {
       checks: [
         {
           id: 'far',
+          category: 'far-open-space',
           label: 'Floor area ratio',
           status: 'pass',
           actual: '4.26',
@@ -89,6 +95,7 @@ export const fixtureResult: EngineOk = {
         },
         {
           id: 'open-space',
+          category: 'far-open-space',
           label: 'Open space',
           status: 'pass',
           actual: '936 m²',
@@ -98,6 +105,7 @@ export const fixtureResult: EngineOk = {
         },
         {
           id: 'road-continuity',
+          category: 'roads',
           label: 'Road connection',
           status: 'warn',
           actual: 'Not confirmed',
