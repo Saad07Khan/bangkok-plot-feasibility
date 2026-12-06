@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import type { LngLat } from '../types/geometry'
-import { edgeKey, nearestEdge, rematchRoads } from './edges'
+import { edgeKey } from '../geometry/plot'
+import { nearestEdge, rematchRoads } from './edges'
 
 const a: LngLat = [100, 13]
 const b: LngLat = [100.001, 13]

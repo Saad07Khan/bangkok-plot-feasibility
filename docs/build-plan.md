@@ -33,15 +33,15 @@ Session count: 15 in all. Claude runs 6 (0, 1c, 1e, the iteration 2 merge, 3b, 4
 - `src/types/` and `src/fixtures/` are owned by session 0. After that, a change to them needs a note in this file and an update to every consumer in the same commit.
 - Allowed imports:
 
-  | From        | May import                              |
-  | ----------- | --------------------------------------- |
-  | `geometry`  | `types`                                 |
-  | `rules`     | `types`                                 |
-  | `worker`    | `geometry`, `rules`, `types`            |
-  | `engine`    | `state`, `types`, `worker` (types only) |
-  | `map`       | `state`, `types`                        |
-  | `render`    | `state`, `types`                        |
-  | `ui` panels | `state`, `types`, `ui` kit              |
+  | From        | May import                                         |
+  | ----------- | -------------------------------------------------- |
+  | `geometry`  | `types`                                            |
+  | `rules`     | `types`                                            |
+  | `worker`    | `geometry`, `rules`, `types`                       |
+  | `engine`    | `state`, `types`, `worker` (types only)            |
+  | `map`       | `state`, `types`, `geometry/plot` (edge keys only) |
+  | `render`    | `state`, `types`                                   |
+  | `ui` panels | `state`, `types`, `ui` kit                         |
 
 - Each session works in its own git worktree on its own branch. Claude merges into `main` in this order: 1a, 1b, 1d, 1c, then 1e on top.
 

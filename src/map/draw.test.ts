@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GeoJSONStoreFeatures, TerraDrawEventListeners } from 'terra-draw'
 import { appStore } from '../state/store'
 import { createDrawing, ringFromGeoJSON, validatePlot } from './draw'
-import { edgeKey } from './edges'
+import { edgeKey } from '../geometry/plot'
 
 const fake = vi.hoisted(() => ({
   start: vi.fn(),

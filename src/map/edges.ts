@@ -1,16 +1,8 @@
+import { edgeKey, endpointKey } from '../geometry/plot'
 import type { LngLat, Vec2 } from '../types/geometry'
 import type { EdgeKey, RoadEdge } from '../types/plot'
 
-const ENDPOINT_DECIMALS = 7
 const EDGE_PICK_RADIUS_PX = 12
-
-function endpointKey(point: LngLat): string {
-  return point.map((value) => value.toFixed(ENDPOINT_DECIMALS)).join(',')
-}
-
-export function edgeKey(a: LngLat, b: LngLat): EdgeKey {
-  return [endpointKey(a), endpointKey(b)].sort().join('|')
-}
 
 type Edge = { a: LngLat; b: LngLat; key: EdgeKey }
 function edges(ring: readonly LngLat[]): Edge[] {

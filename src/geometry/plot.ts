@@ -19,7 +19,7 @@ const POSITION_EPSILON_M = 0.000001
 
 const EDGE_KEY_DECIMALS = 7
 
-function endpointKey(point: LngLat): string {
+export function endpointKey(point: LngLat): string {
   return point.map((value) => value.toFixed(EDGE_KEY_DECIMALS)).join(',')
 }
 

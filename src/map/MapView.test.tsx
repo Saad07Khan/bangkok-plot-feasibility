@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { appStore } from '../state/store'
 import { MapView } from './MapView'
-import { edgeKey } from './edges'
+import { edgeKey } from '../geometry/plot'
 
 const fake = vi.hoisted(() => ({
   click: undefined as ((event: { point: { x: number; y: number } }) => void) | undefined,
