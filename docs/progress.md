@@ -76,3 +76,17 @@
 - Map buttons at the bottom right (zoom in, zoom out, turn left, turn right, reset view) and a one-line how-to-move hint at the bottom left.
 - Found: "The engine stopped on this plot" appears whenever House is picked. `pickRules` throws for house until iteration 2a adds house rules; the UI offers House without saying so. 400 random condo plots ran without an error.
 - Found: the status panel inserts "Updating…" and error alerts above the inputs, so everything below jumps on each update.
+
+## 2026-12-06: drawing toolbar
+
+- Serves “any plot shape” and “live”: added Select, Polygon, Rectangle, Circle and Freehand tools, with Undo, Redo and Delete. The existing Draw a new plot button remains; Polygon performs the same action.
+- Finished area shapes become editable polygon features. All modes use the existing self-intersection and 50 m² checks. Freehand duplicate starting coordinates are removed at the boundary; a rejected crossing stroke cannot silently finish as its remaining valid triangle.
+- The previous plot and its roads remain saved until a replacement finishes successfully. Escape and tool changes discard unfinished drawings. The draw layer follows restored store rings without recording another history entry.
+- Plot history stores ring and roads together, caps at 100 entries, groups drags at release and merges consecutive width changes for the same road. Added guarded platform undo/redo shortcuts and Delete/Backspace for selected plots. Text fields retain their keyboard behavior.
+- Tests were written first for store history, drawing lifecycle and toolbar availability. Tests with the real drawing modes and a fake adapter cover shape creation, editing, midpoint insertion/deletion, road picking, invalid shapes and undo/redo without fetching tiles.
+- Browser checked on port 5173: rectangle finish selects the plot; edge click adds a 12 m road; starting a circle then Escape preserves the rectangle and road; finishing a circle then Undo restores both; Delete and Undo restore the plot; corner dragging keeps the road and updates engine metrics.
+- Existing basemap warnings mention missing sprite icons; no browser errors were observed in these interactions.
+- House rules, iteration 2a and the proposed fixed status row are outside this change. No deployment was made.
+- Clicking a corner of a finished plot no longer drops its selection, so corners stay draggable.
+- Left drag now turns and tilts the view around its centre; Shift + drag moves the map. The hint says so.
+- The side panel sits on a white card with a border and soft shadow, and scrolls on its own on desktop.
