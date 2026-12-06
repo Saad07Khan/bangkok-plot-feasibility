@@ -15,16 +15,10 @@ const issueCopy: Record<PlotIssue, string> = {
 export function StatusPanel({ store = appStore }: { store?: AppStore }) {
   const plot = useStore(store, (state) => state.plot)
   const result = useStore(store, (state) => state.result)
-  const pending = useStore(store, (state) => state.pending)
   const engineError = useStore(store, (state) => state.engineError)
   return (
     <div className={styles.stack}>
       {!plot && <p className={styles.note}>Draw your plot on the map</p>}
-      {pending && (
-        <p className={styles.note} role="status">
-          Updating…
-        </p>
-      )}
       {result?.kind === 'invalid' &&
         result.issues.map((issue) => <Alert key={issue} tone="error" title={issueCopy[issue]} />)}
       {engineError && (

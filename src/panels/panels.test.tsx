@@ -197,12 +197,13 @@ describe('StatusPanel', () => {
     expect(screen.getByText('Worker unavailable')).toBeTruthy()
   })
 
-  it('has a quiet pending state and an empty state before drawing', () => {
+  it('shows nothing while updating and an empty state before drawing', () => {
     const store = createAppStore()
     render(<StatusPanel store={store} />)
     expect(screen.getByText('Draw your plot on the map')).toBeTruthy()
     act(() => store.setState({ plot: { ring: [], roads: [] }, pending: true }))
-    expect(screen.getByRole('status').textContent).toContain('Updating')
+    expect(screen.queryByText(/Updating/)).toBeNull()
+    expect(screen.queryByRole('status')).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
