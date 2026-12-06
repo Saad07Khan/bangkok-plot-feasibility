@@ -27,6 +27,16 @@ describe('edge keys and picking', () => {
     expect(nearestEdge(map, [], { x: 0, y: 0 })).toBeNull()
     expect(nearestEdge(map, [a, a, b, c], { x: 40, y: -2 })).toBe(edgeKey(a, b))
   })
+  it('leaves a click on a corner to the corner handle', () => {
+    expect(nearestEdge(map, ring, { x: 100, y: 0 })).toBeNull()
+    expect(nearestEdge(map, ring, { x: 97, y: 2 })).toBeNull()
+    expect(nearestEdge(map, ring, { x: 85, y: 2 })).toBe(edgeKey(a, b))
+  })
+  it('keeps the middle of a very short edge clickable', () => {
+    const near: LngLat = [100.00006, 13]
+    const short = [a, near, c, d]
+    expect(nearestEdge(map, short, { x: 3, y: 1 })).toBe(edgeKey(a, near))
+  })
 })
 
 describe('road rematching', () => {
