@@ -46,6 +46,14 @@ function clipCell(triangle: Triangle, value: (p: Vec2) => number, depth = 0): Ve
     return p && q && r ? clipCell([p, q, r], value, depth + 1) : []
   })
 }
+export type RoadCells = readonly { readonly edge: LocalEdge; readonly area: MultiPolygon }[]
+
+export function roadCellsFor(ring: Ring, edges: readonly LocalEdge[]): RoadCells {
+  return nearestRoadCells(
+    ring,
+    edges.filter((edge) => edge.widthM !== null),
+  )
+}
 export function nearestRoadCells(
   ring: Ring,
   roads: readonly LocalEdge[],

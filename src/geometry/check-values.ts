@@ -1,0 +1,62 @@
+import type { BuildingType } from '../types/plot'
+import type { AppliedRule } from '../types/rules'
+import type { BuildingClass, Check, Floor, Metrics, NotEvaluated } from '../types/results'
+import type { LocalEdge } from './plot'
+import type { RoadCells } from './roads'
+import { PRECISION } from './polygons'
+import type { GeometryPolicy } from './setbacks'
+
+export const COORDINATE_ERROR_M = Math.SQRT2 * 10 ** -PRECISION
+const METRIC_EPSILON = 1e-8
+
+export type RawCheck = Omit<Check, 'category'>
+export type CheckRule = AppliedRule & { readonly numbers: Readonly<Record<string, number>> }
+export type CheckContext = {
+  readonly floors: readonly Floor[]
+  readonly metrics: Metrics
+  readonly buildingClass: BuildingClass
+  readonly edges: readonly LocalEdge[]
+  readonly roadCells: RoadCells
+  readonly policy: GeometryPolicy
+  readonly buildingType: BuildingType
+  // Source and wording for the corner-plot height review, shown when two or more roads front the plot.
+  readonly cornerReview: NotEvaluated | undefined
+}
+
+export function number(rule: CheckRule, key: string): number {
+  const value = rule.numbers[key]
+  if (value === undefined) throw new Error(`Missing check limit: ${rule.id}.${key}`)
+  return value
+}
+
+export function numeric(
+  rule: CheckRule,
+  actual: number,
+  limit: number,
+  minimum: boolean,
+  unit: string,
+  tolerance = METRIC_EPSILON,
+): RawCheck {
+  const margin = minimum ? actual - limit : limit - actual
+  return {
+    id: rule.id,
+    label: rule.label,
+    status: margin >= -tolerance ? 'pass' : 'fail',
+    actual: `${actual.toFixed(2)} ${unit}`,
+    limit: `${minimum ? '≥' : '≤'} ${limit.toFixed(2)} ${unit}`,
+    margin: `${margin.toFixed(2)} ${unit}`,
+    source: rule.source,
+  }
+}
+
+export function review(rule: CheckRule, actual: string, margin: string): RawCheck {
+  return {
+    id: rule.id,
+    label: rule.label,
+    status: 'warn',
+    actual,
+    limit: rule.value,
+    margin,
+    source: rule.source,
+  }
+}

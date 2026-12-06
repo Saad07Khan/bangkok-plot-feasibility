@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { plotFixtures } from '../fixtures/plots'
 import { buildEnvelope, heightLimitAt, FLOOR_HEIGHT_M } from './envelope'
 import { policyFor } from '../worker/policy'
+import { roadSetback } from './setbacks'
 import { polygonArea } from './polygons'
 import { fixtureEdges } from './test-plots'
 
-const highRise = { highRise: true, large: true, extraLarge: false }
+const highRise = { highRise: true, large: true, extraLarge: false, roadTiers: true }
 describe('floor envelopes', () => {
   it('matches all reference height samples from the nearest road', () => {
     plotFixtures.slice(0, 5).forEach((f, i) => {
@@ -36,4 +37,18 @@ describe('floor envelopes', () => {
     expect(floor).toBeDefined()
     expect(floor?.area.some((p) => p.outer.some((v) => v.x < 7 && v.y >= 20))).toBe(true)
   })
+})
+
+it('changes the floor plate at the third storey under BMA44 ข้อ 54', () => {
+  const f = plotFixtures[0]
+  if (!f) throw new Error('Missing fixture')
+  const p = policyFor()
+  const ordinary = { highRise: false, large: false, extraLarge: false, roadTiers: true }
+  const floors = buildEnvelope(f.ring, fixtureEdges(0), ordinary, p)
+  const frontM = Math.max(roadSetback(12, p), p.clearLowM)
+  const plate = (sideM: number) => (40 - 2 * sideM) * (50 - frontM - sideM)
+  expect(floors[0]?.areaM2).toBeCloseTo(plate(p.sideLowM), 2)
+  expect(floors[p.sideStoreys - 1]?.areaM2).toBeCloseTo(plate(p.sideLowM), 2)
+  expect(floors[p.sideStoreys]?.areaM2).toBeCloseTo(plate(p.sideUpperM), 2)
+  expect((p.sideStoreys + 1) * FLOOR_HEIGHT_M).toBeLessThanOrEqual(p.sideHeightM)
 })

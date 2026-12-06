@@ -1,11 +1,12 @@
 import { differenceD, FillRule, intersectD } from 'clipper2-ts'
 import type { Ring, Vec2, MultiPolygon } from '../types/geometry'
-import type { BuildingClass, Floor } from '../types/results'
+import type { Floor } from '../types/results'
 import type { LocalEdge } from './plot'
-import type { GeometryPolicy } from './setbacks'
+import type { GeometryPolicy, Regime } from './setbacks'
 import { edgeSetback, edgeStrip, setbacks } from './setbacks'
 import { paths, polygonArea, polygons, PRECISION, unionAreas } from './polygons'
-import { distanceToEdge, nearestRoadCells } from './roads'
+import { distanceToEdge, roadCellsFor } from './roads'
+import type { RoadCells } from './roads'
 
 export const FLOOR_HEIGHT_M = 3.0
 export function heightLimitAt(point: Vec2, edges: readonly LocalEdge[], p: GeometryPolicy): number {
@@ -28,7 +29,7 @@ export function heightLimitAt(point: Vec2, edges: readonly LocalEdge[], p: Geome
 }
 function heightCut(
   area: MultiPolygon,
-  cells: ReturnType<typeof nearestRoadCells>,
+  cells: RoadCells,
   topM: number,
   p: GeometryPolicy,
 ): MultiPolygon {
@@ -46,8 +47,10 @@ function heightCut(
 export function buildEnvelope(
   ring: Ring,
   edges: readonly LocalEdge[],
-  cls: BuildingClass,
+  cls: Regime,
   p: GeometryPolicy,
+  floorLimit = Infinity,
+  cells: RoadCells = roadCellsFor(ring, edges),
 ): readonly Floor[] {
   const roads = edges.filter((e) => e.widthM !== null)
   if (!roads.length) return []
@@ -56,8 +59,7 @@ export function buildEnvelope(
     Math.max(
       ...roads.map((e) => Math.max(...ring.map((v) => distanceToEdge(v, e))) + (e.widthM ?? 0)),
     )
-  const maxFloors = Math.floor(boundM / FLOOR_HEIGHT_M)
-  const cells = nearestRoadCells(ring, roads)
+  const maxFloors = Math.min(floorLimit, Math.floor(boundM / FLOOR_HEIGHT_M))
   const floors: Floor[] = []
   const setbackCache = new Map<string, MultiPolygon>()
   for (let index = 0; index < maxFloors; index++) {

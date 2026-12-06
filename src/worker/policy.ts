@@ -5,6 +5,10 @@ import type { GeometryPolicy } from '../geometry/setbacks'
 export function policyFor(rules: readonly Rule[] = loadRules()): GeometryPolicy {
   const n = (id: string, key: string) => ruleNumber(rules, id, key)
   return {
+    narrowBelowM: n('road-narrow', 'widthBelowM'),
+    narrowCentreM: n('road-narrow', 'centreM'),
+    tierStoreysOver: n('bangkok-road', 'storeysOver'),
+    tierHeightOverM: n('bangkok-road', 'heightOverM'),
     roadUnderM: n('road-under-10', 'widthBelowM'),
     roadThroughM: n('road-10-20', 'widthThroughM'),
     roadCentreM: n('road-under-10', 'centreM'),
@@ -25,5 +29,9 @@ export function policyFor(rules: readonly Rule[] = loadRules()): GeometryPolicy 
     largeHeightM: n('large-building', 'heightM'),
     largeHeightM2: n('large-building', 'heightAreaM2'),
     extraLargeM2: n('extra-large', 'areaM2'),
+    landOpenRatio: n('bangkok-open-space', 'ratio'),
+    specialLandOpenRatio: n('high-rise-open-space', 'ratio'),
+    floorOpenRatio: n('open-space-floor', 'ratio'),
+    gfaOpenRatio: n('osr', 'ratio'),
   }
 }

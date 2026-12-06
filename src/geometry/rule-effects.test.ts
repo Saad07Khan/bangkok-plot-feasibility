@@ -7,7 +7,7 @@ import { polygonArea } from './polygons'
 import { setbacks } from './setbacks'
 import type { GeometryPolicy } from './setbacks'
 
-const ordinary = { highRise: false, large: false, extraLarge: false }
+const ordinary = { highRise: false, large: false, extraLarge: false, roadTiers: true }
 const high = { ...ordinary, highRise: true }
 function volume(p: GeometryPolicy, cls = ordinary, index = 0) {
   const f = plotFixtures[index]

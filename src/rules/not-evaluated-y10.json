@@ -1,0 +1,132 @@
+{
+  "notEvaluated": [
+    {
+      "id": "parking",
+      "label": "Parking",
+      "reason": "Parking spaces, bays and driveways are not laid out, so the number of cars the site needs is not checked",
+      "applies": "always",
+      "buildingTypes": ["condo"],
+      "numbers": {},
+      "source": {
+        "doc": "BMA44",
+        "clause": "ข้อ 83 to 84",
+        "url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+        "status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "eia",
+      "label": "Environmental impact assessment",
+      "reason": "A condo of 80 rooms or more, or 4,000 m² or more of usable area, needs an EIA report; rooms and usable area are not modelled",
+      "applies": "eia",
+      "buildingTypes": ["condo"],
+      "numbers": { "usableAreaM2": 4000, "rooms": 80 },
+      "source": {
+        "doc": "MNRE EIA project notification 2561",
+        "clause": "Annex 4 item 31",
+        "url": "https://www.onep.go.th/wp-content/uploads/2025/09/eia-people-handbook-rev5.pdf",
+        "status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "aviation",
+      "label": "Aviation safety zones",
+      "reason": "Height limits near airports depend on declared zones that the tool does not load",
+      "applies": "always",
+      "buildingTypes": ["condo", "house"],
+      "numbers": {},
+      "source": {
+        "doc": "Air Navigation Act 2497",
+        "clause": "มาตรา 58 to 59",
+        "url": "https://www.caat.or.th/certificates-licenses/construction-permit-within-air-navigation-safety-zone/construction-permit-within-airspace-safety-zone/",
+        "status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "waterway-setback",
+      "label": "Setback from public waters",
+      "reason": "Canals, rivers and lakes next to the plot are not known, so their setback is not applied",
+      "applies": "always",
+      "buildingTypes": ["condo", "house"],
+      "numbers": {},
+      "source": {
+        "doc": "MR55",
+        "clause": "ข้อ 42",
+        "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+        "status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "corner-chamfer",
+      "label": "Corner cut at a road junction",
+      "reason": "The junction angle and the road widths at the corner are not known, so the corner cut is not drawn",
+      "applies": "corner",
+      "buildingTypes": ["condo", "house"],
+      "numbers": {},
+      "source": {
+        "doc": "BMA44",
+        "clause": "ข้อ 51",
+        "url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+        "status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "rooftop-evacuation",
+      "label": "Rooftop evacuation area",
+      "reason": "A high-rise needs a clear 10 x 10 m roof area for air rescue; the roof layout is not modelled",
+      "applies": "high-rise",
+      "buildingTypes": ["condo", "house"],
+      "numbers": {},
+      "source": {
+        "doc": "MR33 as amended by MR50",
+        "clause": "ข้อ 29 (MR50 ข้อ 13)",
+        "url": "https://web.archive.org/web/20210730163254/https://www.opsmoac.go.th/nongkhai-dwl-files-411391791882",
+        "status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "fire-provisions",
+      "label": "Fire stairs, doors and fire lifts",
+      "reason": "Stairs, escape doors and firefighter access are inside the building and are not modelled",
+      "applies": "special",
+      "buildingTypes": ["condo", "house"],
+      "numbers": {},
+      "source": {
+        "doc": "MR33",
+        "clause": "ข้อ 23 to 28",
+        "url": "https://web.archive.org/web/20210730163254/https://www.opsmoac.go.th/nongkhai-dwl-files-411391791882",
+        "status": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "far-bonus",
+      "label": "FAR bonuses",
+      "reason": "Bonuses need qualifying features the tool can't confirm, so the base FAR is used and no bonus is assumed",
+      "applies": "always",
+      "buildingTypes": ["condo", "house"],
+      "numbers": {},
+      "source": {
+        "doc": "CP13",
+        "clause": "ข้อ 52 to 57",
+        "url": "https://web.archive.org/web/20211229144443/http://www.ratchakitcha.soc.go.th/DATA/PDF/2556/A/041/1.PDF",
+        "status": "UNVERIFIED"
+      }
+    }
+  ],
+  "reviewChecks": [
+    {
+      "id": "corner-height",
+      "label": "Wider-road height exception may apply",
+      "reason": "On a corner, or between roads on opposite sides, the wider road can govern the height limit when the building length or road spacing is 60 m or less. The tool uses the nearest road at each point",
+      "applies": "corner",
+      "buildingTypes": ["condo", "house"],
+      "numbers": {},
+      "source": {
+        "doc": "MR55",
+        "clause": "ข้อ 45, ข้อ 46",
+        "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+        "status": "UNVERIFIED"
+      }
+    }
+  ]
+}
