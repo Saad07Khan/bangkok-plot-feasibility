@@ -92,3 +92,7 @@
 - The side panel sits on a white card with a border and soft shadow, and scrolls on its own on desktop.
 - "Updating…" removed from the panel at Saad's request; values change in place. Side panel widened again to 440px (expanded) and 560px (large and up).
 - Found and fixed: "The engine stopped on this plot" on concave plots. The hand-written triangulation threw on concave floor outlines (18 of 40 star-shaped test plots). Replaced it with three.js Earcut (`ShapeUtils.triangulateShape`); two failing plots kept as regression tests.
+
+## 2026-12-06: iteration 2 contracts
+
+- Shared types for two concepts, check categories and suggestions, road strips, not-evaluated items, and layer visibility in the store. Product spec copied to `docs/research/master-spec.md`. Session prompts in `docs/prompts/sessions/2*.md`.

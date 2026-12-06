@@ -42,6 +42,7 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/worker/engine.worker.ts` | Exposes the engine via comlink                                                                  |
 | `src/engine/worker.ts`        | Creates the worker, reports a failed start to the store                                         |
 | `src/engine/bridge.ts`        | Store ⇄ worker; one call in flight, latest inputs win                                           |
+| `src/types/view.ts`           | Layer ids the user can show or hide                                                             |
 | `src/state/store.ts`          | Zustand store: inputs, selected road and design, latest-wins results, bounded plot/road history |
 | `src/map/map.ts`              | MapLibre setup, OpenFreeMap style, 3D buildings, worker URL                                     |
 | `src/map/draw.ts`             | terra-draw lifecycle, draft replacement, live edits and store/history synchronization           |
