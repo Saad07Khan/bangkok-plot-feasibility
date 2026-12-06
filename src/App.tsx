@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import styles from './App.module.css'
 import { MapView } from './map/MapView'
+import type { DrawMode } from './map/drawingModes'
+import { DrawingToolbar } from './ui/DrawingToolbar'
 import { InputsPanel } from './panels/InputsPanel'
 import { RulesPanel } from './panels/RulesPanel'
 import { DesignPanel } from './panels/DesignPanel'
@@ -11,9 +13,10 @@ import { appStore } from './state/store'
 import { Alert } from './ui/Alert'
 import { Button } from './ui/Button'
 
-type DrawMode = 'polygon' | 'select'
-
 const hints: Record<DrawMode, string> = {
+  rectangle: 'Click one corner, then the opposite corner.',
+  circle: 'Click the centre, then click to set the radius.',
+  freehand: 'Click, then move to draw. Click again to close the plot.',
   polygon: 'Click to place each corner. Click the first corner to close the plot.',
   select: 'Click an edge to mark the road. Drag a corner to reshape the plot.',
 }
@@ -32,9 +35,11 @@ export function App() {
             mode={mode}
             onValidation={setDrawError}
             onFinish={() => setMode('select')}
+            onModeChange={setMode}
             onMapReady={attachLayer}
           />
           <div className={styles.mapTools}>
+            <DrawingToolbar mode={mode} onModeChange={setMode} />
             <p className={styles.hint}>{hints[mode]}</p>
             {mode === 'select' && (
               <Button variant="secondary" onClick={() => setMode('polygon')}>

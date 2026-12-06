@@ -3,6 +3,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 import { appStore } from '../state/store'
 import type { EdgeKey } from '../types/plot'
 import { createDrawing } from './draw'
+import type { DrawMode } from './drawingModes'
 import { nearestEdge } from './edges'
 import { cameraMoves } from './camera'
 import { createMap } from './map'
@@ -14,7 +15,8 @@ const DEFAULT_ROAD_WIDTH_M = 12
 const CLOSING_CLICK_MS = 300
 
 type MapViewProps = {
-  mode?: 'polygon' | 'select'
+  mode?: DrawMode
+  onModeChange?(mode: DrawMode): void
   onValidation(reason: string | null): void
   onRoadSelect?(key: EdgeKey): void
   onMapReady?(map: MapLibreMap): void
@@ -27,10 +29,12 @@ export function MapView({
   onRoadSelect,
   onMapReady,
   onFinish,
+  onModeChange,
 }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null)
   const drawing = useRef<ReturnType<typeof createDrawing> | null>(null)
   const reportValidation = useEffectEvent((reason: string | null) => onValidation(reason))
+  const changeMode = useEffectEvent((mode: DrawMode) => onModeChange?.(mode))
   const selectRoad = useEffectEvent((key: EdgeKey) => onRoadSelect?.(key))
   const mapReady = useEffectEvent((map: MapLibreMap) => onMapReady?.(map))
   const ignoreClicksUntil = useRef(0)
@@ -44,7 +48,11 @@ export function MapView({
     if (!container.current) return
     const { map, teardown } = createMap(container.current)
     mapRef.current = map
-    const controller = createDrawing(map, { onValidation: reportValidation, onFinish: finished })
+    const controller = createDrawing(map, {
+      onValidation: reportValidation,
+      onFinish: finished,
+      onModeChange: changeMode,
+    })
     drawing.current = controller
     const click = (event: { point: { x: number; y: number } }) => {
       if (performance.now() < ignoreClicksUntil.current) return
