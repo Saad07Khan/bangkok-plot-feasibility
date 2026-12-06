@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 import type { CustomLayerInterface } from 'maplibre-gl'
-import { BufferGeometry, Material, Matrix4, Mesh, type Object3D } from 'three'
+import { BufferGeometry, LineSegments, Material, Matrix4, Mesh, type Object3D } from 'three'
 import { createAppStore } from '../state/store'
 import { createRenderLayer } from './layer'
 import { writeOriginMatrix } from './origin'
 import {
+  GHOST_TRIANGLES,
   fakeHost,
   fakeRenderer,
   okResult,
   pushResult,
   TEST_ORIGIN,
+  TRIANGLE_FLOOR,
   triangleBuffers,
 } from './testing'
 
@@ -25,10 +27,19 @@ function setup() {
   return { store, host, fake, factory, layer }
 }
 
+function drawnSegments(scene: Object3D, name: string): number {
+  let count = 0
+  scene.traverse((o) => {
+    if (o instanceof LineSegments && o.visible && o.parent?.visible && o.name === `${name}-edges`)
+      count += o.geometry.drawRange.count / 2
+  })
+  return count
+}
+
 function drawnTriangles(scene: Object3D): number {
   let count = 0
   scene.traverse((o) => {
-    if (o instanceof Mesh && o.visible) count += o.geometry.drawRange.count / 3
+    if (o instanceof Mesh && o.visible && o.parent?.visible) count += o.geometry.drawRange.count / 3
   })
   return count
 }
@@ -87,7 +98,7 @@ describe('createRenderLayer', () => {
     pushResult(store, okResult({ designs: [triangleBuffers(3), triangleBuffers(6)] }))
     layer.render({}, frame)
     const scene = fake.draws[0]?.scene
-    expect(scene && drawnTriangles(scene)).toBe(2)
+    expect(scene && drawnTriangles(scene)).toBe(GHOST_TRIANGLES + 1)
   })
 
   it('shows a result already in the store when added', () => {
@@ -96,7 +107,7 @@ describe('createRenderLayer', () => {
     layer.onAdd(host, {})
     layer.render({}, frame)
     const scene = fake.draws[0]?.scene
-    expect(scene && drawnTriangles(scene)).toBe(2)
+    expect(scene && drawnTriangles(scene)).toBe(GHOST_TRIANGLES + 1)
   })
 
   it('keeps the last valid meshes on an invalid result and clears them when the result goes', () => {
@@ -107,7 +118,7 @@ describe('createRenderLayer', () => {
     store.getState().applyResult({ id, kind: 'invalid', issues: ['self-intersecting'] })
     layer.render({}, frame)
     const scene = fake.draws[0]?.scene
-    expect(scene && drawnTriangles(scene)).toBe(2)
+    expect(scene && drawnTriangles(scene)).toBe(GHOST_TRIANGLES + 1)
 
     store.setState({ result: null })
     layer.render({}, frame)
@@ -134,6 +145,60 @@ describe('createRenderLayer', () => {
     const id = store.getState().beginRequest()
     store.getState().applyResult({ id, kind: 'invalid', issues: ['too-small'] })
     expect(host.triggerRepaint).toHaveBeenCalledTimes(2)
+  })
+
+  it('draws the envelope as a ghost of its tiers, not the stacked floor mesh', () => {
+    const { store, host, fake, layer } = setup()
+    layer.onAdd(host, {})
+    const floors = [0, 1, 2, 3].map((index) => ({ ...TRIANGLE_FLOOR, index, baseM: index * 3 }))
+    pushResult(store, okResult({ envelope: floors }))
+    layer.render({}, frame)
+    const scene = fake.draws[0]?.scene
+    expect(scene && drawnTriangles(scene)).toBe(GHOST_TRIANGLES + 1)
+    expect(scene && drawnSegments(scene, 'envelope')).toBe(9)
+  })
+
+  it('shows and hides the envelope and the design from the layer switches, repainting once each', () => {
+    const { store, host, fake, layer } = setup()
+    pushResult(store, okResult())
+    layer.onAdd(host, {})
+    host.triggerRepaint.mockClear()
+    store.getState().setLayerVisible('envelope', false)
+    expect(host.triggerRepaint).toHaveBeenCalledTimes(1)
+    layer.render({}, frame)
+    const scene = fake.draws[0]?.scene
+    expect(scene && drawnTriangles(scene)).toBe(1)
+    store.getState().setLayerVisible('design', false)
+    expect(scene && drawnTriangles(scene)).toBe(0)
+    store.getState().setLayerVisible('labels', false)
+    expect(host.triggerRepaint).toHaveBeenCalledTimes(2)
+  })
+
+  it('applies the layer switches when added again after a context loss', () => {
+    const { store, host, fake, layer } = setup()
+    pushResult(store, okResult())
+    layer.onAdd(host, {})
+    layer.onRemove()
+    store.getState().setLayerVisible('envelope', false)
+    layer.onAdd(host, {})
+    layer.render({}, frame)
+    const scene = fake.draws[0]?.scene
+    expect(scene && drawnTriangles(scene)).toBe(1)
+  })
+
+  it('swaps the design mesh when another concept is selected', () => {
+    const { store, host, fake, layer } = setup()
+    layer.onAdd(host, {})
+    pushResult(store, okResult({ designs: [triangleBuffers(3), triangleBuffers(6)] }))
+    store.getState().selectDesign('design-1')
+    layer.render({}, frame)
+    const scene = fake.draws[0]?.scene
+    let z = NaN
+    scene?.traverse((o) => {
+      if (o instanceof Mesh && o.name === 'design-fill')
+        z = o.geometry.getAttribute('position').getZ(0)
+    })
+    expect(z).toBe(6)
   })
 
   it('disposes every geometry, material and the renderer on remove, and stops listening', () => {
@@ -164,6 +229,6 @@ describe('createRenderLayer', () => {
     layer.render({}, frame)
     expect(factory).toHaveBeenCalledTimes(2)
     const scene = fake.draws[0]?.scene
-    expect(scene && drawnTriangles(scene)).toBe(2)
+    expect(scene && drawnTriangles(scene)).toBe(GHOST_TRIANGLES + 1)
   })
 })

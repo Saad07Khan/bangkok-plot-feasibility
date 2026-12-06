@@ -81,6 +81,16 @@ describe('attachRenderLayer', () => {
     expect(fake.layers.has(RENDER_LAYER_ID)).toBe(true)
   })
 
+  it('adds the layer again after a style reload', () => {
+    const fake = fakeMap(true)
+    attachRenderLayer(fake.map, createAppStore())
+    fake.layers.clear()
+    fake.fire('style.load')
+    expect(fake.layers.has(RENDER_LAYER_ID)).toBe(true)
+    fake.fire('style.load')
+    expect(fake.addLayer).toHaveBeenCalledTimes(2)
+  })
+
   it('removes the layer and its listeners on detach', () => {
     const waiting = fakeMap(false)
     attachRenderLayer(waiting.map, createAppStore())()
