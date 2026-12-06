@@ -1,0 +1,45 @@
+import type { EngineResult } from '../types/engine'
+import type { PlotInput, PlotIssue } from '../types/plot'
+import type { Design } from '../types/results'
+import { countStatuses } from './checkGroups'
+
+export type StatusTone = 'empty' | 'error' | 'fail' | 'pass'
+
+export type StatusLine = { readonly tone: StatusTone; readonly text: string }
+
+type Inputs = {
+  readonly plot: PlotInput | null
+  readonly result: EngineResult | null
+  readonly engineError: string | null
+  readonly design: Design | null
+}
+
+export const issueCopy: Record<PlotIssue, string> = {
+  'too-few-points': 'Add at least three plot corners.',
+  'self-intersecting': 'Plot edges cross. Move a corner to fix them.',
+  'too-small': 'This plot is too small. Draw a larger plot.',
+  'no-road-edge': 'Choose a road edge on the map.',
+  'bad-road-width': 'Enter a road width greater than zero.',
+}
+
+function designLine(design: Design): StatusLine {
+  const { fail, warn } = countStatuses(design.checks)
+  if (fail > 0) return { tone: 'fail', text: fail === 1 ? '1 check fails' : `${fail} checks fail` }
+  const review = warn > 0 ? ` · ${warn} to review` : ''
+  return { tone: 'pass', text: `Passes modeled checks${review}` }
+}
+
+function errorLine(result: EngineResult | null, engineError: string | null): StatusLine | null {
+  const issues = result?.kind === 'invalid' ? result.issues.map((issue) => issueCopy[issue]) : []
+  const parts = engineError ? [`Could not update the design. ${engineError}`, ...issues] : issues
+  return parts.length > 0 ? { tone: 'error', text: parts.join(' ') } : null
+}
+
+export function statusLine({ plot, result, engineError, design }: Inputs): StatusLine | null {
+  const error = errorLine(result, engineError)
+  if (error) return error
+  if (!plot) return { tone: 'empty', text: 'Draw your plot on the map' }
+  if (design) return designLine(design)
+  if (result?.kind === 'ok') return { tone: 'fail', text: 'No concept fits this plot' }
+  return null
+}
