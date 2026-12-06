@@ -60,6 +60,14 @@ describe('attachRenderLayer', () => {
     expect(fake.layers.has(RENDER_LAYER_ID)).toBe(true)
   })
 
+  it('adds the layer when the map goes idle, if it was attached after load while tiles still load', () => {
+    const fake = fakeMap(false)
+    attachRenderLayer(fake.map, createAppStore())
+    fake.fire('idle')
+    expect(fake.addLayer).toHaveBeenCalledOnce()
+    expect(fake.layers.has(RENDER_LAYER_ID)).toBe(true)
+  })
+
   it('adds the layer again after the WebGL context is restored', () => {
     const fake = fakeMap(true)
     attachRenderLayer(fake.map, createAppStore())
