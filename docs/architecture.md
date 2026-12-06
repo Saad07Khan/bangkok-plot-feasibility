@@ -60,7 +60,12 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/render/meshes.ts`        | Role meshes updated in place; dispose on replace                                                |
 | `src/render/materials.ts`     | Materials per role (envelope ghost, design, outside-envelope red)                               |
 | `src/render/origin.ts`        | Local metres to Mercator matrix                                                                 |
-| `src/panels/*.tsx`            | Status, inputs, design metrics and checklist, rules table; read the store through selectors     |
+| `src/panels/*.tsx`            | Status row, inputs, concepts, design metrics, grouped checks, not evaluated, rules table        |
+| `src/panels/checkGroups.ts`   | Checks to ordered category groups with status counts; whether a design fits                     |
+| `src/panels/statusLine.ts`    | The one-line inspector status from plot, result, engine error and selected design               |
+| `src/panels/format.ts`        | Number, area, length, percent and source-link formatting for the panels                         |
+| `src/ui/Collapsible.tsx`      | Heading button with `aria-expanded` and `aria-controls` over a hideable region                  |
+| `src/ui/ConceptSwitcher.tsx`  | Side-by-side concept cards with fit status, key numbers, note and selection                     |
 | `src/ui/*`                    | Tokens and shared components. Rules in `.claude/rules/ui.md`                                    |
 
 Planned, not built: `src/render/animate.ts` (floor-stack and footprint tweens on discrete changes).
