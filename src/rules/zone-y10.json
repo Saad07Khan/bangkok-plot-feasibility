@@ -1,0 +1,429 @@
+[
+  {
+    "id": "large-building",
+    "label": "Large building",
+    "value": "Floor area over 2,000 m² in one building, or height 15 m or more with floor area over 1,000 m² up to 2,000 m². Height measured from ground to roof deck (gable or hip roof: to top of the highest storey wall)",
+    "unit": "mixed",
+    "numbers": {
+      "areaM2": 2000,
+      "heightM": 15,
+      "heightAreaM2": 1000
+    },
+    "source": {
+      "doc": "MR55 \"อาคารขนาดใหญ่\"",
+      "clause": "ข้อ 1",
+      "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "open-space-floor",
+    "label": "Open space (building control)",
+    "value": "At least 30% of the largest floor of the building",
+    "unit": "ratio",
+    "numbers": {
+      "ratio": 0.3
+    },
+    "source": {
+      "doc": "MR55 \"ที่ว่างภายนอกอาคาร\"",
+      "clause": "ข้อ 33(1)",
+      "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "road-narrow",
+    "label": "Road setback, narrow road",
+    "value": "Road under 6 m wide: building line at least 3 m from road centreline",
+    "unit": "mixed",
+    "numbers": {
+      "widthBelowM": 6,
+      "centreM": 3
+    },
+    "source": {
+      "doc": "MR55 \"แนวอาคาร\"",
+      "clause": "ข้อ 41 para 1",
+      "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "road-under-10",
+    "label": "Road setback, road under 10 m",
+    "value": "At least 6 m from road centreline",
+    "unit": "mixed",
+    "numbers": {
+      "widthBelowM": 10,
+      "centreM": 6
+    },
+    "source": {
+      "doc": "MR55",
+      "clause": "ข้อ 41 para 2 (1)",
+      "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "road-10-20",
+    "label": "Road setback, road 10 m to 20 m",
+    "value": "At least 1/10 of the road width from the road boundary",
+    "unit": "mixed",
+    "numbers": {
+      "widthThroughM": 20,
+      "ratio": 0.1
+    },
+    "source": {
+      "doc": "MR55",
+      "clause": "ข้อ 41 para 2 (2)",
+      "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "road-over-20",
+    "label": "Road setback, road over 20 m",
+    "value": "At least 2 m from the road boundary",
+    "unit": "m",
+    "numbers": {
+      "distanceM": 2
+    },
+    "source": {
+      "doc": "MR55",
+      "clause": "ข้อ 41 para 2 (3)",
+      "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "height-road",
+    "label": "Height from road",
+    "value": "Height at any point at most 2 x the horizontal distance from that point, perpendicular, to the opposite boundary of the nearest public road. Measured from road or ground level to the highest part",
+    "unit": "m",
+    "numbers": {
+      "factor": 2
+    },
+    "source": {
+      "doc": "MR55 \"ไม่เกินสองเท่าของระยะราบ\"",
+      "clause": "ข้อ 44",
+      "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "side-openings",
+    "label": "Side setback with openings",
+    "value": "Walls with windows, doors, vents or balconies: height up to 9 m, at least 2 m from the land boundary; over 9 m and under 23 m, at least 3 m",
+    "unit": "mixed",
+    "numbers": {
+      "heightThroughM": 9,
+      "lowM": 2,
+      "upperM": 3,
+      "heightBelowM": 23
+    },
+    "source": {
+      "doc": "MR55",
+      "clause": "ข้อ 50 (1)-(2)",
+      "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "side-solid",
+    "label": "Side setback, solid wall",
+    "value": "A solid wall closer than above must still be at least 0.5 m from the boundary, unless built on the boundary and no taller than 15 m",
+    "unit": "mixed",
+    "numbers": {
+      "distanceM": 0.5,
+      "boundaryHeightThroughM": 15
+    },
+    "source": {
+      "doc": "MR55",
+      "clause": "ข้อ 50 para 2",
+      "url": "https://infocenter.oic.go.th/upload/cms/1792382006_7336.pdf",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "far-definition",
+    "label": "FAR definition",
+    "value": "Total floor area of every building, divided by the land area used as the building site",
+    "unit": "definition",
+    "numbers": {},
+    "source": {
+      "doc": "CP13 \"อัตราส่วนพื้นที่อาคารรวมต่อพื้นที่ดิน\"",
+      "clause": "ข้อ 4 (Gazette p.2)",
+      "url": "https://web.archive.org/web/20211229144443/http://www.ratchakitcha.soc.go.th/DATA/PDF/2556/A/041/1.PDF",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "osr-definition",
+    "label": "OSR definition",
+    "value": "Uncovered open land area divided by total building floor area (denominator is floor area, not land)",
+    "unit": "definition",
+    "numbers": {},
+    "source": {
+      "doc": "CP13 \"อัตราส่วนของที่ว่างต่อพื้นที่อาคารรวม\"",
+      "clause": "ข้อ 4 (Gazette p.2)",
+      "url": "https://web.archive.org/web/20211229144443/http://www.ratchakitcha.soc.go.th/DATA/PDF/2556/A/041/1.PDF",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "zone",
+    "label": "Zone ย.10",
+    "value": "High-density residential (brown), subzones ย.10-1 to ย.10-13. Collective residential (condo) not in the prohibited-use list; no condo road-width condition",
+    "unit": "definition",
+    "numbers": {},
+    "source": {
+      "doc": "CP13",
+      "clause": "ข้อ 7(3)(ค) p.5, ข้อ 17 pp.35-37",
+      "url": "https://web.archive.org/web/20211229144443/http://www.ratchakitcha.soc.go.th/DATA/PDF/2556/A/041/1.PDF",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "far",
+    "label": "Maximum FAR",
+    "value": "8:1, before bonuses",
+    "unit": "ratio",
+    "numbers": {
+      "ratio": 8
+    },
+    "source": {
+      "doc": "CP13",
+      "clause": "ข้อ 17 last para (1), p.37",
+      "url": "https://web.archive.org/web/20211229144443/http://www.ratchakitcha.soc.go.th/DATA/PDF/2556/A/041/1.PDF",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "osr",
+    "label": "Minimum OSR",
+    "value": "4% of total floor area, and not below the building-control minimum open space",
+    "unit": "ratio",
+    "numbers": {
+      "ratio": 0.04
+    },
+    "source": {
+      "doc": "CP13",
+      "clause": "ข้อ 17 last para (2), p.37",
+      "url": "https://web.archive.org/web/20211229144443/http://www.ratchakitcha.soc.go.th/DATA/PDF/2556/A/041/1.PDF",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "permeable",
+    "label": "Permeable area",
+    "value": "At least half of the open space must be water-permeable for planting",
+    "unit": "ratio",
+    "numbers": {
+      "ratio": 0.5
+    },
+    "source": {
+      "doc": "CP13 \"พื้นที่น้ำซึมผ่านได้\"",
+      "clause": "ข้อ 17 last para (2), p.37",
+      "url": "https://web.archive.org/web/20211229144443/http://www.ratchakitcha.soc.go.th/DATA/PDF/2556/A/041/1.PDF",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "high-rise",
+    "label": "High-rise building",
+    "value": "Usable building 23 m or taller, ground to roof deck",
+    "unit": "m",
+    "numbers": {
+      "heightM": 23
+    },
+    "source": {
+      "doc": "MR33 \"อาคารสูง\"",
+      "clause": "ข้อ 1",
+      "url": "https://web.archive.org/web/20210730163254/https://www.opsmoac.go.th/nongkhai-dwl-files-411391791882",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "extra-large",
+    "label": "Extra-large building",
+    "value": "10,000 m² or more of floor area in one building",
+    "unit": "m2",
+    "numbers": {
+      "areaM2": 10000
+    },
+    "source": {
+      "doc": "MR33 \"อาคารขนาดใหญ่พิเศษ\"",
+      "clause": "ข้อ 1",
+      "url": "https://web.archive.org/web/20210730163254/https://www.opsmoac.go.th/nongkhai-dwl-files-411391791882",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "road-access",
+    "label": "High-rise road access",
+    "value": "Total floor area up to 30,000 m²: at least 12 m of plot frontage on a public road at least 10 m wide, that width continuing to another public road at least 10 m wide. Over 30,000 m²: road at least 18 m",
+    "unit": "mixed",
+    "numbers": {
+      "areaThroughM2": 30000,
+      "frontageM": 12,
+      "widthM": 10,
+      "wideM": 18
+    },
+    "source": {
+      "doc": "MR33 as amended by MR50",
+      "clause": "ข้อ 2 (MR50 ข้อ 5)",
+      "url": "https://web.archive.org/web/20210730163254/https://www.opsmoac.go.th/nongkhai-dwl-files-411391791882",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "fire-road",
+    "label": "Fire-engine road",
+    "value": "Uncovered road at least 6 m wide around the building",
+    "unit": "m",
+    "numbers": {
+      "distanceM": 6
+    },
+    "source": {
+      "doc": "MR33 as amended by MR50",
+      "clause": "ข้อ 3 (MR50 ข้อ 6)",
+      "url": "https://web.archive.org/web/20210730163254/https://www.opsmoac.go.th/nongkhai-dwl-files-411391791882",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "high-rise-setback",
+    "label": "High-rise setback",
+    "value": "Outermost building line, above and below ground, at least 6 m from neighbouring land and public roads (foundations excepted)",
+    "unit": "m",
+    "numbers": {
+      "distanceM": 6
+    },
+    "source": {
+      "doc": "MR33 as amended by MR50",
+      "clause": "ข้อ 4 (MR50 ข้อ 7)",
+      "url": "https://web.archive.org/web/20210730163254/https://www.opsmoac.go.th/nongkhai-dwl-files-411391791882",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "national-far",
+    "label": "National FAR cap",
+    "value": "At most 10:1 across all buildings on the site",
+    "unit": "ratio",
+    "numbers": {
+      "ratio": 10
+    },
+    "source": {
+      "doc": "MR33 as amended by MR50",
+      "clause": "ข้อ 5 (MR50 ข้อ 7)",
+      "url": "https://web.archive.org/web/20210730163254/https://www.opsmoac.go.th/nongkhai-dwl-files-411391791882",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "high-rise-open-space",
+    "label": "High-rise open space",
+    "value": "At least 30% of the land area for residential buildings",
+    "unit": "ratio",
+    "numbers": {
+      "ratio": 0.3
+    },
+    "source": {
+      "doc": "MR33 as amended by MR50",
+      "clause": "ข้อ 6 (MR50 ข้อ 7)",
+      "url": "https://web.archive.org/web/20210730163254/https://www.opsmoac.go.th/nongkhai-dwl-files-411391791882",
+      "status": "VERIFIED"
+    }
+  },
+  {
+    "id": "bangkok-road",
+    "label": "Bangkok road setback",
+    "value": "Road under 6 m: 3 m from centreline. Buildings over 2 storeys or 8 m, or large buildings: road under 10 m, 6 m from centreline; 10 m to 20 m, 1/10 of road width from the road boundary; over 20 m, 2 m. Exempt: residential up to 3 storeys or 10 m and up to 1,000 m²",
+    "unit": "mixed",
+    "numbers": {
+      "narrowBelowM": 6,
+      "narrowCentreM": 3,
+      "widthBelowM": 10,
+      "centreM": 6,
+      "widthThroughM": 20,
+      "ratio": 0.1,
+      "wideDistanceM": 2,
+      "storeysOver": 2,
+      "heightOverM": 8,
+      "exemptStoreys": 3,
+      "exemptHeightM": 10,
+      "exemptAreaM2": 1000
+    },
+    "source": {
+      "doc": "BMA44",
+      "clause": "ข้อ 50",
+      "url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+      "status": "CROSS-CHECKED"
+    }
+  },
+  {
+    "id": "bangkok-height",
+    "label": "Bangkok height from road",
+    "value": "Height at any point at most 2 x the distance to the opposite boundary of the nearest public road (same rule as MR55 ข้อ 44)",
+    "unit": "m",
+    "numbers": {
+      "factor": 2
+    },
+    "source": {
+      "doc": "BMA44",
+      "clause": "ข้อ 49",
+      "url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+      "status": "CROSS-CHECKED"
+    }
+  },
+  {
+    "id": "bangkok-open-space",
+    "label": "Bangkok open space",
+    "value": "At least 30% of the land area",
+    "unit": "ratio",
+    "numbers": {
+      "ratio": 0.3
+    },
+    "source": {
+      "doc": "BMA44 \"30 ใน 100 ส่วนของพื้นที่ที่ดิน\"",
+      "clause": "ข้อ 52(1)",
+      "url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+      "status": "CROSS-CHECKED"
+    }
+  },
+  {
+    "id": "bangkok-side",
+    "label": "Bangkok side setback with openings",
+    "value": "Up to 2nd storey or up to 9 m: 2 m. 3rd storey and up, or over 9 m: 3 m",
+    "unit": "mixed",
+    "numbers": {
+      "storeysThrough": 2,
+      "heightThroughM": 9,
+      "lowM": 2,
+      "upperM": 3
+    },
+    "source": {
+      "doc": "BMA44",
+      "clause": "ข้อ 54",
+      "url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+      "status": "CROSS-CHECKED"
+    }
+  },
+  {
+    "id": "clear-space",
+    "label": "Clear space around building",
+    "value": "Height up to 15 m: at least 1 m all round. Over 15 m: at least 2 m",
+    "unit": "mixed",
+    "numbers": {
+      "heightThroughM": 15,
+      "lowM": 1,
+      "upperM": 2
+    },
+    "source": {
+      "doc": "BMA44",
+      "clause": "ข้อ 55",
+      "url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+      "status": "CROSS-CHECKED"
+    }
+  }
+]
