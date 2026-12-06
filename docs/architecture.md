@@ -19,7 +19,7 @@ UI (React) ──writes inputs──▶ store ◀──subscribe── engine br
 
 ## Modules (planned; update as built)
 
-Built so far: `src/main.tsx` (mounts the app; `#kit` shows the UI kit), `src/App.tsx` (app shell), `src/ui/tokens.css` (design tokens), `src/ui/icons.tsx` (outline icons), `src/ui/*.tsx` (Button, Card, NumberField, Select, SegmentedControl, Slider, Switch, StatusChip, Stat/Stats, Alert, RulesTable, Checklist), `src/ui/kit/KitPage.tsx` (every component on one page).
+Built so far: `src/main.tsx` (mounts the app; `#kit` shows the UI kit), `src/App.tsx` (app shell), `src/ui/tokens.css` (design tokens), `src/ui/icons.tsx` (outline icons), `src/ui/*.tsx` (Button, Card, NumberField, Select, SegmentedControl, Slider, Switch, StatusChip, Stat/Stats, Alert, RulesTable, Checklist), `src/ui/kit/KitPage.tsx` (every component on one page). Contracts in `src/types/` (geometry, plot, rules, results, engine), reference plots A to F in `src/fixtures/plots.ts`, and the vanilla Zustand store in `src/state/store.ts` (inputs, latest-wins results, design selection).
 
 | Path                          | Responsibility                                                                                                                      |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
