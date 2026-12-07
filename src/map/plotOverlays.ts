@@ -1,3 +1,4 @@
+import { EMPTY_SETBACKS, SETBACK_LAYERS, SETBACK_SOURCE_ID, setbackFeatures } from './setbacks'
 import type { AppState, AppStore } from '../state/store'
 import type { EngineOk } from '../types/engine'
 import type { EdgeKey, PlotInput } from '../types/plot'
@@ -20,9 +21,12 @@ import {
 
 export { LABEL_LAYER_ID } from './labels'
 
-export const PLOT_OVERLAY_LAYER_IDS = [...EDGE_LAYERS, ...LABEL_LAYERS, ...STRIP_LAYERS].map(
-  (layer) => layer.id,
-)
+export const PLOT_OVERLAY_LAYER_IDS = [
+  ...EDGE_LAYERS,
+  ...LABEL_LAYERS,
+  ...STRIP_LAYERS,
+  ...SETBACK_LAYERS,
+].map((layer) => layer.id)
 
 type ViewEvent = 'moveend' | 'resize' | 'style.load'
 export type PlotOverlayMap = OverlayMap &
@@ -44,7 +48,8 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
   const labels = geoJsonOverlay(map, LABEL_SOURCE_ID, LABEL_LAYERS, 'top')
   const edges = geoJsonOverlay(map, EDGE_SOURCE_ID, EDGE_LAYERS, 'top')
   const strips = geoJsonOverlay(map, STRIP_SOURCE_ID, STRIP_LAYERS, 'ground')
-  const overlays = [strips, edges, labels]
+  const setbacks = geoJsonOverlay(map, SETBACK_SOURCE_ID, SETBACK_LAYERS, 'ground')
+  const overlays = [strips, setbacks, edges, labels]
   let hover: EdgeKey | null = null
   let requested: PlotInput | null = store.getState().plot
   let stripSource: StripSource | null = null
@@ -60,7 +65,11 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
     const shown = visibleStrips(stripSource.result.roads, stripSource.requested, plot)
     strips.setData(roadStripFeatures(shown, stripSource.result.origin))
   }
+  const refreshSetbacks = ({ plot }: AppState) => {
+    setbacks.setData(plot && stripSource ? setbackFeatures(stripSource.result) : EMPTY_SETBACKS)
+  }
   const applyLayers = ({ layers }: AppState) => {
+    setbacks.setVisible(layers.setbacks)
     labels.setVisible(layers.labels)
     strips.setVisible(layers.roads)
   }
@@ -78,7 +87,10 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
     if (state.plot !== prev.plot) refreshLabels()
     if (state.plot !== prev.plot || state.selectedRoadKey !== prev.selectedRoadKey)
       refreshEdges(state)
-    if (state.plot !== prev.plot || state.result !== prev.result) refreshStrips(state)
+    if (state.plot !== prev.plot || state.result !== prev.result) {
+      refreshStrips(state)
+      refreshSetbacks(state)
+    }
     if (state.layers !== prev.layers) applyLayers(state)
   }
 
@@ -86,6 +98,9 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
   const initial = store.getState()
   refreshLabels()
   refreshEdges(initial)
+  if (initial.result?.kind === 'ok') stripSource = { result: initial.result, requested }
+  refreshStrips(initial)
+  refreshSetbacks(initial)
   applyLayers(initial)
   const unsubscribe = store.subscribe(onChange)
   map.on('moveend', refreshLabels)

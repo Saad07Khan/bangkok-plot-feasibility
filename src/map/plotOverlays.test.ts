@@ -1,3 +1,4 @@
+import { run } from '../worker/engine'
 import { inputFor } from '../geometry/test-plots'
 import { createAppStore } from '../state/store'
 import type { EngineOk, RoadStrip } from '../types/engine'
@@ -55,6 +56,7 @@ function okWith(store: ReturnType<typeof createAppStore>, roads: readonly RoadSt
   const result: EngineOk = {
     id,
     kind: 'ok',
+    setbacks: { band: [], labels: [] },
     origin: TEST_ORIGIN,
     plotAreaM2: 2000,
     envelope: [],
@@ -92,10 +94,10 @@ describe('plot overlays', () => {
     const plot = inputFor(rect, 12)
     store.getState().commitPlot(plot)
     expect(texts(fake.data('plot-labels'))).toEqual(
-      expect.arrayContaining(['Road 12 m · 40 m', '50 m', '2,000 m²']),
+      expect.arrayContaining(['A · Road 12.00 m · 40.00 m', '50.00 m', '2,000.00 m²']),
     )
     store.getState().setPlot(inputFor([...rect.slice(0, 2), { x: 40, y: 60 }, { x: 0, y: 60 }], 12))
-    expect(texts(fake.data('plot-labels'))).toContain('60 m')
+    expect(texts(fake.data('plot-labels'))).toContain('60.00 m')
   })
 
   it('marks road edges and the selected road for the edge layers', () => {
@@ -120,7 +122,7 @@ describe('plot overlays', () => {
     expect(features(fake.data('plot-edges'))).toEqual([])
     expect(features(fake.data('road-strips'))).toEqual([])
     store.getState().undoPlot()
-    expect(texts(fake.data('plot-labels'))).toContain('2,000 m²')
+    expect(texts(fake.data('plot-labels'))).toContain('2,000.00 m²')
     store.getState().redoPlot()
     expect(features(fake.data('plot-labels'))).toEqual([])
   })
@@ -131,12 +133,12 @@ describe('plot overlays', () => {
     const key = plot.roads[0]?.key ?? ''
     store.getState().commitPlot(plot)
     okWith(store, [strip(key, 12)])
-    expect(texts(fake.data('road-strips'))).toContain('12 m')
+    expect(texts(fake.data('road-strips'))).toContain('12.00 m')
     store.getState().setRoad(key, 18)
-    expect(texts(fake.data('road-strips'))).toContain('12 m')
+    expect(texts(fake.data('road-strips'))).toContain('12.00 m')
     okWith(store, [strip(key, 18)])
-    expect(texts(fake.data('road-strips'))).toContain('18 m')
-    expect(texts(fake.data('road-strips'))).not.toContain('12 m')
+    expect(texts(fake.data('road-strips'))).toContain('18.00 m')
+    expect(texts(fake.data('road-strips'))).not.toContain('12.00 m')
     store.getState().removeRoad(key)
     expect(features(fake.data('road-strips'))).toEqual([])
   })
@@ -148,7 +150,7 @@ describe('plot overlays', () => {
     okWith(store, [strip(plot.roads[0]?.key ?? '', 12)])
     const id = store.getState().beginRequest()
     store.getState().applyResult({ id, kind: 'invalid', issues: ['self-intersecting'] })
-    expect(texts(fake.data('road-strips'))).toContain('12 m')
+    expect(texts(fake.data('road-strips'))).toContain('12.00 m')
   })
 
   it('shows and hides measurements and strips from the layer switches only', () => {
@@ -178,7 +180,7 @@ describe('plot overlays', () => {
     store.getState().commitPlot(inputFor(rect, 12))
     fake.map.project = (point) => ({ x: point[0] * 1e4, y: point[1] * 1e4 })
     fake.fire('moveend')
-    expect(texts(fake.data('plot-labels'))).toEqual(['2,000 m²'])
+    expect(texts(fake.data('plot-labels'))).toEqual(['2,000.00 m²'])
   })
 
   it('re-measures labels after a window resize', () => {
@@ -186,7 +188,7 @@ describe('plot overlays', () => {
     store.getState().commitPlot(inputFor(rect, 12))
     fake.map.project = (point) => ({ x: point[0] * 1e4, y: point[1] * 1e4 })
     fake.fire('resize')
-    expect(texts(fake.data('plot-labels'))).toEqual(['2,000 m²'])
+    expect(texts(fake.data('plot-labels'))).toEqual(['2,000.00 m²'])
   })
 
   it('adds everything back with the current data after a style reload', () => {
@@ -195,7 +197,7 @@ describe('plot overlays', () => {
     store.getState().setLayerVisible('labels', false)
     fake.reloadStyle([BUILDING_LAYER])
     expect(fake.layerIds()).toEqual(expect.arrayContaining([...PLOT_OVERLAY_LAYER_IDS]))
-    expect(texts(fake.data('plot-labels'))).toContain('2,000 m²')
+    expect(texts(fake.data('plot-labels'))).toContain('2,000.00 m²')
     expect(fake.visibility(LABEL_LAYER_ID)).toBe('none')
   })
 
@@ -221,4 +223,33 @@ describe('plot overlays', () => {
         .setPlot(inputFor([...rect.slice(0, 2), { x: 40, y: 50 + i }, { x: 0, y: 50 + i }], 12))
     expect([fake.layerIds().length, fake.sourceIds().length, fake.listenerCount()]).toEqual(counts)
   })
+})
+
+it('draws setbacks from each result, toggles them, restores them and clears on delete', () => {
+  const { store, fake } = setup()
+  const plot = inputFor(rect, 12)
+  store.getState().commitPlot(plot)
+  const id = store.getState().beginRequest()
+  store.getState().applyResult(run({ id, plot, buildingType: 'house' }))
+  expect(features(fake.data('plot-setbacks')).some((feature) => feature.kind === 'band')).toBe(true)
+  expect(
+    texts(fake.data('plot-setbacks')).some(
+      (text) => typeof text === 'string' && text.includes('setback'),
+    ),
+  ).toBe(true)
+  const before = JSON.stringify(fake.data('plot-setbacks'))
+  const key = plot.roads[0]?.key
+  if (!key) throw new Error('Missing road')
+  store.getState().setRoad(key, 2)
+  const changed = store.getState().plot
+  if (!changed) throw new Error('Missing plot')
+  const nextId = store.getState().beginRequest()
+  store.getState().applyResult(run({ id: nextId, plot: changed, buildingType: 'house' }))
+  expect(JSON.stringify(fake.data('plot-setbacks'))).not.toBe(before)
+  store.getState().setLayerVisible('setbacks', false)
+  expect(fake.visibility('setback-line')).toBe('none')
+  fake.reloadStyle([BUILDING_LAYER])
+  expect(fake.visibility('setback-line')).toBe('none')
+  store.getState().deletePlot()
+  expect(features(fake.data('plot-setbacks'))).toEqual([])
 })

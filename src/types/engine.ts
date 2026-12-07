@@ -1,4 +1,4 @@
-import type { LngLat } from './geometry'
+import type { MultiPolygon, LngLat } from './geometry'
 import type { BuildingType, PlotInput, PlotIssue } from './plot'
 import type { Design, Floor, MeshBuffers, NotEvaluated } from './results'
 import type { Ring, Vec2 } from './geometry'
@@ -26,7 +26,17 @@ export type RoadStrip = {
   readonly centreline: readonly (readonly [Vec2, Vec2])[]
 }
 
+export type GroundSetbacks = {
+  readonly band: MultiPolygon
+  readonly labels: readonly {
+    readonly key: EdgeKey
+    readonly distanceM: number
+    readonly at: Vec2
+  }[]
+}
+
 export type EngineOk = {
+  readonly setbacks: GroundSetbacks
   readonly id: number
   readonly kind: 'ok'
   readonly origin: LngLat

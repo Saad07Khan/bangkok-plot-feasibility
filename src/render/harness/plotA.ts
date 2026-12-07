@@ -140,6 +140,7 @@ export function plotAResult(): Omit<EngineOk, 'id'> {
   const design = designBoxes(envelope, expected('far-cap-gfa'))
   return {
     kind: 'ok',
+    setbacks: { band: [], labels: [] },
     roads: [],
     notEvaluated: [],
     origin: fixture.origin,
