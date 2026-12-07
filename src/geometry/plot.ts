@@ -93,7 +93,8 @@ export function preparePlot(input: PlotInput): PreparedPlot {
       }
     }
   }
-  if (areaD(vertices.map((v) => v.p)) < 0) vertices.reverse()
+  const reversed = areaD(vertices.map((v) => v.p)) < 0
+  if (reversed) vertices.reverse()
   const ring = vertices.map((v) => v.p)
   if (ring.length < 3 || ring.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y)))
     issues.push('too-few-points')
@@ -101,7 +102,7 @@ export function preparePlot(input: PlotInput): PreparedPlot {
     const next = vertices[(i + 1) % vertices.length]
     if (!next) return []
     const key = edgeKey(v.geo, next.geo)
-    const road = narrowestRoad(input, [key, ...v.pieces])
+    const road = narrowestRoad(input, [key, ...(reversed ? next.pieces : v.pieces)])
     return [{ a: v.p, b: next.p, key: road?.key ?? key, widthM: road?.widthM ?? null }]
   })
   for (let i = 0; i < edges.length; i++)

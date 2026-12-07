@@ -135,3 +135,9 @@
 - Added fixtures A to F to the How to use card. Samples load at the map centre with roads/type, focus the plot and record one ring/roads history entry.
 - Regression tests were run failing before implementation for overrides, controls, sample loading and queued-response protection. The bridge now drops an in-flight result or error when newer inputs are queued, including rapid sliders and a building-type switch.
 - Red violation rendering and browser checks are excluded by the task's latest instruction. No packages, legal rule values or plot history semantics changed.
+
+## 2026-12-07: part B, road winding regression
+
+- Serves brief section 3, any plot shape and accurate road inputs. The new reversal regression failed because one marked road became two roads after normalising clockwise input.
+- Kept merged edge pieces associated with the correct directed edge when the vertex order reverses. The road key, width and physical edge now agree after normalisation.
+- The regression is `reversal never moves a road to the opposite edge` in `src/geometry/plot.test.ts`.

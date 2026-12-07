@@ -97,3 +97,15 @@ it('rejects degenerate rings and treats deleted road endpoints as no road', () =
   expect(preparePlot(rectangleOf(5, 9.998)).issues).toContain('too-small')
   expect(preparePlot(rectangleOf(5, 10)).issues).not.toContain('too-small')
 })
+
+it('reversal never moves a road to the opposite edge', () => {
+  const input = inputFor()
+  const prepared = preparePlot({ ...input, ring: [...input.ring].reverse() })
+  const road = prepared.edges.filter((e) => e.widthM !== null)
+  expect(road).toHaveLength(1)
+  const a = input.ring[0],
+    b = input.ring[1]
+  if (!a || !b) throw new Error('Missing road')
+  const keyed = prepared.edges.find((e) => e.key === edgeKey(a, b))
+  expect(keyed?.a.y).toBeCloseTo(keyed?.b.y ?? Infinity, 6)
+})
