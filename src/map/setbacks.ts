@@ -53,7 +53,7 @@ function dimensionArrow(from: Vec2, to: Vec2): Vec2[][] {
 }
 
 function setbackText(requiredM: number, actualM: number | null): string {
-  const required = `min ${formatLengthM(requiredM)}`
+  const required = `Setback min ${formatLengthM(requiredM)}`
   return actualM === null ? required : `${required} · actual ${formatLengthM(actualM)}`
 }
 
@@ -116,6 +116,7 @@ const SETBACK_COLOUR = '#64748b'
 const SETBACK_OPACITY = 0.12
 const SETBACK_LINE_PX = 1
 const SETBACK_ARROW_PX = 1.25
+const SETBACK_ARROW_COLOUR = '#7c3aed'
 const SETBACK_DASH = [3, 3]
 const SETBACK_TEXT_PX = 12
 const SETBACK_LABEL_GAP_PX = 2
@@ -145,7 +146,7 @@ export const SETBACK_LAYERS: readonly LayerSpecification[] = [
     type: 'line',
     source: SETBACK_SOURCE_ID,
     filter: ['==', ['get', 'kind'], 'dimension'],
-    paint: { 'line-color': SETBACK_COLOUR, 'line-width': SETBACK_ARROW_PX },
+    paint: { 'line-color': SETBACK_ARROW_COLOUR, 'line-width': SETBACK_ARROW_PX },
   },
   {
     id: 'setback-label',
@@ -162,7 +163,7 @@ export const SETBACK_LAYERS: readonly LayerSpecification[] = [
       'text-ignore-placement': true,
     },
     paint: {
-      'text-color': SETBACK_COLOUR,
+      'text-color': SETBACK_ARROW_COLOUR,
       'text-halo-color': SETBACK_HALO_COLOUR,
       'text-halo-width': SETBACK_HALO_PX,
     },

@@ -240,7 +240,7 @@ it('draws setbacks from each result, toggles them, restores them and clears on d
   expect(features(fake.data('plot-setbacks')).some((feature) => feature.kind === 'band')).toBe(true)
   expect(
     texts(fake.data('plot-setbacks')).some(
-      (text) => typeof text === 'string' && text.includes('min '),
+      (text) => typeof text === 'string' && text.includes('Setback min '),
     ),
   ).toBe(true)
   const before = JSON.stringify(fake.data('plot-setbacks'))
