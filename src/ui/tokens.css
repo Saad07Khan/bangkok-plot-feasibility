@@ -70,21 +70,21 @@
 @media (min-width: 840px) {
   :root {
     --side-panel: 440px;
-    --inputs-panel: 360px;
+    --inputs-panel: 320px;
   }
 }
 
 @media (min-width: 1200px) {
   :root {
     --side-panel: 560px;
-    --checks-panel: 440px;
+    --checks-panel: 400px;
   }
 }
 
 @media (min-width: 1600px) {
   :root {
-    --inputs-panel: 400px;
-    --checks-panel: 560px;
+    --inputs-panel: 360px;
+    --checks-panel: 480px;
   }
 }
 
