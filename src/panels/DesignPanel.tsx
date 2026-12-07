@@ -9,6 +9,9 @@ import {
   OpenSpaceIcon,
   HeightIcon,
   FootprintIcon,
+  FarIcon,
+  OsrIcon,
+  CoverageIcon,
 } from '../ui/icons'
 import { formatNumber, formatPercent } from './format'
 
@@ -37,15 +40,15 @@ export function DesignPanel({ store = appStore }: { store?: AppStore }) {
           unit="m²"
           icon={<FloorAreaIcon />}
         />
-        <Stat label="FAR" value={formatNumber(metrics.far)} icon={<FloorAreaIcon />} />
+        <Stat label="FAR" value={formatNumber(metrics.far)} icon={<FarIcon />} />
         <Stat
           label="Open space"
           value={formatNumber(metrics.openSpaceM2)}
           unit="m²"
           icon={<OpenSpaceIcon />}
         />
-        <Stat label="OSR" value={formatPercent(metrics.osr)} icon={<OpenSpaceIcon />} />
-        <Stat label="Coverage" value={formatPercent(metrics.coverage)} icon={<FootprintIcon />} />
+        <Stat label="OSR" value={formatPercent(metrics.osr)} icon={<OsrIcon />} />
+        <Stat label="Coverage" value={formatPercent(metrics.coverage)} icon={<CoverageIcon />} />
         <Stat label="Height" value={formatNumber(metrics.heightM)} unit="m" icon={<HeightIcon />} />
         <Stat label="Floors" value={formatNumber(metrics.floorCount)} icon={<FloorsIcon />} />
       </Stats>

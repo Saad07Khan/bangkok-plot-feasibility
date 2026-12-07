@@ -96,6 +96,35 @@ export function FootprintIcon() {
   )
 }
 
+export function FarIcon() {
+  return (
+    <Icon>
+      <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+      <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+      <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+    </Icon>
+  )
+}
+
+export function OsrIcon() {
+  return (
+    <Icon>
+      <path d="M19 5 5 19" />
+      <circle cx="6.5" cy="6.5" r="2.5" />
+      <circle cx="17.5" cy="17.5" r="2.5" />
+    </Icon>
+  )
+}
+
+export function CoverageIcon() {
+  return (
+    <Icon>
+      <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+      <path d="M22 12A10 10 0 0 0 12 2v10z" />
+    </Icon>
+  )
+}
+
 export function WarningIcon() {
   return (
     <Icon>
@@ -175,6 +204,9 @@ export const icons = {
   openSpace: OpenSpaceIcon,
   height: HeightIcon,
   footprint: FootprintIcon,
+  far: FarIcon,
+  osr: OsrIcon,
+  coverage: CoverageIcon,
   zoomIn: ZoomInIcon,
   zoomOut: ZoomOutIcon,
   turnLeft: TurnLeftIcon,

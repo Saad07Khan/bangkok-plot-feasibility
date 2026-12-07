@@ -125,7 +125,9 @@ it('renders all selected design metrics with icons', () => {
   ]) {
     expect(screen.getByText(value)).toBeTruthy()
   }
-  expect(container.querySelectorAll('[data-icon-badge]')).toHaveLength(9)
+  const badges = [...container.querySelectorAll('[data-icon-badge]')]
+  expect(badges).toHaveLength(9)
+  expect(new Set(badges.map((badge) => badge.innerHTML)).size).toBe(9)
 })
 
 it('explains each check with its rule text, or its limit when no rule matches, and the source', () => {
