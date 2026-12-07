@@ -9,6 +9,7 @@ export type ConceptOption = {
   fits: boolean
   note: string | null
   floors?: readonly Floor[]
+  picture?: string
   stats: readonly { label: string; value: string }[]
 }
 
@@ -43,6 +44,13 @@ function ConceptCard({
           label={option.fits ? 'Fits' : 'Does not fit'}
         />
       </div>
+      {option.picture && (
+        <img
+          className={styles.picture}
+          src={option.picture}
+          alt={`${option.name} concept picture`}
+        />
+      )}
       {option.floors && <ConceptDrawing floors={option.floors} />}
       <dl className={styles.stats}>
         {option.stats.map((stat) => (

@@ -33,6 +33,22 @@ describe('ConceptsPanel', () => {
     expect(screen.queryByText(/No concept fits/)).toBeNull()
   })
 
+  it('shows the picture for each concept and building type', () => {
+    const store = fixtureStore()
+    render(<ConceptsPanel store={store} />)
+    const sources = () =>
+      screen.getAllByRole('img', { name: /concept picture/ }).map((img) => img.getAttribute('src'))
+    expect(sources()).toEqual([
+      `/concepts/condo-${tower.concept}.webp`,
+      `/concepts/condo-${lowRise.concept}.webp`,
+    ])
+    act(() => store.getState().setBuildingType('house'))
+    expect(sources()).toEqual([
+      `/concepts/house-${tower.concept}.webp`,
+      `/concepts/house-${lowRise.concept}.webp`,
+    ])
+  })
+
   it('selects a design on click and marks it', () => {
     const store = fixtureStore()
     render(<ConceptsPanel store={store} />)

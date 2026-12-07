@@ -99,3 +99,10 @@
   font: var(--type-body-m);
   color: var(--color-muted);
 }
+
+.picture {
+  display: block;
+  width: 100%;
+  height: calc(var(--space-8) * 2);
+  object-fit: contain;
+}

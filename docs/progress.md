@@ -200,3 +200,8 @@ Serves brief §3 finished concept presentation. Concept card notes now contain f
 ## Fix queue: consistent numbers
 
 Serves brief §3 accurate, finished output. Map measurements, concept/metric cards, generated check actuals/limits/differences/remedies, and road width output share unit formatting with thousands separators and two decimals; floor counts stay integers. Short rule displays use matching precision without changing full wording or numeric rule data. Tests cover map units, concept metrics, grouped classification actuals and width output.
+
+## Layout and concept pictures (2026-12-07)
+
+- Inputs, concepts and design sit in a left panel; status, checks, not evaluated and rules sit in a right panel. Below 1200px the checks panel moves under the map, and below 840px everything stacks.
+- Concept cards show Saad's line-art picture per building type and concept from `public/concepts/`, above the live drawing.
