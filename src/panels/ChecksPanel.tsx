@@ -17,7 +17,7 @@ import { Separated } from '../ui/Separated'
 import { formatCounts, groupChecks, type CheckGroup } from './checkGroups'
 import { sourceLink } from './format'
 import { RuleInfo } from './RuleInfo'
-import { failureExplanation } from './failureExplanation'
+import { failureText } from './failureExplanation'
 import styles from './Panels.module.css'
 
 const NO_RULES: readonly AppliedRule[] = []
@@ -64,12 +64,9 @@ const toItem = (check: Check, rules: readonly AppliedRule[]): CheckItem => {
     actual: check.category === 'classification' ? undefined : plain(check.actual),
     requirement:
       check.category === 'classification' ? undefined : plain(shortRequirement(check, rules)),
-    gap:
-      check.category === 'classification' || check.id.endsWith('-definition')
-        ? undefined
-        : check.numericGap,
     label: check.label,
-    explanation: failureExplanation(check),
+    explanation: failureText(check)?.problem,
+    action: failureText(check)?.action,
     status: check.status,
     info: <CheckInfo check={check} rules={rules} />,
     caption: qualifier ? capitalise(qualifier) : undefined,

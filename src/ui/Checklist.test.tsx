@@ -148,23 +148,21 @@ it('reveals a requested check after the user closes it and focuses its toggle', 
   expect(document.activeElement).toBe(toggle)
 })
 
-it('shows a supplied numeric gap beside status only when expanded', () => {
+it('shows the action line under a failing check', () => {
   render(
     <Checklist
       items={[
         {
           id: 'far',
           label: 'FAR',
-          status: 'pass',
-          actual: '4.55',
+          status: 'fail',
+          actual: '9.00',
           requirement: '≤ 8.00',
-          gap: '3.45 spare',
-          facts: [{ label: 'Actual', value: '4.55' }],
+          action: 'Cut floor area.',
+          facts: [{ label: 'Actual', value: '9.00' }],
         },
       ]}
     />,
   )
-  expect(screen.queryByText('3.45 spare')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: /FAR/ }))
-  expect(screen.getByText('3.45 spare')).toBeTruthy()
+  expect(screen.getByText('Cut floor area.')).toBeTruthy()
 })

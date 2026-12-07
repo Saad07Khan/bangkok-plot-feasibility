@@ -245,7 +245,6 @@ it('reveals a closed group and check from a failure request', () => {
   expect(group(/^FAR and open space/).getAttribute('aria-expanded')).toBe('true')
   expect(row.getAttribute('aria-expanded')).toBe('true')
   expect(document.activeElement).toBe(row)
-  expect(screen.getByText('3.20 m² over')).toBeTruthy()
   expect(screen.queryByRole('columnheader', { name: 'Difference' })).toBeNull()
 })
 

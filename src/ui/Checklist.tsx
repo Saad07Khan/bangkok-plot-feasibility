@@ -14,7 +14,7 @@ export type CheckItem = {
   detail?: string
   actual?: string
   requirement?: string
-  gap?: string
+  action?: string
   summary?: readonly string[]
   caption?: string
   info?: ReactNode
@@ -164,9 +164,14 @@ function CheckRow({
       </div>
       {!(expandable && open) && <div className={styles.measurement}>{summary}</div>}
       {item.explanation && <p className={styles.explanation}>{item.explanation}</p>}
+      {item.action && (
+        <p className={styles.action}>
+          <span aria-hidden="true">!</span>
+          {item.action}
+        </p>
+      )}
       {expandable && open && (
         <div id={detailId} className={styles.body}>
-          {item.gap && <span className={styles.gap}>{item.gap}</span>}
           <Detail item={item} />
         </div>
       )}

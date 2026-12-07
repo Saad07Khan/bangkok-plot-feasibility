@@ -9,39 +9,70 @@ const OPEN_LAND = new Set([
   'open-space-governing',
 ])
 
-export function failureExplanation(check: Check): string | undefined {
+export type FailureText = { problem: string; action?: string }
+
+function sentence(text: string | undefined) {
+  if (!text) return undefined
+  return /[.!?]$/.test(text) ? text : `${text}.`
+}
+
+export function failureText(check: Check): FailureText | undefined {
   if (check.status !== 'fail') return undefined
   if (check.explanation && (check.id === 'road-access' || check.id === 'design-fit')) {
+    const action =
+      check.id === 'road-access'
+        ? [
+            sentence(check.suggestion),
+            'Use a wider road or longer frontage, or keep the tower below high-rise height.',
+          ]
+            .filter(Boolean)
+            .join(' ')
+        : sentence(check.suggestion)
     const gap =
       check.id === 'road-access' && check.numeric
-        ? ` This is ${formatMetres(Math.abs(check.numeric.limit - check.numeric.actual))} short of the required ${check.numeric.unit === 'm road width' ? 'road width' : 'continuous frontage'}.`
+        ? ` ${formatMetres(Math.abs(check.numeric.limit - check.numeric.actual))} short of the required ${check.numeric.unit === 'm road width' ? 'road width' : 'continuous frontage'}.`
         : ''
-    const lower =
-      check.id === 'road-access'
-        ? ' Or lower the tower below the high-rise height, so this rule no longer applies (other rules still do).'
-        : ''
-    return `${check.explanation}${gap}${check.suggestion ? ` ${check.suggestion}` : ''}${lower}`
+    return { problem: `${check.explanation}${gap}`, action }
   }
   const numeric = check.numeric
   if (!numeric)
-    return [
-      check.explanation ??
+    return {
+      problem:
+        check.explanation ??
         (check.failureSummary ? `${check.label}: ${check.failureSummary}.` : check.margin),
-      check.suggestion,
-    ]
-      .filter(Boolean)
-      .join(' ')
+      action: sentence(check.suggestion),
+    }
   const difference = Math.abs(numeric.actual - numeric.limit)
   if (check.id === 'height-road' || check.id === 'bangkok-height')
-    return `Part of the building is ${formatMetres(difference)} too tall for its distance from the road. Lower that part by at least ${formatMetres(difference)}, or step the upper floors back from the road.`
+    return {
+      problem: `${formatMetres(difference)} too tall for its distance from the road.`,
+      action: `Lower it by ${formatMetres(difference)} or step upper floors back.`,
+    }
   if (OPEN_LAND.has(check.id))
-    return `The design has ${formatAreaM2(difference)} too little open land. Leave at least ${formatAreaM2(difference)} more land uncovered: shrink the footprint, or cut floor area.`
+    return {
+      problem: `${formatAreaM2(difference)} too little open land.`,
+      action: 'Shrink the footprint or cut floor area.',
+    }
   if (check.id === 'far' || check.id === 'national-far')
-    return `The floor area ratio is ${formatNumber(difference)} above its limit.${check.suggestion ? ` ${check.suggestion}.` : ''}`
+    return {
+      problem: `Floor area ratio is ${formatNumber(difference)} over the limit.`,
+      action: sentence(check.suggestion) ?? 'Cut floor area.',
+    }
   if (check.category === 'setbacks' && numeric.unit === 'm') {
     const boundary =
-      check.id.startsWith('road-') || check.id === 'bangkok-road' ? 'the road' : 'a plot boundary'
-    return `The building is ${formatMetres(difference)} too close to ${boundary}. Move the affected walls back by at least ${formatMetres(difference)}, then recheck.`
+      check.id.startsWith('road-') || check.id === 'bangkok-road' ? 'the road' : 'the boundary'
+    return {
+      problem: `${formatMetres(difference)} too close to ${boundary}.`,
+      action: `Move those walls back ${formatMetres(difference)}.`,
+    }
   }
-  return `${check.label} is ${formatNumber(difference)} ${numeric.unit} ${numeric.minimum ? 'below its minimum' : 'above its limit'}.${check.suggestion ? ` ${check.suggestion}.` : ''}`
+  return {
+    problem: `${check.label} is ${formatNumber(difference)} ${numeric.unit} ${numeric.minimum ? 'below its minimum' : 'over its limit'}.`,
+    action: sentence(check.suggestion),
+  }
+}
+
+export function failureExplanation(check: Check): string | undefined {
+  const text = failureText(check)
+  return text && [text.problem, text.action].filter(Boolean).join(' ')
 }
