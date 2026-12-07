@@ -164,12 +164,7 @@ function CheckRow({
       </div>
       {!(expandable && open) && <div className={styles.measurement}>{summary}</div>}
       {item.explanation && <p className={styles.explanation}>{item.explanation}</p>}
-      {item.action && (
-        <p className={styles.action}>
-          <span aria-hidden="true">!</span>
-          {item.action}
-        </p>
-      )}
+      {item.action && <p className={styles.action}>{item.action}</p>}
       {expandable && open && (
         <div id={detailId} className={styles.body}>
           <Detail item={item} />
