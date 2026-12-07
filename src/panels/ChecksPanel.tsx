@@ -40,8 +40,15 @@ function shortRequirement(check: Check, rules: readonly AppliedRule[]): string {
     : check.limit
 }
 
+const summaryOf = (check: Check, rules: readonly AppliedRule[]) => {
+  if (check.category === 'classification') return `${check.actual} · Applies: ${check.margin}`
+  const gap = check.id.endsWith('-definition') ? '' : check.margin
+  return [`${check.actual} / ${shortRequirement(check, rules)}`, gap].filter(Boolean).join(' · ')
+}
+
 const toItem = (check: Check, rules: readonly AppliedRule[]): CheckItem => ({
   id: check.id,
+  summary: summaryOf(check, rules),
   label: check.label,
   status: check.status,
   info: <CheckInfo check={check} rules={rules} />,

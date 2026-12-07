@@ -11,7 +11,13 @@ afterEach(cleanup)
 
 const tower = fixtureDesign(0)
 const withChecks = (checks: readonly Check[]): Design => ({ ...tower, checks })
-const group = (name: RegExp) => screen.getByRole('button', { name })
+const group = (name: RegExp) => {
+  const header = screen.getAllByRole('button', { name }).find((button) => !button.closest('li'))
+  if (!header) throw new Error(`Missing group ${name}`)
+  return header
+}
+const openRow = (label: string) =>
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }))
 const region = (button: HTMLElement) =>
   document.getElementById(button.getAttribute('aria-controls') ?? '')
 
@@ -71,6 +77,7 @@ describe('ChecksPanel', () => {
   it('shows actual, required, margin, status, source link and rule tip on each row', () => {
     render(<ChecksPanel store={fixtureStore()} />)
     fireEvent.click(group(/^FAR and open space/))
+    openRow('Floor area ratio')
     const row = screen.getByText('Floor area ratio').closest('li')
     if (!row) throw new Error('Missing row')
     const facts = [...row.querySelectorAll('th, td')].map((el) => el.textContent)
@@ -118,6 +125,8 @@ describe('ChecksPanel', () => {
     const first = tower.checks[0]
     if (!first) throw new Error('Missing check')
     render(<ChecksPanel store={fixtureStore([withChecks([{ ...first, label, margin }])])} />)
+    const toggle = screen.getByText(label).closest('button')
+    if (toggle?.getAttribute('aria-expanded') === 'false') fireEvent.click(toggle)
     expect(screen.getByText(label)).toBeTruthy()
     expect(screen.getByText(margin)).toBeTruthy()
   })
@@ -142,6 +151,7 @@ it('keeps the short requirement in the cell and full rule wording in the tooltip
   })
   render(<ChecksPanel store={store} />)
   fireEvent.click(group(/^Zoning/))
+  openRow('Zone')
   const row = screen.getByText('Zone').closest('li')
   expect(row?.querySelectorAll('td')[1]?.textContent).toBe('Zone ย.10')
   expect(row?.querySelector('[role="tooltip"]')?.textContent).toContain(rule.value)
@@ -170,6 +180,7 @@ it('leaves definition differences empty and keeps reconciliation notes in the ti
     />,
   )
   fireEvent.click(group(/^Zoning/))
+  openRow('FAR definition')
   const row = screen.getByText('FAR definition').closest('li')
   expect(row?.querySelectorAll('td')[2]?.textContent).toBe('')
   expect(row?.querySelector('[role="tooltip"]')?.textContent).toContain(note)
@@ -178,6 +189,7 @@ it('leaves definition differences empty and keeps reconciliation notes in the ti
 it('uses applicability columns and an informational tag for classification', () => {
   render(<ChecksPanel store={fixtureStore()} />)
   fireEvent.click(group(/^Classification/))
+  openRow('High-rise building')
   const row = screen.getByText('High-rise building').closest('li')
   expect([...(row?.querySelectorAll('th') ?? [])].map((cell) => cell.textContent)).toEqual([
     'Actual',

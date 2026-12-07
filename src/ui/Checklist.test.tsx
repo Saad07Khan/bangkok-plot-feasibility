@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import { Checklist } from './Checklist'
 
@@ -79,5 +79,51 @@ describe('Checklist', () => {
     expect(within(height).queryByRole('link')).toBeNull()
     expect(within(height).queryByRole('table')).toBeNull()
     expect(within(height).getByText('Review')).toBeTruthy()
+  })
+
+  it('keeps a passing check to one row and opens its detail on click', () => {
+    render(
+      <Checklist
+        items={[
+          {
+            id: 'far',
+            label: 'Floor area ratio',
+            status: 'pass',
+            summary: '4.55 / ≤ 8.00 · 3.45 spare',
+            facts: [{ label: 'Actual', value: '4.55' }],
+            note: 'Room for more floor area.',
+          },
+        ]}
+      />,
+    )
+    const row = screen.getByRole('listitem')
+    expect(within(row).getByText('4.55 / ≤ 8.00 · 3.45 spare')).toBeTruthy()
+    expect(within(row).queryByRole('table')).toBeNull()
+    const toggle = within(row).getByRole('button', { name: /Floor area ratio/ })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(within(row).getByRole('table')).toBeTruthy()
+    expect(within(row).getByText('Room for more floor area.')).toBeTruthy()
+  })
+
+  it('opens a failing check by default', () => {
+    render(
+      <Checklist
+        items={[
+          {
+            id: 'height',
+            label: 'Height',
+            status: 'fail',
+            summary: '33.20 / ≤ 30.00 m',
+            facts: [{ label: 'Actual', value: '33.20 m' }],
+          },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /Height/ }).getAttribute('aria-expanded')).toBe(
+      'true',
+    )
+    expect(screen.getByRole('table')).toBeTruthy()
   })
 })

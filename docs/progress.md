@@ -209,3 +209,7 @@ Serves brief §3 accurate, finished output. Map measurements, concept/metric car
 ## Denser panels (2026-12-07)
 
 - Panel type follows Carbon's productive set (14px body, 16px card titles), controls are 32px on desktop, and card and panel padding drop one step. Page title sizes and touch targets are unchanged.
+
+## One-row checks (2026-12-07)
+
+- Each check is one row: name, actual / required, the gap and its status. Clicking it opens the table, source link and suggestion. Failing checks start open, and a check that starts failing opens itself.
