@@ -49,6 +49,7 @@ export function groundSetbacks(
             key: edge.key,
             edgeAt: middle,
             insetAt: nearest,
+            edgeStart: edge.a,
             edgeEnd: edge.b,
             distanceM,
             at: { x: (middle.x + nearest.x) / 2, y: (middle.y + nearest.y) / 2 },

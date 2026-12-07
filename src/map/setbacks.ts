@@ -1,7 +1,8 @@
 import type { FeatureCollection, Feature, Geometry } from 'geojson'
 import type { LayerSpecification } from 'maplibre-gl'
 import type { EngineOk } from '../types/engine'
-import type { LngLat, Ring } from '../types/geometry'
+import type { Floor } from '../types/results'
+import type { LngLat, Ring, Vec2 } from '../types/geometry'
 import { unproject } from '../geometry/projection'
 import type { ScreenProjector } from './labels'
 import { formatLengthM } from './format'
@@ -13,7 +14,33 @@ const closed = (ring: Ring, origin: LngLat) => {
   return (first ? [...ring, first] : []).map((point) => [...unproject(point, origin)])
 }
 
-export function setbackFeatures(result: EngineOk, screen: ScreenProjector): FeatureCollection {
+function distanceToSegmentM(p: Vec2, a: Vec2, b: Vec2): number {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const lengthSq = dx * dx + dy * dy
+  const t = lengthSq
+    ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq))
+    : 0
+  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
+}
+
+// Nearest distance from the plot edge to the design's ground floor, or null with no building.
+function actualSetbackM(edgeStart: Vec2, edgeEnd: Vec2, ground: Floor | undefined): number | null {
+  const points = ground?.area.flatMap((polygon) => polygon.outer) ?? []
+  if (!points.length) return null
+  return Math.min(...points.map((p) => distanceToSegmentM(p, edgeStart, edgeEnd)))
+}
+
+function setbackText(requiredM: number, actualM: number | null): string {
+  const required = `min ${formatLengthM(requiredM)}`
+  return actualM === null ? required : `${required} · actual ${formatLengthM(actualM)}`
+}
+
+export function setbackFeatures(
+  result: EngineOk,
+  screen: ScreenProjector,
+  ground?: Floor,
+): FeatureCollection {
   const { origin, setbacks, envelope } = result
   const features: Feature<Geometry>[] = setbacks.band.map((polygon) => ({
     type: 'Feature',
@@ -47,7 +74,11 @@ export function setbackFeatures(result: EngineOk, screen: ScreenProjector): Feat
     if (rotation < -90) rotation += 180
     features.push({
       type: 'Feature',
-      properties: { kind: 'label', text: `${formatLengthM(label.distanceM)} setback`, rotation },
+      properties: {
+        kind: 'label',
+        text: setbackText(label.distanceM, actualSetbackM(label.edgeStart, label.edgeEnd, ground)),
+        rotation,
+      },
       geometry: { type: 'Point', coordinates: [...unproject(at, origin)] },
     })
   }

@@ -43,6 +43,7 @@ export type GroundSetbacks = {
     readonly at: Vec2
     readonly edgeAt: Vec2
     readonly insetAt: Vec2
+    readonly edgeStart: Vec2
     readonly edgeEnd: Vec2
   }[]
 }

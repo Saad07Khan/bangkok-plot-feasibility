@@ -139,12 +139,12 @@ describe('plot overlays', () => {
     const key = plot.roads[0]?.key ?? ''
     store.getState().commitPlot(plot)
     okWith(store, [strip(key, 12)])
-    expect(texts(fake.data('road-strips'))).toContain('12.00 m')
+    expect(texts(fake.data('road-strips'))).toContain('12.00 m road width')
     store.getState().setRoad(key, 18)
-    expect(texts(fake.data('road-strips'))).toContain('12.00 m')
+    expect(texts(fake.data('road-strips'))).toContain('12.00 m road width')
     okWith(store, [strip(key, 18)])
-    expect(texts(fake.data('road-strips'))).toContain('18.00 m')
-    expect(texts(fake.data('road-strips'))).not.toContain('12.00 m')
+    expect(texts(fake.data('road-strips'))).toContain('18.00 m road width')
+    expect(texts(fake.data('road-strips'))).not.toContain('12.00 m road width')
     store.getState().removeRoad(key)
     expect(features(fake.data('road-strips'))).toEqual([])
   })
@@ -156,7 +156,7 @@ describe('plot overlays', () => {
     okWith(store, [strip(plot.roads[0]?.key ?? '', 12)])
     const id = store.getState().beginRequest()
     store.getState().applyResult({ id, kind: 'invalid', issues: ['self-intersecting'] })
-    expect(texts(fake.data('road-strips'))).toContain('12.00 m')
+    expect(texts(fake.data('road-strips'))).toContain('12.00 m road width')
   })
 
   it('shows and hides measurements and strips from the layer switches only', () => {
@@ -240,7 +240,7 @@ it('draws setbacks from each result, toggles them, restores them and clears on d
   expect(features(fake.data('plot-setbacks')).some((feature) => feature.kind === 'band')).toBe(true)
   expect(
     texts(fake.data('plot-setbacks')).some(
-      (text) => typeof text === 'string' && text.includes('setback'),
+      (text) => typeof text === 'string' && text.includes('min '),
     ),
   ).toBe(true)
   const before = JSON.stringify(fake.data('plot-setbacks'))

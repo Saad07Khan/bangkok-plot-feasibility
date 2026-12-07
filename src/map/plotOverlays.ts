@@ -11,7 +11,7 @@ import {
   EMPTY_EVIDENCE,
 } from './checkEvidence'
 import { EMPTY_SETBACKS, SETBACK_LAYERS, SETBACK_SOURCE_ID, setbackFeatures } from './setbacks'
-import type { AppState, AppStore } from '../state/store'
+import { selectSelectedDesign, type AppState, type AppStore } from '../state/store'
 import type { EngineOk } from '../types/engine'
 import type { EdgeKey, PlotInput } from '../types/plot'
 import {
@@ -102,9 +102,10 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
     const shown = visibleStrips(stripSource.result.roads, stripSource.requested, plot)
     strips.setData(roadStripFeatures(shown, stripSource.result.origin))
   }
-  const refreshSetbacks = ({ plot }: AppState) => {
+  const refreshSetbacks = (state: AppState) => {
+    const ground = selectSelectedDesign(state)?.floors[0]
     setbacks.setData(
-      plot && stripSource ? setbackFeatures(stripSource.result, map) : EMPTY_SETBACKS,
+      state.plot && stripSource ? setbackFeatures(stripSource.result, map, ground) : EMPTY_SETBACKS,
     )
   }
   const applyLayers = ({ layers }: AppState) => {
@@ -131,10 +132,13 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
     if (state.plot !== prev.plot) refreshLabels()
     if (state.plot !== prev.plot || state.selectedRoadKey !== prev.selectedRoadKey)
       refreshEdges(state)
-    if (state.plot !== prev.plot || state.result !== prev.result) {
-      refreshStrips(state)
+    if (state.plot !== prev.plot || state.result !== prev.result) refreshStrips(state)
+    if (
+      state.plot !== prev.plot ||
+      state.result !== prev.result ||
+      state.selectedDesignId !== prev.selectedDesignId
+    )
       refreshSetbacks(state)
-    }
     refreshEvidence(state)
     if (state.layers !== prev.layers) applyLayers(state)
   }
