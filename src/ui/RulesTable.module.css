@@ -9,7 +9,7 @@
 }
 
 .caption {
-  text-align: left;
+  text-align: center;
   padding-bottom: var(--space-3);
   font: var(--type-title-m);
   font-weight: 600;
