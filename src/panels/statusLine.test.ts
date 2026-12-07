@@ -84,7 +84,7 @@ describe('statusLine', () => {
   it('passes modeled checks with the review count', () => {
     expect(statusLine(input({ design: design(['pass', 'warn', 'warn']) }))).toEqual({
       tone: 'pass',
-      text: 'Passes modeled checks · 2 to review',
+      text: 'Passes modeled checks | 2 to review',
     })
     expect(statusLine(input({ design: design(['pass']) }))?.text).toBe('Passes modeled checks')
   })

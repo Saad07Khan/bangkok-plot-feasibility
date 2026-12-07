@@ -11,12 +11,12 @@ export type CheckGroup = {
 
 const categories: readonly { category: CheckCategory; title: string }[] = [
   { category: 'zoning', title: 'Zoning' },
-  { category: 'classification', title: 'Classification' },
   { category: 'roads', title: 'Roads' },
   { category: 'setbacks', title: 'Setbacks' },
   { category: 'height', title: 'Height' },
   { category: 'far-open-space', title: 'FAR and open space' },
   { category: 'fire-access', title: 'Fire and access' },
+  { category: 'classification', title: 'Classification' },
 ]
 
 const countWords: readonly { status: CheckStatus; word: string }[] = [
@@ -32,11 +32,10 @@ export function countStatuses(checks: readonly Check[]): StatusCounts {
   return counts
 }
 
-export function formatCounts(counts: StatusCounts): string {
+export function formatCounts(counts: StatusCounts): readonly string[] {
   return countWords
     .filter(({ status }) => counts[status] > 0)
     .map(({ status, word }) => `${counts[status]} ${word}`)
-    .join(' · ')
 }
 
 export function groupChecks(checks: readonly Check[]): readonly CheckGroup[] {

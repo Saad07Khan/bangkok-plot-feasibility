@@ -25,7 +25,7 @@ export const issueCopy: Record<PlotIssue, string> = {
 function designLine(design: Design): StatusLine {
   const { fail, warn } = countStatuses(design.checks)
   if (fail > 0) return { tone: 'fail', text: fail === 1 ? '1 check fails' : `${fail} checks fail` }
-  const review = warn > 0 ? ` · ${warn} to review` : ''
+  const review = warn > 0 ? ` | ${warn} to review` : ''
   return { tone: 'pass', text: `Passes modeled checks${review}` }
 }
 

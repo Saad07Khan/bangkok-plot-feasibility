@@ -28,11 +28,13 @@ describe('countStatuses', () => {
 
 describe('formatCounts', () => {
   it('lists non-zero counts with warn read as to review', () => {
-    expect(formatCounts({ pass: 3, fail: 1, warn: 2, info: 0 })).toBe(
-      '3 pass · 1 fail · 2 to review',
-    )
-    expect(formatCounts({ pass: 0, fail: 0, warn: 2, info: 0 })).toBe('2 to review')
-    expect(formatCounts({ pass: 1, fail: 0, warn: 0, info: 0 })).toBe('1 pass')
+    expect(formatCounts({ pass: 3, fail: 1, warn: 2, info: 0 })).toEqual([
+      '3 pass',
+      '1 fail',
+      '2 to review',
+    ])
+    expect(formatCounts({ pass: 0, fail: 0, warn: 2, info: 0 })).toEqual(['2 to review'])
+    expect(formatCounts({ pass: 1, fail: 0, warn: 0, info: 0 })).toEqual(['1 pass'])
   })
 })
 
@@ -53,23 +55,23 @@ describe('groupChecks', () => {
   it('titles every category in the inspector order', () => {
     const order: readonly CheckCategory[] = [
       'zoning',
-      'classification',
       'roads',
       'setbacks',
       'height',
       'far-open-space',
       'fire-access',
+      'classification',
     ]
     const groups = groupChecks([...order].reverse().map((c) => check(c, c, 'pass')))
     expect(groups.map((g) => g.category)).toEqual(order)
     expect(groups.map((g) => g.title)).toEqual([
       'Zoning',
-      'Classification',
       'Roads',
       'Setbacks',
       'Height',
       'FAR and open space',
       'Fire and access',
+      'Classification',
     ])
   })
 

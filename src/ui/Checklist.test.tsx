@@ -89,7 +89,7 @@ describe('Checklist', () => {
             id: 'far',
             label: 'Floor area ratio',
             status: 'pass',
-            summary: '4.55 / ≤ 8.00 · 3.45 spare',
+            summary: ['4.55 / ≤ 8.00', '3.45 spare'],
             facts: [{ label: 'Actual', value: '4.55' }],
             note: 'Room for more floor area.',
           },
@@ -97,7 +97,10 @@ describe('Checklist', () => {
       />,
     )
     const row = screen.getByRole('listitem')
-    expect(within(row).getByText('4.55 / ≤ 8.00 · 3.45 spare')).toBeTruthy()
+    expect(within(row).getByText('4.55 / ≤ 8.00')).toBeTruthy()
+    expect(within(row).getByText('3.45 spare')).toBeTruthy()
+    expect(within(row).getByText('|').getAttribute('data-separator')).not.toBeNull()
+    expect(row.textContent).not.toContain('·')
     expect(within(row).queryByRole('table')).toBeNull()
     const toggle = within(row).getByRole('button', { name: /Floor area ratio/ })
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
@@ -115,7 +118,7 @@ describe('Checklist', () => {
             id: 'height',
             label: 'Height',
             status: 'fail',
-            summary: '33.20 / ≤ 30.00 m',
+            summary: ['33.20 / ≤ 30.00 m'],
             facts: [{ label: 'Actual', value: '33.20 m' }],
           },
         ]}

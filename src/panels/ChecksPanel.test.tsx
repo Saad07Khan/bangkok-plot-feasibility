@@ -27,12 +27,12 @@ describe('ChecksPanel', () => {
     const titles = screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)
     expect(titles).toEqual([
       expect.stringMatching(/^Zoning/),
-      expect.stringMatching(/^Classification/),
       expect.stringMatching(/^Roads/),
       expect.stringMatching(/^Setbacks/),
       expect.stringMatching(/^Height/),
       expect.stringMatching(/^FAR and open space/),
       expect.stringMatching(/^Fire and access/),
+      expect.stringMatching(/^Classification/),
     ])
     expect(group(/^FAR and open space/).textContent).toContain('2 pass')
     expect(group(/^Roads/).textContent).toContain('1 to review')
@@ -54,7 +54,7 @@ describe('ChecksPanel', () => {
     )
     render(<ChecksPanel store={fixtureStore([withChecks(checks)])} />)
     const far = group(/^FAR and open space/)
-    expect(far.textContent).toContain('1 pass · 1 fail')
+    expect(far.textContent).toContain('1 pass|1 fail')
     expect(far.getAttribute('aria-expanded')).toBe('true')
     expect(group(/^Zoning/).getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(far)
@@ -128,7 +128,22 @@ describe('ChecksPanel', () => {
     const toggle = screen.getByText(label).closest('button')
     if (toggle?.getAttribute('aria-expanded') === 'false') fireEvent.click(toggle)
     expect(screen.getByText(label)).toBeTruthy()
-    expect(screen.getByText(margin)).toBeTruthy()
+    expect(screen.getAllByText(margin).length).toBeGreaterThan(0)
+  })
+
+  it('keeps the one-line summary short by dropping bracketed qualifiers', () => {
+    const first = tower.checks[0]
+    if (!first) throw new Error('Missing check')
+    const actual = '379.29 m² (largest floor basis)'
+    render(
+      <ChecksPanel store={fixtureStore([withChecks([{ ...first, actual, status: 'fail' }])])} />,
+    )
+    const summary = document.querySelector('[data-summary]')
+    expect(summary?.textContent).toContain('379.29 m²')
+    expect(summary?.textContent).not.toContain('basis')
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByRole('cell')[0]?.textContent).toBe('379.29 m²')
+    expect(within(table).getByText('Largest floor basis')).toBeTruthy()
   })
 
   it('renders nothing without a selected design', () => {

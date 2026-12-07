@@ -70,13 +70,13 @@
   font: var(--type-body-s);
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: 0 0 var(--space-2) var(--space-4);
 }
 
@@ -126,6 +126,14 @@
   background: var(--color-surface);
   font: var(--type-body-m);
   font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  caption-side: top;
+  padding-bottom: var(--space-1);
+  text-align: left;
+  font: var(--type-body-s);
+  color: var(--color-muted);
 }
 
 .link {

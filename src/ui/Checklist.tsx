@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { InfoTip } from './InfoTip'
+import { Separated } from './Separated'
 import { StatusChip, type Status } from './StatusChip'
 import styles from './Checklist.module.css'
 
@@ -10,16 +11,18 @@ export type CheckItem = {
   label: string
   status: Status
   detail?: string
-  summary?: string
+  summary?: readonly string[]
+  caption?: string
   info?: ReactNode
   facts?: readonly CheckFact[]
   link?: { label: string; url: string }
   note?: string
 }
 
-function Facts({ facts }: { facts: readonly CheckFact[] }) {
+function Facts({ facts, caption }: { facts: readonly CheckFact[]; caption?: string }) {
   return (
     <table className={styles.facts}>
+      {caption && <caption className={styles.caption}>{caption}</caption>}
       <thead>
         <tr>
           {facts.map((fact) => (
@@ -46,7 +49,7 @@ const hasDetail = (item: CheckItem) =>
 function Detail({ item }: { item: CheckItem }) {
   return (
     <>
-      {item.facts && item.facts.length > 0 && <Facts facts={item.facts} />}
+      {item.facts && item.facts.length > 0 && <Facts facts={item.facts} caption={item.caption} />}
       {item.link && (
         <a className={styles.link} href={item.link.url} target="_blank" rel="noopener noreferrer">
           {item.link.label}
@@ -71,7 +74,11 @@ function CheckRow({ item }: { item: CheckItem }) {
   const text = (
     <span className={styles.text}>
       <span className={styles.label}>{item.label}</span>
-      {item.summary && <span className={styles.summary}>{item.summary}</span>}
+      {item.summary && item.summary.length > 0 && (
+        <span className={styles.summary} data-summary="">
+          <Separated parts={item.summary} />
+        </span>
+      )}
       {item.detail && <span className={styles.detail}>{item.detail}</span>}
     </span>
   )

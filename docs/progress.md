@@ -213,3 +213,10 @@ Serves brief §3 accurate, finished output. Map measurements, concept/metric car
 ## One-row checks (2026-12-07)
 
 - Each check is one row: name, actual / required, the gap and its status. Clicking it opens the table, source link and suggestion. Failing checks start open, and a check that starts failing opens itself.
+
+## Checks and rules tidy (2026-12-07)
+
+- Classification moves to the end of the checks. Each check group is an outlined block with a tinted header.
+- Check summaries drop the repeated bracketed basis, which shows once as a table caption. Separators are a bold bar.
+- The rules table shows the short limit, with the full wording and source status in its tip. Source links are short, small and blue.
+- The concept line drawing is removed, at Saad's request; cards show the picture only. Cards and panels are tighter and narrower.
