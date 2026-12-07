@@ -14,21 +14,28 @@ const closed = (ring: Ring, origin: LngLat) => {
   return (first ? [...ring, first] : []).map((point) => [...unproject(point, origin)])
 }
 
-function distanceToSegmentM(p: Vec2, a: Vec2, b: Vec2): number {
+function nearestOnSegment(p: Vec2, a: Vec2, b: Vec2): Vec2 {
   const dx = b.x - a.x
   const dy = b.y - a.y
   const lengthSq = dx * dx + dy * dy
   const t = lengthSq
     ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq))
     : 0
-  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
+  return { x: a.x + dx * t, y: a.y + dy * t }
 }
 
-// Nearest distance from the plot edge to the design's ground floor, or null with no building.
-function actualSetbackM(edgeStart: Vec2, edgeEnd: Vec2, ground: Floor | undefined): number | null {
-  const points = ground?.area.flatMap((polygon) => polygon.outer) ?? []
-  if (!points.length) return null
-  return Math.min(...points.map((p) => distanceToSegmentM(p, edgeStart, edgeEnd)))
+type Gap = { distanceM: number; edgePoint: Vec2; buildingPoint: Vec2 }
+
+// Closest gap between the plot edge and the design's ground floor, or null with no building.
+function actualGap(edgeStart: Vec2, edgeEnd: Vec2, ground: Floor | undefined): Gap | null {
+  let best: Gap | null = null
+  for (const polygon of ground?.area ?? [])
+    for (const point of polygon.outer) {
+      const edgePoint = nearestOnSegment(point, edgeStart, edgeEnd)
+      const distanceM = Math.hypot(point.x - edgePoint.x, point.y - edgePoint.y)
+      if (!best || distanceM < best.distanceM) best = { distanceM, edgePoint, buildingPoint: point }
+    }
+  return best
 }
 
 // Arrowhead size as a share of the setback, capped so wide bands stay neat.
@@ -52,9 +59,8 @@ function dimensionArrow(from: Vec2, to: Vec2): Vec2[][] {
   return [[from, to], head(from, -1), head(to, 1)]
 }
 
-function setbackText(road: boolean, requiredM: number, actualM: number | null): string {
-  const required = `${road ? 'Road' : 'Boundary'} setback min ${formatLengthM(requiredM)}`
-  return actualM === null ? required : `${required} | actual ${formatLengthM(actualM)}`
+function setbackText(road: boolean, actualM: number): string {
+  return `${road ? 'Road' : 'Boundary'} setback ${formatLengthM(actualM)}`
 }
 
 export function setbackFeatures(
@@ -80,22 +86,24 @@ export function setbackFeatures(
         geometry: { type: 'LineString', coordinates: closed(ring, origin) },
       })
   for (const label of setbacks.labels) {
-    for (const line of dimensionArrow(label.edgeAt, label.insetAt))
+    const gap = actualGap(label.edgeStart, label.edgeEnd, ground)
+    if (!gap) continue
+    for (const line of dimensionArrow(gap.edgePoint, gap.buildingPoint))
       features.push({
         type: 'Feature',
         properties: { kind: 'dimension' },
         geometry: { type: 'LineString', coordinates: line.map((p) => [...unproject(p, origin)]) },
       })
-    const atEdge = screen.project([...unproject(label.edgeAt, origin)])
-    const atInset = screen.project([...unproject(label.insetAt, origin)])
+    const atEdge = screen.project([...unproject(gap.edgePoint, origin)])
+    const atInset = screen.project([...unproject(gap.buildingPoint, origin)])
     const atEnd = screen.project([...unproject(label.edgeEnd, origin)])
     const thicknessPx = Math.hypot(atInset.x - atEdge.x, atInset.y - atEdge.y)
     const clearancePx = SETBACK_TEXT_PX / 2 + SETBACK_HALO_PX + SETBACK_LABEL_GAP_PX
     const fraction =
       thicknessPx < clearancePx * 2 && thicknessPx > 0 ? 1 + clearancePx / thicknessPx : 0.5
     const at = {
-      x: label.edgeAt.x + (label.insetAt.x - label.edgeAt.x) * fraction,
-      y: label.edgeAt.y + (label.insetAt.y - label.edgeAt.y) * fraction,
+      x: gap.edgePoint.x + (gap.buildingPoint.x - gap.edgePoint.x) * fraction,
+      y: gap.edgePoint.y + (gap.buildingPoint.y - gap.edgePoint.y) * fraction,
     }
     let rotation = (Math.atan2(atEnd.y - atEdge.y, atEnd.x - atEdge.x) * 180) / Math.PI
     if (rotation > 90) rotation -= 180
@@ -104,11 +112,7 @@ export function setbackFeatures(
       type: 'Feature',
       properties: {
         kind: 'label',
-        text: setbackText(
-          roadKeys.has(label.key),
-          label.distanceM,
-          actualSetbackM(label.edgeStart, label.edgeEnd, ground),
-        ),
+        text: setbackText(roadKeys.has(label.key), gap.distanceM),
         rotation,
       },
       geometry: { type: 'Point', coordinates: [...unproject(at, origin)] },
