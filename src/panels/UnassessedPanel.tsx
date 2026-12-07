@@ -6,10 +6,9 @@ import { sourceLink } from './format'
 import { Checklist } from '../ui/Checklist'
 import { Collapsible } from '../ui/Collapsible'
 
-const evidence: Readonly<Record<string, { missing: string; obtain: string }>> = {
+const evidence: Readonly<Record<string, { missing: string; obtain?: string }>> = {
   zone: {
-    missing: 'The actual zoning of this plot has not been established.',
-    obtain: 'Check the BMA zoning map and obtain a formal zoning determination for this parcel.',
+    missing: 'The assignment covers one zone only, so every plot is treated as ย.10.',
   },
   'road-continuation': {
     missing:
@@ -61,7 +60,7 @@ export function UnassessedPanel({ store = appStore }: { store?: AppStore }) {
               label: check.label,
               status: 'warn' as const,
               detail: guidance?.missing ?? check.actual,
-              note: guidance?.obtain ?? check.margin,
+              note: guidance ? guidance.obtain : check.margin,
               link: sourceLink(check.source),
             }
           })}
