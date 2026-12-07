@@ -1,8 +1,9 @@
-import { pointInPolygonD, PointInPolygonResult } from 'clipper2-ts'
+import { areaD, areaPathsD, intersectD, FillRule } from 'clipper2-ts'
 import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl'
 import { project } from '../geometry/projection'
+import { PRECISION } from '../geometry/polygons'
 import type { AppState, AppStore } from '../state/store'
-import type { LngLat, Vec2 } from '../types/geometry'
+import type { LngLat } from '../types/geometry'
 import type { PlotInput } from '../types/plot'
 import { BUILDINGS_LAYER_ID, type OverlayMap } from './overlay'
 import { localRing } from './plotShape'
@@ -30,34 +31,45 @@ function isPosition(value: unknown): value is [number, number] {
   return Array.isArray(value) && typeof value[0] === 'number' && typeof value[1] === 'number'
 }
 
-// The first outer ring of a Polygon or MultiPolygon, closing point dropped.
-function outerRing(geometry: unknown): LngLat[] {
+function buildingPaths(geometry: unknown, origin: LngLat) {
   if (typeof geometry !== 'object' || geometry === null || !('coordinates' in geometry)) return []
   const type = 'type' in geometry ? geometry.type : null
   const coordinates: unknown = geometry.coordinates
   if (!Array.isArray(coordinates)) return []
-  const ring: unknown = type === 'MultiPolygon' ? coordinates[0]?.[0] : coordinates[0]
-  if (!Array.isArray(ring)) return []
-  return ring.filter(isPosition).slice(0, -1)
+  const polygons: unknown[] =
+    type === 'MultiPolygon' ? coordinates : type === 'Polygon' ? [coordinates] : []
+  return polygons.flatMap((polygon) => {
+    if (!Array.isArray(polygon)) return []
+    return polygon.flatMap((ring: unknown, index: number) => {
+      if (!Array.isArray(ring) || !ring.every(isPosition)) return []
+      const local = ring.map((point) => project(point, origin))
+      if (local.length < 3) return []
+      if (areaD(local) > 0 !== (index === 0)) local.reverse()
+      return [local]
+    })
+  })
 }
 
-function centre(ring: readonly Vec2[]): Vec2 {
-  const sum = ring.reduce((total, p) => ({ x: total.x + p.x, y: total.y + p.y }), { x: 0, y: 0 })
-  return { x: sum.x / ring.length, y: sum.y / ring.length }
-}
-
-export function buildingsInside(features: readonly BuildingFeature[], plot: PlotInput): number[] {
+export function buildingsInside(
+  features: readonly BuildingFeature[],
+  plot: PlotInput,
+): (string | number)[] {
   const origin = plot.ring[0]
   if (!origin) return []
   const plotRing = localRing(plot.ring, origin)
-  const ids = new Set<number>()
+  const ids = new Set<string | number>()
   for (const feature of features) {
-    const ring = outerRing(feature.geometry)
-    if (typeof feature.id !== 'number' || !ring.length) continue
-    const at = centre(ring.map((point) => project(point, origin)))
-    if (pointInPolygonD(at, plotRing) !== PointInPolygonResult.IsOutside) ids.add(feature.id)
+    if (feature.id === undefined) continue
+    const paths = buildingPaths(feature.geometry, origin)
+    if (
+      paths.length &&
+      Math.abs(areaPathsD(intersectD(paths, [plotRing], FillRule.NonZero, PRECISION))) > 0
+    )
+      ids.add(feature.id)
   }
-  return [...ids].sort((a, b) => a - b)
+  return [...ids].sort((a, b) =>
+    typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b)),
+  )
 }
 
 function loadedBuildingTiles(event: unknown): boolean {
@@ -85,7 +97,7 @@ export function attachContextBuildings(map: BuildingMap, store: AppStore): () =>
       ? map.querySourceFeatures(BUILDING_SOURCE_ID, { sourceLayer: BUILDING_SOURCE_LAYER })
       : []
     const ids = plot ? buildingsInside(features, plot) : []
-    const key = ids.join(',')
+    const key = JSON.stringify(ids)
     if (key === hidden) return
     hidden = key
     const exclude: ExpressionSpecification = ['!', ['in', ['id'], ['literal', ids]]]

@@ -4,7 +4,7 @@ import type { GeoJSONStoreFeatures, TerraDrawEventListeners } from 'terra-draw'
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter'
 import { appStore } from '../state/store'
 import type { PlotInput } from '../types/plot'
-import { rematchRoads } from './edges'
+import { onMidpoint, rematchRoads } from './edges'
 import { drawingModes, ringFromGeoJSON, validatePlot } from './drawingModes'
 import type { DrawMode, ValidationCallback } from './drawingModes'
 import { attachDrawingShortcuts } from './shortcuts'
@@ -32,12 +32,23 @@ function startDrawing(map: MapLifecycle, options: DrawingOptions) {
     if (activeMode === 'freehand' && reason?.includes('intersect')) rejectedStroke = reason
     options.onValidation(reason)
   }
-  const draw = new TerraDraw({
-    adapter: new TerraDrawMapLibreGLAdapter({ map, coordinatePrecision: COORDINATE_PRECISION }),
-    modes: drawingModes(reportValidation),
-  })
   let plotId: string | number | undefined
   let selected = false
+  const adapter = new TerraDrawMapLibreGLAdapter({ map, coordinatePrecision: COORDINATE_PRECISION })
+  const draw = new TerraDraw({
+    adapter,
+    modes: drawingModes(reportValidation, (event) => {
+      const ring = plotId === undefined ? null : ringFromGeoJSON(draw.getSnapshotFeature(plotId))
+      return (
+        !selected ||
+        !ring ||
+        !onMidpoint({ project: ([lng, lat]) => adapter.project(lng, lat) }, ring, {
+          x: event.containerX,
+          y: event.containerY,
+        })
+      )
+    }),
+  })
   let writing = false
   let editing = false
   let beforeEdit: PlotInput | null = null

@@ -187,6 +187,7 @@ it('has a layer switch for each map layer, changing visibility only', () => {
   for (const name of [
     'Envelope',
     'Design',
+    'Height plane',
     'Road right of way',
     'Measurements',
     'Setbacks',

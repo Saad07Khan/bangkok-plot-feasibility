@@ -65,6 +65,12 @@ function okWith(store: ReturnType<typeof createAppStore>, roads: readonly RoadSt
     roads,
     notEvaluated: [],
     meshes: {
+      outside: [],
+      heightPlane: {
+        positions: new Float32Array(),
+        indices: new Uint32Array(),
+        edges: new Float32Array(),
+      },
       envelope: {
         positions: new Float32Array(),
         indices: new Uint32Array(),

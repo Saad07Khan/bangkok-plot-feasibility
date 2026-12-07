@@ -9,7 +9,7 @@ import { formatAreaM2, formatLengthM } from './format'
 import { interiorPoint, localRing, ringAreaM2, signedAreaM2 } from './plotShape'
 
 // Gap between an edge and its label, and a width estimate for the 12 px label font.
-const LABEL_GAP_PX = 14
+const LABEL_GAP_PX = 20
 const LABEL_CHAR_PX = 7
 const LABEL_PADDING_PX = 8
 
@@ -54,7 +54,11 @@ export function plotLabels(plot: PlotInput | null, screen: ScreenProjector): Lab
     const gapM = (LABEL_GAP_PX * lengthM) / lengthPx
     const nx = (outwardSign * (b.y - a.y)) / lengthM
     const ny = (outwardSign * -(b.x - a.x)) / lengthM
-    const at = { x: (a.x + b.x) / 2 + nx * gapM, y: (a.y + b.y) / 2 + ny * gapM }
+    const along = widthM === undefined ? 0.5 : 0.75
+    const at = {
+      x: a.x + (b.x - a.x) * along + nx * gapM,
+      y: a.y + (b.y - a.y) * along + ny * gapM,
+    }
     return [label(unproject(at, origin), text, widthM === undefined ? 'edge' : 'road')]
   })
   const ring = localRing(plot.ring, origin)
@@ -83,8 +87,8 @@ export const LABEL_LAYERS: readonly LayerSpecification[] = [
       'text-field': ['get', 'text'],
       'text-font': LABEL_FONT,
       'text-size': ['case', ['==', ['get', 'kind'], 'area'], AREA_LABEL_SIZE_PX, LABEL_SIZE_PX],
-      'text-allow-overlap': true,
-      'text-ignore-placement': true,
+      'text-allow-overlap': false,
+      'text-ignore-placement': false,
     },
     paint: {
       'text-color': LABEL_TEXT_COLOUR,

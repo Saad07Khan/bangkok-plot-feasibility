@@ -5,6 +5,7 @@ import { appStore } from '../state/store'
 import { edgeKey } from '../geometry/plot'
 import { nearestEdge } from './edges'
 import { createDrawing } from './draw'
+import { attachEdgePicking, type PickMap } from './edgePicking'
 import { CIRCLE_SEGMENTS } from './drawingModes'
 
 const fake = vi.hoisted(() => ({
@@ -208,7 +209,9 @@ it('records midpoint insertion and coordinate deletion as separate undoable edit
   click(100, 100)
   const original = appStore.getState().plot
   const before = appStore.getState().pastPlots.length
-  click(0, 50)
+  move(0, 50)
+  fake.callbacks?.onDragStart(event(0, 50), () => {})
+  fake.callbacks?.onDragEnd(event(0, 50), () => {})
   expect(appStore.getState().plot?.ring).toHaveLength(5)
   expect(appStore.getState().pastPlots).toHaveLength(before + 1)
   fake.callbacks?.onClick({ ...event(0, 50), button: 'right', isContextMenu: true })
@@ -251,4 +254,60 @@ it('leaves an edge intact when clicking beyond the midpoint dot reach', () => {
   click(100, 100)
   click(0, 25)
   expect(appStore.getState().plot?.ring).toHaveLength(4)
+})
+
+it('picks an edge at its midpoint after real drawing handles run, without editing the ring', () => {
+  drawing.setMode('rectangle')
+  click(0, 0)
+  move(100, 100)
+  click(100, 100)
+  const listeners = new Map<string, (event: { point: { x: number; y: number } }) => void>()
+  const map: PickMap = {
+    project: ([lng, lat]) => ({ x: (lng - 100.56) * scale, y: (13.73 - lat) * scale }),
+    getCanvas: () => ({ style: { cursor: '' } }),
+    on: (type, listener) => listeners.set(type, listener),
+    off: (type) => listeners.delete(type),
+  }
+  const picked = vi.fn()
+  const picking = attachEdgePicking(map, appStore, {
+    canPick: () => true,
+    onHover() {},
+    onPick: picked,
+  })
+  const original = appStore.getState().plot
+  const history = appStore.getState().pastPlots.length
+  const at = { point: { x: 0, y: 50 } }
+  listeners.get('mousedown')?.(at)
+  click(0, 50)
+  listeners.get('click')?.(at)
+  expect(appStore.getState().plot?.ring).toBe(original?.ring)
+  expect(appStore.getState().pastPlots).toHaveLength(history + 1)
+  expect(picked).toHaveBeenCalledOnce()
+  expect(appStore.getState().selectedRoadKey).toBe(appStore.getState().plot?.roads[0]?.key)
+  picking.detach()
+})
+
+it('retains outside-click reselection, corner dragging and select-mode restoration', async () => {
+  drawing.setMode('rectangle')
+  click(0, 0)
+  move(100, 100)
+  click(100, 100)
+  const deselected = vi.fn()
+  drawing.draw?.on('deselect', deselected)
+  click(200, 200)
+  expect(deselected).toHaveBeenCalledOnce()
+  await Promise.resolve()
+  click(100, 0)
+  await Promise.resolve()
+  const old = appStore.getState().plot
+  move(100, 0)
+  fake.callbacks?.onDragStart(event(100, 0), () => {})
+  fake.callbacks?.onDrag(event(120, -20), () => {})
+  fake.callbacks?.onDragEnd(event(120, -20), () => {})
+  expect(appStore.getState().plot?.ring).not.toEqual(old?.ring)
+  drawing.setMode('polygon')
+  drawing.setMode('select')
+  const restored = appStore.getState().plot
+  click(0, 50)
+  expect(appStore.getState().plot?.ring).toBe(restored?.ring)
 })

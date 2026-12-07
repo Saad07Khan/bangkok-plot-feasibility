@@ -7,7 +7,7 @@ import {
   ValidateNotSelfIntersecting,
   ValidateMinAreaSquareMeters,
 } from 'terra-draw'
-import type { GeoJSONStoreFeatures } from 'terra-draw'
+import type { GeoJSONStoreFeatures, TerraDrawMouseEvent } from 'terra-draw'
 import { project } from '../geometry/projection'
 import { simplifyRing } from '../geometry/simplify'
 import type { LngLat } from '../types/geometry'
@@ -72,7 +72,10 @@ export function ringFromGeoJSON(feature: unknown): LngLat[] | null {
   return ring.length >= 3 ? ring : null
 }
 
-export function drawingModes(onValidation: ValidationCallback) {
+export function drawingModes(
+  onValidation: ValidationCallback,
+  allowSelectClick: (event: TerraDrawMouseEvent) => boolean = () => true,
+) {
   const validation: NonNullable<
     ConstructorParameters<typeof TerraDrawPolygonMode>[0]
   >['validation'] = (feature, context) => validatePlot(feature, context.updateType, onValidation)
@@ -97,12 +100,20 @@ export function drawingModes(onValidation: ValidationCallback) {
     }),
     new TerraDrawSelectMode({
       pointerDistance: EDGE_PICK_RADIUS_PX,
+      pointerEvents: {
+        leftClick: allowSelectClick,
+        rightClick: true,
+        contextMenu: false,
+        onDragStart: true,
+        onDrag: true,
+        onDragEnd: true,
+      },
       keyEvents: { delete: null, deselect: 'Escape', rotate: null, scale: null },
       flags: {
         polygon: {
           feature: {
             validation: (feature) => validatePlot(feature, 'finish', onValidation),
-            coordinates: { draggable: true, midpoints: true, deletable: true },
+            coordinates: { draggable: true, midpoints: { draggable: true }, deletable: true },
           },
         },
       },

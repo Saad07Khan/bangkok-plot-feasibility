@@ -6,6 +6,7 @@ import styles from './LayersControl.module.css'
 const LAYERS: readonly { id: LayerId; label: string }[] = [
   { id: 'envelope', label: 'Envelope' },
   { id: 'design', label: 'Design' },
+  { id: 'heightPlane', label: 'Height plane' },
   { id: 'setbacks', label: 'Setbacks' },
   { id: 'roads', label: 'Road right of way' },
   { id: 'labels', label: 'Measurements' },

@@ -1,3 +1,15 @@
+import {
+  crossingEdges,
+  EMPTY_INVALID_PLOT,
+  INVALID_PLOT_LAYERS,
+  INVALID_PLOT_SOURCE,
+} from './invalidPlot'
+import {
+  roadEvidence,
+  CHECK_EVIDENCE_LAYERS,
+  CHECK_EVIDENCE_SOURCE,
+  EMPTY_EVIDENCE,
+} from './checkEvidence'
 import { EMPTY_SETBACKS, SETBACK_LAYERS, SETBACK_SOURCE_ID, setbackFeatures } from './setbacks'
 import type { AppState, AppStore } from '../state/store'
 import type { EngineOk } from '../types/engine'
@@ -26,6 +38,8 @@ export const PLOT_OVERLAY_LAYER_IDS = [
   ...LABEL_LAYERS,
   ...STRIP_LAYERS,
   ...SETBACK_LAYERS,
+  ...CHECK_EVIDENCE_LAYERS,
+  ...INVALID_PLOT_LAYERS,
 ].map((layer) => layer.id)
 
 type ViewEvent = 'moveend' | 'resize' | 'style.load'
@@ -49,10 +63,33 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
   const edges = geoJsonOverlay(map, EDGE_SOURCE_ID, EDGE_LAYERS, 'top')
   const strips = geoJsonOverlay(map, STRIP_SOURCE_ID, STRIP_LAYERS, 'ground')
   const setbacks = geoJsonOverlay(map, SETBACK_SOURCE_ID, SETBACK_LAYERS, 'ground')
-  const overlays = [strips, setbacks, edges, labels]
+  const evidence = geoJsonOverlay(map, CHECK_EVIDENCE_SOURCE, CHECK_EVIDENCE_LAYERS, 'top')
+  const invalid = geoJsonOverlay(map, INVALID_PLOT_SOURCE, INVALID_PLOT_LAYERS, 'top')
+  const overlays = [strips, setbacks, edges, labels, evidence, invalid]
   let hover: EdgeKey | null = null
   let requested: PlotInput | null = store.getState().plot
   let stripSource: StripSource | null = null
+  const signature = (state: AppState) =>
+    JSON.stringify([state.plot, state.buildingType, state.overridesByConcept])
+  let requestedSignature = signature(store.getState())
+  let evidenceSignature = requestedSignature
+  const refreshEvidence = (state: AppState) => {
+    const fresh = evidenceSignature === signature(state)
+    evidence.setData(
+      fresh
+        ? roadEvidence(state, stripSource?.requested ?? null, stripSource?.result ?? null)
+        : EMPTY_EVIDENCE,
+    )
+    invalid.setData(
+      fresh &&
+        !state.pending &&
+        state.result?.kind === 'invalid' &&
+        state.result.id === state.latestRequestId &&
+        state.result.issues.includes('self-intersecting')
+        ? crossingEdges(state.plot)
+        : EMPTY_INVALID_PLOT,
+    )
+  }
 
   const refreshLabels = () => {
     const { plot } = store.getState()
@@ -66,12 +103,15 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
     strips.setData(roadStripFeatures(shown, stripSource.result.origin))
   }
   const refreshSetbacks = ({ plot }: AppState) => {
-    setbacks.setData(plot && stripSource ? setbackFeatures(stripSource.result) : EMPTY_SETBACKS)
+    setbacks.setData(
+      plot && stripSource ? setbackFeatures(stripSource.result, map) : EMPTY_SETBACKS,
+    )
   }
   const applyLayers = ({ layers }: AppState) => {
     setbacks.setVisible(layers.setbacks)
     labels.setVisible(layers.labels)
     strips.setVisible(layers.roads)
+    evidence.setVisible(layers.roads)
   }
   const install = () => {
     for (const overlay of overlays) overlay.install()
@@ -79,8 +119,12 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
   }
 
   const onChange = (state: AppState, prev: AppState) => {
-    if (state.latestRequestId !== prev.latestRequestId) requested = state.plot
+    if (state.latestRequestId !== prev.latestRequestId) {
+      requested = state.plot
+      requestedSignature = signature(state)
+    }
     if (state.result !== prev.result) {
+      evidenceSignature = requestedSignature
       if (state.result?.kind === 'ok') stripSource = { result: state.result, requested }
       else if (!state.result) stripSource = null
     }
@@ -91,6 +135,7 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
       refreshStrips(state)
       refreshSetbacks(state)
     }
+    refreshEvidence(state)
     if (state.layers !== prev.layers) applyLayers(state)
   }
 
@@ -101,10 +146,15 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
   if (initial.result?.kind === 'ok') stripSource = { result: initial.result, requested }
   refreshStrips(initial)
   refreshSetbacks(initial)
+  refreshEvidence(initial)
   applyLayers(initial)
   const unsubscribe = store.subscribe(onChange)
-  map.on('moveend', refreshLabels)
-  map.on('resize', refreshLabels)
+  const refreshView = () => {
+    refreshLabels()
+    refreshSetbacks(store.getState())
+  }
+  map.on('moveend', refreshView)
+  map.on('resize', refreshView)
   map.on('style.load', install)
 
   return {
@@ -115,8 +165,8 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
     },
     detach() {
       unsubscribe()
-      map.off('moveend', refreshLabels)
-      map.off('resize', refreshLabels)
+      map.off('moveend', refreshView)
+      map.off('resize', refreshView)
       map.off('style.load', install)
       for (const overlay of overlays) overlay.remove()
     },

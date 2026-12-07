@@ -1,8 +1,10 @@
 import { unproject } from '../geometry/projection'
 import { inputFor } from '../geometry/test-plots'
+import { plotFixtures } from '../fixtures/plots'
+import { loadSample } from '../state/samples'
 import { createAppStore } from '../state/store'
 import type { LngLat } from '../types/geometry'
-import { attachContextBuildings, HIDE_DELAY_MS } from './contextBuildings'
+import { attachContextBuildings, buildingsInside, HIDE_DELAY_MS } from './contextBuildings'
 import { BUILDING_LAYER, fakeMap } from './testing/fakeMap'
 import { TEST_ORIGIN } from './testing/projector'
 
@@ -102,4 +104,57 @@ describe('surrounding buildings', () => {
     expect(fake.listenerCount()).toBe(0)
     expect(fake.filter('building-3d')).toEqual(['!', ['has', 'hide_3d']])
   })
+})
+
+it('hides intersecting buildings even when their centre is outside, and all multipolygon pieces', () => {
+  const plot = inputFor(plotRing)
+  const feature = (id: string | number, rings: LngLat[][]) => ({
+    id,
+    geometry: { type: 'MultiPolygon', coordinates: rings.map((ring) => [[...ring, ring[0]]]) },
+  })
+  const features = [
+    feature(1, [square(-30, 10, 35)]),
+    feature('tile-building', [square(80, 80, 2), square(10, 10, 4)]),
+    feature(3, [square(80, 80, 2)]),
+  ]
+  expect(buildingsInside(features, plot)).toEqual([1, 'tile-building'])
+})
+
+it('does not hide a building when the plot falls entirely in its courtyard', () => {
+  const outer = square(-20, -20, 100)
+  const hole = square(-1, -1, 55)
+  expect(
+    buildingsInside(
+      [
+        {
+          id: 7,
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [...outer, outer[0]],
+              [...hole, hole[0]],
+            ],
+          },
+        },
+      ],
+      inputFor(plotRing),
+    ),
+  ).toEqual([])
+})
+
+it('hides buildings when a sample is loaded and restores them after moving or deletion', () => {
+  const { store, fake } = setup()
+  const sample = plotFixtures.find((fixture) => fixture.id === 'C')
+  if (!sample) throw new Error('Missing sample')
+  loadSample(store, sample, TEST_ORIGIN)
+  vi.advanceTimersByTime(HIDE_DELAY_MS)
+  expect(hidden(fake.filter('building-3d'))).toContain('["literal",[1]]')
+  loadSample(store, sample, [TEST_ORIGIN[0] + 0.01, TEST_ORIGIN[1]])
+  vi.advanceTimersByTime(HIDE_DELAY_MS)
+  expect(fake.filter('building-3d')).toEqual(['!', ['has', 'hide_3d']])
+  loadSample(store, sample, TEST_ORIGIN)
+  vi.advanceTimersByTime(HIDE_DELAY_MS)
+  store.getState().deletePlot()
+  vi.advanceTimersByTime(HIDE_DELAY_MS)
+  expect(fake.filter('building-3d')).toEqual(['!', ['has', 'hide_3d']])
 })

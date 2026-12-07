@@ -3,6 +3,7 @@ import type { LayerSpecification } from 'maplibre-gl'
 import type { EngineOk } from '../types/engine'
 import type { LngLat, Ring } from '../types/geometry'
 import { unproject } from '../geometry/projection'
+import type { ScreenProjector } from './labels'
 import { formatLengthM } from './format'
 
 export const SETBACK_SOURCE_ID = 'plot-setbacks'
@@ -12,7 +13,7 @@ const closed = (ring: Ring, origin: LngLat) => {
   return (first ? [...ring, first] : []).map((point) => [...unproject(point, origin)])
 }
 
-export function setbackFeatures(result: EngineOk): FeatureCollection {
+export function setbackFeatures(result: EngineOk, screen: ScreenProjector): FeatureCollection {
   const { origin, setbacks, envelope } = result
   const features: Feature<Geometry>[] = setbacks.band.map((polygon) => ({
     type: 'Feature',
@@ -29,12 +30,27 @@ export function setbackFeatures(result: EngineOk): FeatureCollection {
         properties: { kind: 'line' },
         geometry: { type: 'LineString', coordinates: closed(ring, origin) },
       })
-  for (const label of setbacks.labels)
+  for (const label of setbacks.labels) {
+    const atEdge = screen.project([...unproject(label.edgeAt, origin)])
+    const atInset = screen.project([...unproject(label.insetAt, origin)])
+    const atEnd = screen.project([...unproject(label.edgeEnd, origin)])
+    const thicknessPx = Math.hypot(atInset.x - atEdge.x, atInset.y - atEdge.y)
+    const clearancePx = SETBACK_TEXT_PX / 2 + SETBACK_HALO_PX + SETBACK_LABEL_GAP_PX
+    const fraction =
+      thicknessPx < clearancePx * 2 && thicknessPx > 0 ? 1 + clearancePx / thicknessPx : 0.5
+    const at = {
+      x: label.edgeAt.x + (label.insetAt.x - label.edgeAt.x) * fraction,
+      y: label.edgeAt.y + (label.insetAt.y - label.edgeAt.y) * fraction,
+    }
+    let rotation = (Math.atan2(atEnd.y - atEdge.y, atEnd.x - atEdge.x) * 180) / Math.PI
+    if (rotation > 90) rotation -= 180
+    if (rotation < -90) rotation += 180
     features.push({
       type: 'Feature',
-      properties: { kind: 'label', text: `${formatLengthM(label.distanceM)} setback` },
-      geometry: { type: 'Point', coordinates: [...unproject(label.at, origin)] },
+      properties: { kind: 'label', text: `${formatLengthM(label.distanceM)} setback`, rotation },
+      geometry: { type: 'Point', coordinates: [...unproject(at, origin)] },
     })
+  }
   return { type: 'FeatureCollection', features }
 }
 
@@ -43,6 +59,7 @@ const SETBACK_OPACITY = 0.12
 const SETBACK_LINE_PX = 1
 const SETBACK_DASH = [3, 3]
 const SETBACK_TEXT_PX = 12
+const SETBACK_LABEL_GAP_PX = 2
 const SETBACK_HALO_COLOUR = '#ffffff'
 const SETBACK_HALO_PX = 1.5
 export const SETBACK_LAYERS: readonly LayerSpecification[] = [
@@ -73,6 +90,10 @@ export const SETBACK_LAYERS: readonly LayerSpecification[] = [
       'text-field': ['get', 'text'],
       'text-font': ['Noto Sans Regular'],
       'text-size': SETBACK_TEXT_PX,
+      'text-rotate': ['get', 'rotation'],
+      'text-rotation-alignment': 'viewport',
+      'text-allow-overlap': false,
+      'text-ignore-placement': false,
     },
     paint: {
       'text-color': SETBACK_COLOUR,
