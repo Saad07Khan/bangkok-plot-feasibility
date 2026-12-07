@@ -100,7 +100,11 @@ describe('plot overlays', () => {
     const plot = inputFor(rect, 12)
     store.getState().commitPlot(plot)
     expect(texts(fake.data('plot-labels'))).toEqual(
-      expect.arrayContaining(['A · Road 12.00 m · 40.00 m', '50.00 m', '2,000.00 m²']),
+      expect.arrayContaining([
+        'Road A | 12.00 m wide | 40.00 m frontage',
+        '50.00 m',
+        '2,000.00 m²',
+      ]),
     )
     store.getState().setPlot(inputFor([...rect.slice(0, 2), { x: 40, y: 60 }, { x: 0, y: 60 }], 12))
     expect(texts(fake.data('plot-labels'))).toContain('60.00 m')

@@ -62,7 +62,7 @@ it('targets actual failed roads by default and isolates the selected check', () 
   expect(features.filter((feature) => feature.properties.kind === 'area')).toHaveLength(1)
   expect(features.filter((feature) => feature.properties.kind === 'edge')).toHaveLength(1)
   expect(
-    features.some((feature) => feature.properties.text === 'Entered 4.50 m · Required 10.00 m'),
+    features.some((feature) => feature.properties.text === 'Entered 4.50 m | Required 10.00 m'),
   ).toBe(true)
   store.getState().selectCheck('unrelated')
   expect(roadEvidence(store.getState(), plot, result).features).toEqual([])
@@ -103,7 +103,7 @@ it('does not invent a missing frontage segment or strip', () => {
   expect(features.filter((feature) => feature.properties.kind === 'edge')).toHaveLength(1)
   expect(features.filter((feature) => feature.properties.kind === 'area')).toHaveLength(0)
   expect(features.find((feature) => feature.properties.kind === 'label')?.properties.text).toBe(
-    'Frontage 8.00 m · Required 12.00 m',
+    'Frontage 8.00 m | Required 12.00 m',
   )
 })
 

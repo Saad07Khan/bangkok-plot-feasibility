@@ -13,6 +13,9 @@ const LABEL_GAP_PX = 20
 const LABEL_CHAR_PX = 7
 const LABEL_PADDING_PX = 8
 
+// Wide enough that road labels stay on one line.
+const LABEL_MAX_WIDTH_EM = 30
+
 export type LabelKind = 'edge' | 'road' | 'area'
 export type LabelProperties = { readonly text: string; readonly kind: LabelKind }
 export type LabelCollection = FeatureCollection<Point, LabelProperties>
@@ -49,7 +52,7 @@ export function plotLabels(plot: PlotInput | null, screen: ScreenProjector): Lab
     const text =
       widthM === undefined
         ? length
-        : `${roadLetter(plot.roads.findIndex((road) => road.key === edge.key))} · Road ${formatLengthM(widthM)} · ${length}`
+        : `Road ${roadLetter(plot.roads.findIndex((road) => road.key === edge.key))} | ${formatLengthM(widthM)} wide | ${length} frontage`
     if (lengthM === 0 || lengthPx < labelWidthPx(text)) return []
     const gapM = (LABEL_GAP_PX * lengthM) / lengthPx
     const nx = (outwardSign * (b.y - a.y)) / lengthM
@@ -85,6 +88,7 @@ export const LABEL_LAYERS: readonly LayerSpecification[] = [
     minzoom: LABEL_MIN_ZOOM,
     layout: {
       'text-field': ['get', 'text'],
+      'text-max-width': LABEL_MAX_WIDTH_EM,
       'text-font': LABEL_FONT,
       'text-size': ['case', ['==', ['get', 'kind'], 'area'], AREA_LABEL_SIZE_PX, LABEL_SIZE_PX],
       'text-allow-overlap': false,

@@ -65,7 +65,7 @@ export function roadEvidence(
       type: 'Feature',
       properties: {
         kind: 'label',
-        text: `${actual} ${formatLengthM(target.actual)} · Required ${formatLengthM(target.required)}`,
+        text: `${actual} ${formatLengthM(target.actual)} | Required ${formatLengthM(target.required)}`,
       },
       geometry: { type: 'Point', coordinates: [...position] },
     })

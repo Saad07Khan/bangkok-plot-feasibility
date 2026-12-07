@@ -35,7 +35,12 @@ describe('plot labels', () => {
   it('labels every edge in metres and the road edge with its width', () => {
     const texts = placed(inputFor(rect, 12), 10).map((l) => l.text)
     expect(texts).toEqual(
-      expect.arrayContaining(['A · Road 12.00 m · 24.30 m', '50.00 m', '24.30 m', '1,215.00 m²']),
+      expect.arrayContaining([
+        'Road A | 12.00 m wide | 24.30 m frontage',
+        '50.00 m',
+        '24.30 m',
+        '1,215.00 m²',
+      ]),
     )
     expect(texts).toHaveLength(5)
   })
@@ -80,6 +85,6 @@ it('letters roads in road-list order rather than ring order', () => {
   if (!a || !b) throw new Error('Missing edge')
   second.key = edgeKey(a, b)
   const texts = placed({ ...plot, roads: [second, first] }, 20).map((l) => l.text)
-  expect(texts).toContain('A · Road 8.00 m · 50.00 m')
-  expect(texts).toContain('B · Road 12.00 m · 24.30 m')
+  expect(texts).toContain('Road A | 8.00 m wide | 50.00 m frontage')
+  expect(texts).toContain('Road B | 12.00 m wide | 24.30 m frontage')
 })

@@ -54,7 +54,7 @@ function dimensionArrow(from: Vec2, to: Vec2): Vec2[][] {
 
 function setbackText(road: boolean, requiredM: number, actualM: number | null): string {
   const required = `${road ? 'Road' : 'Boundary'} setback min ${formatLengthM(requiredM)}`
-  return actualM === null ? required : `${required} · actual ${formatLengthM(actualM)}`
+  return actualM === null ? required : `${required} | actual ${formatLengthM(actualM)}`
 }
 
 export function setbackFeatures(
