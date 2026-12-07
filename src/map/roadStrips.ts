@@ -34,6 +34,22 @@ function closed(ring: Ring, origin: LngLat): Position[] {
   return positions(first ? [...ring, first] : [], origin)
 }
 
+// Arrowhead size as a share of the road width, capped so narrow roads stay readable.
+const ARROW_SHARE = 0.15
+const ARROW_MAX_M = 1.5
+
+function arrowHeads(ends: readonly Vec2[], along: Vec2, outward: Vec2, sizeM: number): Vec2[][] {
+  return ends.map((end, i) => {
+    const sign = i === 0 ? -1 : 1
+    const back = { x: end.x - outward.x * sign * sizeM, y: end.y - outward.y * sign * sizeM }
+    return [
+      { x: back.x + along.x * sizeM * 0.6, y: back.y + along.y * sizeM * 0.6 },
+      end,
+      { x: back.x - along.x * sizeM * 0.6, y: back.y - along.y * sizeM * 0.6 },
+    ]
+  })
+}
+
 const pieceLengthM = ([a, b]: readonly [Vec2, Vec2]) => Math.hypot(b.x - a.x, b.y - a.y)
 
 // The cross-section and width label sit on the longest piece of the centreline.
@@ -51,12 +67,18 @@ function sectionAndWidth(strip: RoadStrip, origin: LngLat): Feature<Geometry, St
     { x: at.x - nx, y: at.y - ny },
     { x: at.x + nx, y: at.y + ny },
   ]
+  const along = { x: (b.x - a.x) / lengthM, y: (b.y - a.y) / lengthM }
+  const outward = { x: nx / half, y: ny / half }
+  const sizeM = Math.min(strip.widthM * ARROW_SHARE, ARROW_MAX_M)
   return [
     feature({ type: 'LineString', coordinates: positions(ends, origin) }, 'section'),
+    ...arrowHeads(ends, along, outward, sizeM).map((head) =>
+      feature({ type: 'LineString', coordinates: positions(head, origin) }, 'section'),
+    ),
     feature(
       { type: 'Point', coordinates: [...unproject(at, origin)] },
       'width',
-      formatLengthM(strip.widthM),
+      `${formatLengthM(strip.widthM)} road width`,
     ),
   ]
 }

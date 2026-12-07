@@ -68,7 +68,9 @@ describe('road strip features', () => {
     if (section?.geometry.type !== 'LineString') throw new Error('Missing section')
     const [a, b] = local(section.geometry.coordinates)
     expect(a && b && Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(12, 3)
-    expect(features.find((f) => f.properties.kind === 'width')?.properties.text).toBe('12.00 m')
+    expect(features.find((f) => f.properties.kind === 'width')?.properties.text).toBe(
+      '12.00 m road width',
+    )
     const centreline = features.find((f) => f.properties.kind === 'centreline')
     expect(centreline?.properties.text).toBe('Assumed right of way')
     if (centreline?.geometry.type !== 'LineString') throw new Error('Missing centreline')
@@ -85,7 +87,7 @@ describe('road strip features', () => {
     if (area?.geometry.type !== 'Polygon') throw new Error('Missing area')
     const outer = local(area.geometry.coordinates[0] ?? [])
     expect(ringAreaM2(outer.slice(0, -1))).toBeCloseTo(52 * 12 + 6 * 50, 1)
-    expect(features.filter((f) => f.properties.kind === 'section')).toHaveLength(2)
+    expect(features.filter((f) => f.properties.kind === 'section')).toHaveLength(6)
   })
   it('is empty without strips', () => {
     expect(roadStripFeatures([], TEST_ORIGIN).features).toEqual([])
