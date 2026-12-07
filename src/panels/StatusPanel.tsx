@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from 'react'
 import { useStore } from 'zustand'
 import { appStore, selectSelectedDesign, type AppStore } from '../state/store'
 import { StatusChip } from '../ui/StatusChip'
-import { failureExplanation } from './failureExplanation'
 import { statusLine, type StatusLine } from './statusLine'
 import styles from './Panels.module.css'
 
@@ -69,7 +68,7 @@ export function StatusPanel({
                   }}
                 >
                   {check.label}
-                  {failureExplanation(check) ? ` · ${failureExplanation(check)}` : ''}
+                  {check.failureSummary ? ` · ${check.failureSummary}` : ''}
                 </button>
               </li>
             ))}

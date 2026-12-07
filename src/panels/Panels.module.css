@@ -16,6 +16,7 @@
 }
 
 .statusRow {
+  flex: none;
   position: sticky;
   top: var(--checks-sticky-top, 0px);
   z-index: 5;
