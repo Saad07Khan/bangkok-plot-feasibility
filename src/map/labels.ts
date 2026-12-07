@@ -49,11 +49,17 @@ export function plotLabels(plot: PlotInput | null, screen: ScreenProjector): Lab
     const lengthPx = Math.hypot(pb.x - pa.x, pb.y - pa.y)
     const widthM = widths.get(edge.key)
     const length = formatLengthM(lengthM)
-    const text =
+    const letter = roadLetter(plot.roads.findIndex((road) => road.key === edge.key))
+    // Short road edges fall back to a shorter label rather than none.
+    const options =
       widthM === undefined
-        ? length
-        : `Road ${roadLetter(plot.roads.findIndex((road) => road.key === edge.key))} | ${formatLengthM(widthM)} wide | ${length} frontage`
-    if (lengthM === 0 || lengthPx < labelWidthPx(text)) return []
+        ? [length]
+        : [
+            `Road ${letter} | ${formatLengthM(widthM)} wide | ${length} frontage`,
+            `Road ${letter} | ${formatLengthM(widthM)} wide`,
+          ]
+    const text = options.find((option) => lengthPx >= labelWidthPx(option))
+    if (lengthM === 0 || !text) return []
     const gapM = (LABEL_GAP_PX * lengthM) / lengthPx
     const nx = (outwardSign * (b.y - a.y)) / lengthM
     const ny = (outwardSign * -(b.x - a.x)) / lengthM

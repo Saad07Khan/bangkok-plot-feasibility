@@ -35,12 +35,7 @@ describe('plot labels', () => {
   it('labels every edge in metres and the road edge with its width', () => {
     const texts = placed(inputFor(rect, 12), 10).map((l) => l.text)
     expect(texts).toEqual(
-      expect.arrayContaining([
-        'Road A | 12.00 m wide | 24.30 m frontage',
-        '50.00 m',
-        '24.30 m',
-        '1,215.00 m²',
-      ]),
+      expect.arrayContaining(['Road A | 12.00 m wide', '50.00 m', '24.30 m', '1,215.00 m²']),
     )
     expect(texts).toHaveLength(5)
   })
