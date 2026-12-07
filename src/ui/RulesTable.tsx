@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { InfoTip } from './InfoTip'
 import styles from './RulesTable.module.css'
 
@@ -5,7 +6,7 @@ export type RuleRow = {
   id: string
   rule: string
   value: string
-  info?: string
+  info?: ReactNode
   source: { label: string; url: string }
 }
 
@@ -32,7 +33,11 @@ export function RulesTable({ caption, rows }: Props) {
               <th scope="row">{row.rule}</th>
               <td className={styles.value}>
                 {row.value}
-                {row.info && <InfoTip label={`About ${row.rule}`}>{row.info}</InfoTip>}
+                {row.info && (
+                  <span className={styles.info}>
+                    <InfoTip label={`About ${row.rule}`}>{row.info}</InfoTip>
+                  </span>
+                )}
               </td>
               <td>
                 <a

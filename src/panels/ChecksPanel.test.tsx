@@ -18,34 +18,25 @@ const group = (name: RegExp) => {
 }
 const openRow = (label: string) =>
   fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }))
-const region = (button: HTMLElement) =>
-  document.getElementById(button.getAttribute('aria-controls') ?? '')
 
 describe('ChecksPanel', () => {
   it('groups checks in the inspector order with counts', () => {
     render(<ChecksPanel store={fixtureStore()} />)
     const titles = screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)
     expect(titles).toEqual([
-      expect.stringMatching(/^Zoning/),
-      expect.stringMatching(/^Roads/),
       expect.stringMatching(/^Setbacks/),
       expect.stringMatching(/^Height/),
       expect.stringMatching(/^FAR and open space/),
-      expect.stringMatching(/^Fire and access/),
       expect.stringMatching(/^Classification/),
     ])
     expect(group(/^FAR and open space/).textContent).toContain('2 pass')
-    expect(group(/^Roads/).textContent).toContain('1 to review')
+    expect(screen.queryByText('Road connection')).toBeNull()
   })
 
-  it('hides empty categories and keeps warn-only groups closed', () => {
+  it('moves warn-only categories out of the calculated groups', () => {
     const roadsOnly = tower.checks.filter((check) => check.category === 'roads')
     render(<ChecksPanel store={fixtureStore([withChecks(roadsOnly)])} />)
-    expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(1)
-    const roads = group(/^Roads/)
-    expect(roads.textContent).toContain('1 to review')
-    expect(roads.getAttribute('aria-expanded')).toBe('false')
-    expect(region(roads)?.hidden).toBe(true)
+    expect(screen.queryByRole('heading', { level: 4 })).toBeNull()
   })
 
   it('opens a group with a failure and toggles from the keyboard button', () => {
@@ -56,7 +47,7 @@ describe('ChecksPanel', () => {
     const far = group(/^FAR and open space/)
     expect(far.textContent).toContain('1 pass|1 fail')
     expect(far.getAttribute('aria-expanded')).toBe('true')
-    expect(group(/^Zoning/).getAttribute('aria-expanded')).toBe('false')
+    expect(group(/^Height/).getAttribute('aria-expanded')).toBe('true')
     fireEvent.click(far)
     expect(far.getAttribute('aria-expanded')).toBe('false')
   })
@@ -64,6 +55,7 @@ describe('ChecksPanel', () => {
   it('opens a group that gains a failure in a later result', () => {
     const store = fixtureStore()
     render(<ChecksPanel store={store} />)
+    fireEvent.click(group(/^Height/))
     expect(group(/^Height/).getAttribute('aria-expanded')).toBe('false')
     const failing = withChecks(
       tower.checks.map((check) =>
@@ -76,19 +68,11 @@ describe('ChecksPanel', () => {
 
   it('shows actual, required, margin, status, source link and rule tip on each row', () => {
     render(<ChecksPanel store={fixtureStore()} />)
-    fireEvent.click(group(/^FAR and open space/))
     openRow('Floor area ratio')
     const row = screen.getByText('Floor area ratio').closest('li')
     if (!row) throw new Error('Missing row')
     const facts = [...row.querySelectorAll('th, td')].map((el) => el.textContent)
-    expect(facts).toEqual([
-      'Actual',
-      'Required',
-      'Difference',
-      '4.26',
-      '8:1',
-      '7,488 m² below the limit',
-    ])
+    expect(facts).toEqual(['Actual', 'Required', '4.26', '8:1'])
     expect(row.querySelector('[data-status]')?.getAttribute('data-status')).toBe('pass')
     const link = within(row).getByRole('link')
     expect(link.getAttribute('href')).toBe(fixtureResult.rules[0]?.source.url)
@@ -100,12 +84,10 @@ describe('ChecksPanel', () => {
     expect(document.getElementById(tip ?? '')?.textContent).toContain('8:1')
   })
 
-  it('reads warn as Review, never Pass', () => {
+  it('does not present unknown evidence as a calculated pass or failure', () => {
     render(<ChecksPanel store={fixtureStore()} />)
-    const row = screen.getByText('Road connection').closest('li')
-    if (!row) throw new Error('Missing row')
-    expect(within(row).getByText('Review')).toBeTruthy()
-    expect(within(row).queryByText('Pass')).toBeNull()
+    expect(screen.queryByText('Road connection')).toBeNull()
+    expect(screen.queryByText('Review')).toBeNull()
   })
 
   it('shows a suggestion as a plain line only when present, with no apply button', () => {
@@ -114,7 +96,9 @@ describe('ChecksPanel', () => {
       check.id === 'far' ? { ...check, status: 'fail' as const, suggestion } : check,
     )
     render(<ChecksPanel store={fixtureStore([withChecks(checks)])} />)
-    expect(screen.getByText(suggestion).closest('li')?.textContent).toContain('Floor area ratio')
+    expect(
+      screen.getByText((text) => text.includes(suggestion)).closest('li')?.textContent,
+    ).toContain('Floor area ratio')
     expect(screen.getAllByText(/recheck/)).toHaveLength(1)
     expect(screen.queryByRole('button', { name: /apply/i })).toBeNull()
   })
@@ -128,7 +112,7 @@ describe('ChecksPanel', () => {
     const toggle = screen.getByText(label).closest('button')
     if (toggle?.getAttribute('aria-expanded') === 'false') fireEvent.click(toggle)
     expect(screen.getByText(label)).toBeTruthy()
-    expect(screen.getAllByText(margin).length).toBeGreaterThan(0)
+    expect(screen.queryByText(margin)).toBeNull()
   })
 
   it('keeps the one-line summary short by dropping bracketed qualifiers', () => {
@@ -156,20 +140,22 @@ it('keeps the short requirement in the cell and full rule wording in the tooltip
   const rule = loadRules().find((rule) => rule.id === 'zone')
   const check = tower.checks.find((check) => check.id === 'zone')
   if (!rule || !check) throw new Error('Missing zone')
-  const store = fixtureStore([withChecks([{ ...check, limit: rule.value }])])
+  const store = fixtureStore([withChecks([{ ...check, status: 'pass', limit: rule.value }])])
   store.setState({
     result: {
       ...fixtureResult,
-      designs: [withChecks([{ ...check, limit: rule.value }])],
+      designs: [withChecks([{ ...check, status: 'pass', limit: rule.value }])],
       rules: [rule],
     },
   })
   render(<ChecksPanel store={store} />)
-  fireEvent.click(group(/^Zoning/))
   openRow('Zone')
   const row = screen.getByText('Zone').closest('li')
   expect(row?.querySelectorAll('td')[1]?.textContent).toBe('Zone ย.10')
-  expect(row?.querySelector('[role="tooltip"]')?.textContent).toContain(rule.value)
+  const info = within(row!).getByRole('button', { name: 'About Zone' })
+  expect(
+    document.getElementById(info.getAttribute('aria-describedby') ?? '')?.textContent,
+  ).toContain(rule.value)
 })
 
 it('leaves definition differences empty and keeps reconciliation notes in the tip', () => {
@@ -194,16 +180,17 @@ it('leaves definition differences empty and keeps reconciliation notes in the ti
       ])}
     />,
   )
-  fireEvent.click(group(/^Zoning/))
   openRow('FAR definition')
   const row = screen.getByText('FAR definition').closest('li')
-  expect(row?.querySelectorAll('td')[2]?.textContent).toBe('')
-  expect(row?.querySelector('[role="tooltip"]')?.textContent).toContain(note)
+  expect(row?.querySelectorAll('td')).toHaveLength(2)
+  const info = within(row!).getByRole('button', { name: 'About FAR definition' })
+  expect(
+    document.getElementById(info.getAttribute('aria-describedby') ?? '')?.textContent,
+  ).toContain(note)
 })
 
 it('uses applicability columns and an informational tag for classification', () => {
   render(<ChecksPanel store={fixtureStore()} />)
-  fireEvent.click(group(/^Classification/))
   openRow('High-rise building')
   const row = screen.getByText('High-rise building').closest('li')
   expect([...(row?.querySelectorAll('th') ?? [])].map((cell) => cell.textContent)).toEqual([
@@ -243,4 +230,37 @@ it('moves excluded checks into one closed section after the main groups', () => 
   expect(summary.closest('details')?.open).toBe(false)
   expect(summary.closest('details')?.textContent).toContain('Under 23 m, not high-rise')
   expect(screen.getByText('Excluded rule').closest('details')).toBe(summary.closest('details'))
+})
+
+it('reveals a closed group and check from a failure request', () => {
+  const checks = tower.checks.map((check) =>
+    check.id === 'far' ? { ...check, status: 'fail' as const, numericGap: '3.20 m² over' } : check,
+  )
+  const store = fixtureStore([withChecks(checks)])
+  const { rerender } = render(<ChecksPanel store={store} />)
+  const row = screen.getByRole('button', { name: /^Floor area ratio/ })
+  fireEvent.click(row)
+  fireEvent.click(group(/^FAR and open space/))
+  rerender(
+    <ChecksPanel store={store} reveal={{ designId: tower.id, checkId: 'far', request: 1 }} />,
+  )
+  expect(group(/^FAR and open space/).getAttribute('aria-expanded')).toBe('true')
+  expect(row.getAttribute('aria-expanded')).toBe('true')
+  expect(document.activeElement).toBe(row)
+  expect(screen.getByText('3.20 m² over')).toBeTruthy()
+  expect(screen.queryByRole('columnheader', { name: 'Difference' })).toBeNull()
+})
+
+it('selects passing and failing calculated checks from the row or status, but not stale results', () => {
+  const store = fixtureStore()
+  render(<ChecksPanel store={store} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Show Floor area ratio on the map' }))
+  expect(store.getState().selectedCheckId).toBe('far')
+  fireEvent.click(screen.getByRole('button', { name: /^Height from road$/ }))
+  expect(store.getState().selectedCheckId).toBe('height-road')
+  act(() => {
+    store.setState({ pending: true, selectedCheckId: null })
+  })
+  fireEvent.click(screen.getByRole('button', { name: /^Floor area ratio$/ }))
+  expect(store.getState().selectedCheckId).toBeNull()
 })

@@ -28,8 +28,8 @@
   display: flex;
   flex: 1;
   align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0 var(--space-2);
   min-width: 0;
 }
@@ -151,4 +151,51 @@
 .note {
   font: var(--type-body-m);
   color: var(--color-muted);
+}
+
+.actual[data-status='pass'] {
+  color: var(--color-pass);
+}
+.actual[data-status='fail'] {
+  color: var(--color-fail);
+}
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.gap {
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font: var(--type-body-s);
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.toggle {
+  scroll-margin-top: calc(
+    var(--checks-status-height, 0px) + var(--checks-sticky-top, 0px) + var(--space-4)
+  );
+}
+
+.measurement {
+  padding-inline-start: var(--space-4);
+}
+.explanation {
+  margin: 0;
+  font: var(--type-body-m);
+  overflow-wrap: anywhere;
+}
+.statusButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.statusButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  border-radius: var(--radius-control);
 }

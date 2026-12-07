@@ -3,6 +3,7 @@ import { appStore, selectShownResult, type AppStore } from '../state/store'
 import { Card } from '../ui/Card'
 import { RulesTable } from '../ui/RulesTable'
 import { sourceLink } from './format'
+import { RuleInfo } from './RuleInfo'
 
 export function RulesPanel({ store = appStore }: { store?: AppStore }) {
   const result = useStore(store, selectShownResult)
@@ -15,7 +16,7 @@ export function RulesPanel({ store = appStore }: { store?: AppStore }) {
           id: rule.id,
           rule: rule.label,
           value: rule.shortValue ?? rule.value,
-          info: `${rule.value}. Source ${rule.source.status.toLowerCase()}.`,
+          info: <RuleInfo id={rule.id} wording={rule.value} source={rule.source} />,
           source: sourceLink(rule.source),
         }))}
       />

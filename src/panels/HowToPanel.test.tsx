@@ -2,6 +2,8 @@
 import { plotFixtures } from '../fixtures/plots'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+import { act } from '@testing-library/react'
+import { createAppStore } from '../state/store'
 import { HowToPanel } from './HowToPanel'
 
 afterEach(cleanup)
@@ -29,4 +31,14 @@ it('offers all six samples and passes the selected fixture to the map action', (
     fireEvent.change(select, { target: { value: fixture.id } })
     expect(onSample).toHaveBeenLastCalledWith(fixture)
   }
+})
+
+it('shows the loaded sample and clears it when provenance clears', () => {
+  const store = createAppStore()
+  store.setState({ sampleId: 'A' })
+  render(<HowToPanel store={store} />)
+  const select = screen.getByRole('combobox', { name: 'Try a sample' })
+  expect(select).toHaveProperty('value', 'A')
+  act(() => store.setState({ sampleId: null }))
+  expect(select).toHaveProperty('value', '')
 })

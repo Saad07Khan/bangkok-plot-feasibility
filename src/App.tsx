@@ -10,7 +10,8 @@ import { RulesPanel } from './panels/RulesPanel'
 import { DesignPanel } from './panels/DesignPanel'
 import { StatusPanel } from './panels/StatusPanel'
 import { ConceptsPanel } from './panels/ConceptsPanel'
-import { ChecksPanel } from './panels/ChecksPanel'
+import { ChecksPanel, type InspectorReveal } from './panels/ChecksPanel'
+import { UnassessedPanel } from './panels/UnassessedPanel'
 import { NotEvaluatedPanel } from './panels/NotEvaluatedPanel'
 import { attachRenderLayer } from './render/attach'
 import { loadSample } from './state/samples'
@@ -32,6 +33,7 @@ const attachLayer = (map: MapLibreMap) => attachRenderLayer(map, appStore)
 
 export function App() {
   const mapRef = useRef<MapLibreMap | null>(null)
+  const [reveal, setReveal] = useState<InspectorReveal>()
   const [mode, setMode] = useState<DrawMode>('polygon')
   const [drawError, setDrawError] = useState<string | null>(null)
   return (
@@ -80,8 +82,17 @@ export function App() {
           </div>
         </div>
         <aside className={`${styles.panel} ${styles.checks}`} aria-label="Plot checks">
-          <StatusPanel />
-          <ChecksPanel />
+          <StatusPanel
+            onReveal={(designId, checkId) =>
+              setReveal((previous) => ({
+                designId,
+                checkId,
+                request: (previous?.request ?? 0) + 1,
+              }))
+            }
+          />
+          <ChecksPanel reveal={reveal} />
+          <UnassessedPanel />
           <NotEvaluatedPanel />
           <RulesPanel />
         </aside>

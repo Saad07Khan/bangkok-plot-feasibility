@@ -148,6 +148,7 @@ const tower: Design = {
   fits: true,
   note: null,
   floors,
+  violations: [],
   metrics: {
     plotAreaM2: 2000,
     footprintM2: 1064,
@@ -209,5 +210,10 @@ export const fixtureResult: EngineOk = {
     { id: 'open-space', label: 'Open space', value: '30% of land', source: bma44 },
   ],
   designs: [tower, lowRise],
-  meshes: { envelope: emptyMesh(), designs: [emptyMesh(), emptyMesh()] },
+  meshes: {
+    envelope: emptyMesh(),
+    designs: [emptyMesh(), emptyMesh()],
+    outside: [emptyMesh(), emptyMesh()],
+    heightPlane: emptyMesh(),
+  },
 }

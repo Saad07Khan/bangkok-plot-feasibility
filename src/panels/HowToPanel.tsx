@@ -1,4 +1,6 @@
 import { plotFixtures, type PlotFixture } from '../fixtures/plots'
+import { useStore } from 'zustand'
+import { appStore, type AppStore } from '../state/store'
 import { Select } from '../ui/Select'
 import { Card } from '../ui/Card'
 import styles from './HowToPanel.module.css'
@@ -19,7 +21,14 @@ const steps = [
   },
 ] as const
 
-export function HowToPanel({ onSample }: { onSample?: (fixture: PlotFixture) => void }) {
+export function HowToPanel({
+  onSample,
+  store = appStore,
+}: {
+  onSample?: (fixture: PlotFixture) => void
+  store?: AppStore
+}) {
+  const sampleId = useStore(store, (state) => state.sampleId)
   return (
     <Card title="How to use">
       <ol className={styles.steps}>
@@ -37,7 +46,7 @@ export function HowToPanel({ onSample }: { onSample?: (fixture: PlotFixture) => 
       </ol>
       <Select
         label="Try a sample"
-        value=""
+        value={sampleId ?? ''}
         options={[
           { value: '', label: 'Choose a plot' },
           ...plotFixtures.map((f) => ({ value: f.id, label: `${f.id}: ${f.name}` })),

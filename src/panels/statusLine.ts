@@ -24,9 +24,13 @@ export const issueCopy: Record<PlotIssue, string> = {
 
 function designLine(design: Design): StatusLine {
   const { fail, warn } = countStatuses(design.checks)
-  if (fail > 0) return { tone: 'fail', text: fail === 1 ? '1 check fails' : `${fail} checks fail` }
-  const review = warn > 0 ? ` | ${warn} to review` : ''
-  return { tone: 'pass', text: `Passes modeled checks${review}` }
+  const unknown = warn > 0 ? ` · ${warn} ${warn === 1 ? 'item' : 'items'} cannot be assessed` : ''
+  if (fail > 0)
+    return {
+      tone: 'fail',
+      text: `${fail} calculated ${fail === 1 ? 'check fails' : 'checks fail'}${unknown}`,
+    }
+  return { tone: 'pass', text: `Passes modeled checks${unknown}` }
 }
 
 const STALE_COPY = 'Showing the last valid result.'

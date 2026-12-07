@@ -33,6 +33,7 @@ describe('Checklist', () => {
     )
     const button = screen.getByRole('button', { name: 'About FAR' })
     expect(button.getAttribute('aria-describedby')).toBeTruthy()
+    fireEvent.focus(button)
     expect(screen.getByRole('tooltip').textContent).toBe('Floor area up to 8 times the land.')
     expect(screen.queryByRole('button', { name: 'About Height' })).toBeNull()
   })
@@ -129,4 +130,41 @@ describe('Checklist', () => {
     )
     expect(screen.getByRole('table')).toBeTruthy()
   })
+})
+
+it('reveals a requested check after the user closes it and focuses its toggle', () => {
+  const item = {
+    id: 'height',
+    label: 'Height',
+    status: 'fail' as const,
+    facts: [{ label: 'Actual', value: '33.20 m' }],
+  }
+  const { rerender } = render(<Checklist items={[item]} />)
+  const toggle = screen.getByRole('button', { name: /Height/ })
+  fireEvent.click(toggle)
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  rerender(<Checklist items={[item]} reveal={{ checkId: 'height', request: 1 }} />)
+  expect(toggle.getAttribute('aria-expanded')).toBe('true')
+  expect(document.activeElement).toBe(toggle)
+})
+
+it('shows a supplied numeric gap beside status only when expanded', () => {
+  render(
+    <Checklist
+      items={[
+        {
+          id: 'far',
+          label: 'FAR',
+          status: 'pass',
+          actual: '4.55',
+          requirement: '≤ 8.00',
+          gap: '3.45 spare',
+          facts: [{ label: 'Actual', value: '4.55' }],
+        },
+      ]}
+    />,
+  )
+  expect(screen.queryByText('3.45 spare')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: /FAR/ }))
+  expect(screen.getByText('3.45 spare')).toBeTruthy()
 })

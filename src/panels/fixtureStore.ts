@@ -12,6 +12,7 @@ export function fixtureStore(designs: readonly Design[] = fixtureResult.designs)
         { key: 'west', widthM: 20 },
       ],
     },
+    selectedRoadKey: 'south',
     result: { ...fixtureResult, designs },
     selectedDesignId: designs[0]?.id ?? null,
   })

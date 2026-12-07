@@ -64,6 +64,7 @@
 }
 
 .checks {
+  --checks-sticky-top: var(--space-8);
   grid-area: checks;
 }
 
@@ -95,6 +96,7 @@
   }
 
   .checks {
+    --checks-sticky-top: 0px;
     position: sticky;
     top: calc(var(--space-8) + var(--margin));
     max-height: calc(100dvh - var(--space-8) - var(--margin) * 2);

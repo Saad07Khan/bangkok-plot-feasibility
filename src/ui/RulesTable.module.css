@@ -23,6 +23,16 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.table th + th,
+.table td + td {
+  border-left: 1px solid var(--color-border);
+}
+
+.table th:nth-child(2),
+.table td:nth-child(2) {
+  width: 45%;
+}
+
 .table thead th {
   color: var(--color-muted);
   font-weight: 500;
@@ -32,7 +42,9 @@
   font-weight: 600;
 }
 
-.value {
+.table .value {
+  position: relative;
+  padding-right: calc(var(--target) + var(--space-2));
   font-variant-numeric: tabular-nums;
 }
 
@@ -40,5 +52,14 @@
   font: var(--type-body-s);
   color: var(--color-link);
   text-underline-offset: 2px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.info {
+  position: absolute;
+  top: var(--space-2);
+  right: 0;
+}
+.info button {
+  margin: 0;
 }

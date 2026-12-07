@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { InfoTip } from './InfoTip'
 import { Separated } from './Separated'
 import { StatusChip, type Status } from './StatusChip'
@@ -10,7 +10,11 @@ export type CheckItem = {
   id: string
   label: string
   status: Status
+  explanation?: string
   detail?: string
+  actual?: string
+  requirement?: string
+  gap?: string
   summary?: readonly string[]
   caption?: string
   info?: ReactNode
@@ -60,11 +64,33 @@ function Detail({ item }: { item: CheckItem }) {
   )
 }
 
-function CheckRow({ item }: { item: CheckItem }) {
+export type CheckReveal = { checkId: string; request: number }
+
+function CheckRow({
+  item,
+  reveal,
+  onSelect,
+}: {
+  item: CheckItem
+  reveal?: CheckReveal
+  onSelect?: (id: string) => void
+}) {
   const failing = item.status === 'fail'
   const [open, setOpen] = useState(failing)
   const [wasFailing, setWasFailing] = useState(failing)
   const detailId = useId()
+  const toggle = useRef<HTMLButtonElement>(null)
+  const requested = reveal?.checkId === item.id ? reveal.request : null
+  const [lastRequest, setLastRequest] = useState<number | null>(null)
+  if (requested !== null && requested !== lastRequest) {
+    setLastRequest(requested)
+    setOpen(true)
+  }
+  useLayoutEffect(() => {
+    if (requested === null) return
+    toggle.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' })
+    toggle.current?.focus({ preventScroll: true })
+  }, [requested])
   // A row that starts failing opens; passing again never closes it under the user.
   if (failing !== wasFailing) {
     setWasFailing(failing)
@@ -74,24 +100,40 @@ function CheckRow({ item }: { item: CheckItem }) {
   const text = (
     <span className={styles.text}>
       <span className={styles.label}>{item.label}</span>
+    </span>
+  )
+  const summary = (
+    <>
+      {item.actual !== undefined && (
+        <span className={styles.summary} data-summary="">
+          <span className={styles.actual} data-status={item.status}>
+            {item.actual}
+          </span>
+          {item.requirement && <span> / {item.requirement}</span>}
+        </span>
+      )}
       {item.summary && item.summary.length > 0 && (
         <span className={styles.summary} data-summary="">
           <Separated parts={item.summary} />
         </span>
       )}
       {item.detail && <span className={styles.detail}>{item.detail}</span>}
-    </span>
+    </>
   )
   return (
     <li className={styles.item}>
       <div className={styles.row}>
         {expandable ? (
           <button
+            ref={toggle}
             type="button"
             className={styles.toggle}
             aria-expanded={open}
             aria-controls={detailId}
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              setOpen(!open)
+              onSelect?.(item.id)
+            }}
           >
             <span className={styles.caret} aria-hidden="true" data-open={open}>
               ›
@@ -102,10 +144,29 @@ function CheckRow({ item }: { item: CheckItem }) {
           text
         )}
         {item.info && <InfoTip label={`About ${item.label}`}>{item.info}</InfoTip>}
-        <StatusChip status={item.status} />
+        <span className={styles.status}>
+          {onSelect ? (
+            <button
+              type="button"
+              className={styles.statusButton}
+              aria-label={`Show ${item.label} on the map`}
+              onClick={() => {
+                onSelect(item.id)
+                setOpen(true)
+              }}
+            >
+              <StatusChip status={item.status} />
+            </button>
+          ) : (
+            <StatusChip status={item.status} />
+          )}
+        </span>
       </div>
+      <div className={styles.measurement}>{summary}</div>
+      {item.explanation && <p className={styles.explanation}>{item.explanation}</p>}
       {expandable && open && (
         <div id={detailId} className={styles.body}>
+          {item.gap && <span className={styles.gap}>{item.gap}</span>}
           <Detail item={item} />
         </div>
       )}
@@ -113,11 +174,19 @@ function CheckRow({ item }: { item: CheckItem }) {
   )
 }
 
-export function Checklist({ items }: { items: readonly CheckItem[] }) {
+export function Checklist({
+  items,
+  reveal,
+  onSelect,
+}: {
+  items: readonly CheckItem[]
+  reveal?: CheckReveal
+  onSelect?: (id: string) => void
+}) {
   return (
     <ul className={styles.list}>
       {items.map((item) => (
-        <CheckRow key={item.id} item={item} />
+        <CheckRow key={item.id} item={item} reveal={reveal} onSelect={onSelect} />
       ))}
     </ul>
   )

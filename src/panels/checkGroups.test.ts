@@ -42,7 +42,7 @@ describe('groupChecks', () => {
   it('orders categories, keeps check order and hides empty categories', () => {
     const groups = groupChecks([
       check('f', 'fire-access', 'pass'),
-      check('z', 'zoning', 'warn'),
+      check('z', 'zoning', 'pass'),
       check('h1', 'height', 'fail'),
       check('h2', 'height', 'pass'),
     ])
@@ -92,4 +92,13 @@ describe('designFits', () => {
     expect(designFits(withChecks(false, ['pass']))).toBe(false)
     expect(designFits(withChecks(true, ['pass', 'fail']))).toBe(false)
   })
+})
+
+it('keeps unknown evidence out of calculated groups but retains classification information', () => {
+  const groups = groupChecks([
+    check('zone', 'zoning', 'warn'),
+    check('fire-road', 'fire-access', 'warn'),
+    check('high-rise', 'classification', 'info'),
+  ])
+  expect(groups.map((group) => group.category)).toEqual(['classification'])
 })

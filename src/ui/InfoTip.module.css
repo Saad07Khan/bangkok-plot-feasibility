@@ -29,10 +29,11 @@
 }
 
 .tip {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(100% - var(--space-2));
-  z-index: 2;
+  position: fixed;
+  z-index: 10;
+  width: min(calc(var(--space-8) * 5), calc(100vw - var(--space-4)));
+  max-height: calc(100dvh - var(--space-4));
+  overflow-y: auto;
   display: grid;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
@@ -42,13 +43,9 @@
   box-shadow: var(--shadow-card-hover);
   font: var(--type-body-m);
   color: var(--color-text);
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity var(--ease);
+  overflow-wrap: anywhere;
 }
 
-.root:hover .tip,
-.button:focus-visible + .tip {
-  visibility: visible;
-  opacity: 1;
+.tip[hidden] {
+  display: none;
 }

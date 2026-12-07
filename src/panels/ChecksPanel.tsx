@@ -11,11 +11,13 @@ import {
 import type { Check } from '../types/results'
 import type { AppliedRule } from '../types/rules'
 import { Card } from '../ui/Card'
-import { Checklist, type CheckItem } from '../ui/Checklist'
+import { Checklist, type CheckItem, type CheckReveal } from '../ui/Checklist'
 import { Collapsible } from '../ui/Collapsible'
 import { Separated } from '../ui/Separated'
 import { formatCounts, groupChecks, type CheckGroup } from './checkGroups'
 import { sourceLink } from './format'
+import { RuleInfo } from './RuleInfo'
+import { failureExplanation } from './failureExplanation'
 import styles from './Panels.module.css'
 
 const NO_RULES: readonly AppliedRule[] = []
@@ -24,11 +26,12 @@ const selectRules = (state: AppState) => selectShownResult(state)?.rules ?? NO_R
 function CheckInfo({ check, rules }: { check: Check; rules: readonly AppliedRule[] }) {
   const rule = rules.find((r) => r.id === check.id)
   return (
-    <>
-      <span>{rule?.value ?? check.limit}</span>
-      {check.id.endsWith('-definition') && <span>{check.margin}</span>}
-      <span className={styles.note}>Source: {sourceLink(check.source).label}</span>
-    </>
+    <RuleInfo
+      id={check.id}
+      wording={rule?.value ?? check.limit}
+      source={check.source}
+      note={check.id.endsWith('-definition') ? <span>{check.margin}</span> : undefined}
+    />
   )
 }
 
@@ -49,22 +52,24 @@ const withoutQualifier = (text: string, qualifier: string | null) =>
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-const summaryOf = (check: Check, rules: readonly AppliedRule[]): readonly string[] => {
-  if (check.category === 'classification')
-    return [...check.actual.split(' · '), `Applies: ${check.margin}`]
-  const qualifier = qualifierOf(check)
-  const plain = (text: string) => withoutQualifier(text, qualifier)
-  const gap = check.id.endsWith('-definition') ? '' : plain(check.margin)
-  return [`${plain(check.actual)} / ${plain(shortRequirement(check, rules))}`, gap].filter(Boolean)
-}
-
 const toItem = (check: Check, rules: readonly AppliedRule[]): CheckItem => {
   const qualifier = check.category === 'classification' ? null : qualifierOf(check)
   const plain = (text: string) => withoutQualifier(text, qualifier)
   return {
     id: check.id,
-    summary: summaryOf(check, rules),
+    summary:
+      check.category === 'classification'
+        ? [...check.actual.split(' · '), `Applies: ${check.margin}`]
+        : undefined,
+    actual: check.category === 'classification' ? undefined : plain(check.actual),
+    requirement:
+      check.category === 'classification' ? undefined : plain(shortRequirement(check, rules)),
+    gap:
+      check.category === 'classification' || check.id.endsWith('-definition')
+        ? undefined
+        : check.numericGap,
     label: check.label,
+    explanation: failureExplanation(check),
     status: check.status,
     info: <CheckInfo check={check} rules={rules} />,
     caption: qualifier ? capitalise(qualifier) : undefined,
@@ -74,20 +79,41 @@ const toItem = (check: Check, rules: readonly AppliedRule[]): CheckItem => {
         label: check.category === 'classification' ? 'Applies when' : 'Required',
         value: plain(shortRequirement(check, rules)),
       },
-      {
-        label: check.category === 'classification' ? 'Applies' : 'Difference',
-        value: check.id.endsWith('-definition') ? '' : plain(check.margin),
-      },
+      ...(check.category === 'classification'
+        ? [{ label: 'Applies', value: plain(check.margin) }]
+        : []),
     ],
     link: sourceLink(check.source),
-    note: check.suggestion,
+    note:
+      [check.detail, check.status === 'fail' ? undefined : check.suggestion]
+        .filter(Boolean)
+        .join(' ') || undefined,
   }
 }
 
-function CheckGroupSection({ group, rules }: { group: CheckGroup; rules: readonly AppliedRule[] }) {
+export type InspectorReveal = CheckReveal & { designId: string }
+
+function CheckGroupSection({
+  group,
+  rules,
+  reveal,
+  onSelect,
+}: {
+  group: CheckGroup
+  rules: readonly AppliedRule[]
+  reveal?: CheckReveal
+  onSelect?: (id: string) => void
+}) {
   const hasFailure = group.counts.fail > 0
-  const [open, setOpen] = useState(hasFailure)
+  const [open, setOpen] = useState(true)
   const [hadFailure, setHadFailure] = useState(hasFailure)
+  const request =
+    reveal && group.checks.some((check) => check.id === reveal.checkId) ? reveal.request : null
+  const [lastRequest, setLastRequest] = useState<number | null>(null)
+  if (request !== null && request !== lastRequest) {
+    setLastRequest(request)
+    setOpen(true)
+  }
   // A group that gains a failure opens; fixing it never closes the group under the user.
   if (hasFailure !== hadFailure) {
     setHadFailure(hasFailure)
@@ -100,20 +126,39 @@ function CheckGroupSection({ group, rules }: { group: CheckGroup; rules: readonl
       open={open}
       onOpenChange={setOpen}
     >
-      <Checklist items={group.checks.map((check) => toItem(check, rules))} />
+      <Checklist
+        items={group.checks.map((check) => toItem(check, rules))}
+        reveal={reveal}
+        onSelect={onSelect}
+      />
     </Collapsible>
   )
 }
 
-export function ChecksPanel({ store = appStore }: { store?: AppStore }) {
+export function ChecksPanel({
+  store = appStore,
+  reveal,
+}: {
+  store?: AppStore
+  reveal?: InspectorReveal
+}) {
   const design = useStore(store, selectSelectedDesign)
   const rules = useStore(store, selectRules)
+  const selectCheck = useStore(store, (state) => state.selectCheck)
+  const pending = useStore(store, (state) => state.pending)
+  const current = useStore(store, (state) => state.result?.kind === 'ok' && !state.engineError)
   if (!design) return null
   return (
     <Card title="Checks">
       <div>
         {groupChecks(design.checks).map((group) => (
-          <CheckGroupSection key={`${design.id}:${group.category}`} group={group} rules={rules} />
+          <CheckGroupSection
+            key={`${design.id}:${group.category}`}
+            group={group}
+            rules={rules}
+            onSelect={!pending && current ? selectCheck : undefined}
+            reveal={reveal?.designId === design.id ? reveal : undefined}
+          />
         ))}
         {design.checks.some((check) => check.notApplicableReason) && (
           <details className={styles.notApplicable} key={design.id}>

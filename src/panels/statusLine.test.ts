@@ -76,15 +76,17 @@ describe('statusLine', () => {
   it('counts failures, singular and plural', () => {
     expect(statusLine(input({ design: design(['fail', 'warn']) }))).toEqual({
       tone: 'fail',
-      text: '1 check fails',
+      text: '1 calculated check fails · 1 item cannot be assessed',
     })
-    expect(statusLine(input({ design: design(['fail', 'fail']) }))?.text).toBe('2 checks fail')
+    expect(statusLine(input({ design: design(['fail', 'fail']) }))?.text).toBe(
+      '2 calculated checks fail',
+    )
   })
 
   it('passes modeled checks with the review count', () => {
     expect(statusLine(input({ design: design(['pass', 'warn', 'warn']) }))).toEqual({
       tone: 'pass',
-      text: 'Passes modeled checks | 2 to review',
+      text: 'Passes modeled checks · 2 items cannot be assessed',
     })
     expect(statusLine(input({ design: design(['pass']) }))?.text).toBe('Passes modeled checks')
   })

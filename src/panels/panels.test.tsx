@@ -101,7 +101,8 @@ it('renders every applied rule with its value, clause, status and source link', 
   for (const rule of fixtureResult.rules) {
     const row = screen.getByRole('row', { name: new RegExp(rule.label) })
     expect(within(row).getByText(rule.shortValue ?? rule.value)).toBeTruthy()
-    const tip = within(row).getByRole('tooltip').textContent
+    const info = within(row).getByRole('button')
+    const tip = document.getElementById(info.getAttribute('aria-describedby') ?? '')?.textContent
     expect(tip).toContain(rule.value)
     expect(tip?.toLowerCase()).toContain(rule.source.status.toLowerCase())
     const source = within(row).getByRole('link')
@@ -142,7 +143,7 @@ it('explains each check with its rule text, or its limit when no rule matches, a
   }
   expect(tip('Floor area ratio')).toContain('8:1')
   expect(tip('Floor area ratio')).toContain(fixtureResult.rules[0]?.source.clause ?? 'missing')
-  expect(tip('Road connection')).toContain('Continues to a public road at least 10 m wide')
+  expect(screen.queryByRole('button', { name: 'About Road connection' })).toBeNull()
 })
 
 it('uses the selected design and maps a failed check to Fail', () => {
@@ -215,7 +216,7 @@ describe('StatusPanel', () => {
   it('summarises the selected design', () => {
     const store = fixtureStore()
     render(<StatusPanel store={store} />)
-    expect(statusText()).toContain('Passes modeled checks | 3 to review')
+    expect(statusText()).toContain('Passes modeled checks · 3 items cannot be assessed')
     const first = fixtureResult.designs[0]
     if (!first) throw new Error('Missing fixture design')
     act(() =>
@@ -226,7 +227,7 @@ describe('StatusPanel', () => {
         },
       }),
     )
-    expect(statusText()).toContain(`${first.checks.length} checks fail`)
+    expect(statusText()).toContain(`${first.checks.length} calculated checks fail`)
   })
 
   it('shows nothing while updating, keeps the last result, and an empty state before drawing', () => {

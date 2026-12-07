@@ -31,7 +31,7 @@ export function InputsPanel({ store = appStore }: { store?: AppStore }) {
     store,
     (state) => state.result?.kind === 'invalid' && state.result.issues.includes('no-road-edge'),
   )
-  const road = plot?.roads.find((item) => item.key === selectedRoadKey) ?? plot?.roads[0]
+  const road = plot?.roads.find((item) => item.key === selectedRoadKey)
   return (
     <Card title="Inputs">
       <div className={styles.stack}>
