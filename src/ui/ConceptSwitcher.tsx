@@ -1,5 +1,3 @@
-import type { Floor } from '../types/results'
-import { ConceptDrawing } from './ConceptDrawing'
 import { StatusChip } from './StatusChip'
 import styles from './ConceptSwitcher.module.css'
 
@@ -8,7 +6,6 @@ export type ConceptOption = {
   name: string
   fits: boolean
   note: string | null
-  floors?: readonly Floor[]
   picture?: string
   stats: readonly { label: string; value: string }[]
 }
@@ -51,7 +48,6 @@ function ConceptCard({
           alt={`${option.name} concept picture`}
         />
       )}
-      {option.floors && <ConceptDrawing floors={option.floors} />}
       <dl className={styles.stats}>
         {option.stats.map((stat) => (
           <div key={stat.label} className={styles.stat}>

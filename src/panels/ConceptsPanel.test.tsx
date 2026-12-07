@@ -119,18 +119,10 @@ describe('ConceptsPanel', () => {
   })
 })
 
-it('draws each design floor stack and updates it with the live result', () => {
-  const store = fixtureStore()
-  const { container } = render(<ConceptsPanel store={store} />)
-  const drawings = container.querySelectorAll('[data-concept-drawing]')
-  expect(drawings).toHaveLength(2)
-  expect(drawings[0]?.querySelectorAll('[data-floor]')).toHaveLength(tower.floors.length)
-  expect(drawings[1]?.querySelectorAll('[data-floor]')).toHaveLength(lowRise.floors.length)
-  const oneFloor = { ...tower, floors: tower.floors.slice(0, 1) }
-  act(() => store.setState({ result: { ...fixtureResult, designs: [oneFloor] } }))
-  expect(container.querySelectorAll('[data-floor]')).toHaveLength(1)
-  act(() => store.setState({ result: { ...fixtureResult, designs: [{ ...tower, floors: [] }] } }))
+it('shows pictures only, with no line drawing', () => {
+  const { container } = render(<ConceptsPanel store={fixtureStore()} />)
   expect(container.querySelector('[data-concept-drawing]')).toBeNull()
+  expect(container.querySelector('svg[data-floor], [data-floor]')).toBeNull()
 })
 
 it('omits informational notes from fitting concepts and retains failure reasons', () => {

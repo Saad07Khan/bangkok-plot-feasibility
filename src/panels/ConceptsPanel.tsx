@@ -13,7 +13,6 @@ const toOption = (design: Design, buildingType: BuildingType): ConceptOption => 
   name: design.name,
   fits: designFits(design),
   note: designFits(design) ? null : design.note,
-  floors: design.floors,
   picture: `/concepts/${buildingType}-${design.concept}.webp`,
   stats: [
     { label: 'GFA', value: formatAreaM2(design.metrics.gfaM2) },
