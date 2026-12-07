@@ -1,7 +1,13 @@
 import { Color, DoubleSide, type Material } from 'three'
 import { createMaterials, disposeMaterials, MATERIAL_ROLES, RENDER_ORDER } from './materials'
 
-const translucentRoles = ['designFill', 'outsideFill', 'envelopeFill', 'envelopeEdges'] as const
+const translucentRoles = [
+  'designFill',
+  'outsideFill',
+  'heightPlaneFill',
+  'envelopeFill',
+  'envelopeEdges',
+] as const
 const opaqueRoles = ['designEdges'] as const
 
 describe('createMaterials', () => {

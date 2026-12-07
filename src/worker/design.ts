@@ -7,7 +7,7 @@ import type { GeometryPolicy, Regime } from '../geometry/setbacks'
 import { pickRules } from '../rules/rules'
 import type { Rule } from '../rules/rules'
 import type { BuildingType } from '../types/plot'
-import type { Design, NotEvaluated } from '../types/results'
+import type { Design, FloorViolation, NotEvaluated } from '../types/results'
 
 export type DesignContext = {
   readonly edges: readonly LocalEdge[]
@@ -28,8 +28,13 @@ export function designRules(context: DesignContext, ruleClass: Regime): readonly
   return context.rules.filter((rule) => ids.has(rule.id))
 }
 
-export function toDesign(concept: ConceptResult, context: DesignContext) {
+export function toDesign(
+  concept: ConceptResult,
+  context: DesignContext,
+  violations: readonly FloorViolation[],
+) {
   const rules = designRules(context, concept.ruleClass)
+  const outsideM2 = violations.reduce((sum, violation) => sum + violation.outsideEnvelopeM2, 0)
   const applicable = checks(rules, {
     floors: concept.floors,
     requestedFloorCount: concept.requestedFloorCount,
@@ -40,7 +45,13 @@ export function toDesign(concept: ConceptResult, context: DesignContext) {
     policy: context.policy,
     buildingType: context.buildingType,
     cornerReview: context.cornerReview,
-  })
+  }).map((check) =>
+    check.status === 'fail' &&
+    (check.category === 'height' || check.category === 'setbacks') &&
+    outsideM2 > 0
+      ? { ...check, detail: `${formatAreaM2(outsideM2)} outside the envelope` }
+      : check,
+  )
   const selectedIds = new Set(rules.map((rule) => rule.id))
   const excluded = context.rules
     .filter((rule) => !selectedIds.has(rule.id))
@@ -71,6 +82,7 @@ export function toDesign(concept: ConceptResult, context: DesignContext) {
     fits,
     note: notes.length ? notes.join(' ') : null,
     floors: concept.floors,
+    violations,
     metrics: concept.metrics,
     checks: list,
     buildingClass: concept.buildingClass,

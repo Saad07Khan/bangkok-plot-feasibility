@@ -1,3 +1,4 @@
+import { EMPTY_BUFFERS } from '../meshes'
 import { plotFixtures, type PlotFixture } from '../../fixtures/plots'
 import type { EngineOk } from '../../types/engine'
 import type { Design, Floor, MeshBuffers } from '../../types/results'
@@ -119,6 +120,7 @@ function designOf(boxes: readonly Box[]): Design {
     fits: true,
     note: null,
     floors,
+    violations: [],
     metrics: {
       plotAreaM2: fixture.areaM2,
       footprintM2,
@@ -148,6 +150,11 @@ export function plotAResult(): Omit<EngineOk, 'id'> {
     envelope: envelope.map(floorOf),
     rules: [],
     designs: [designOf(design)],
-    meshes: { envelope: boxBuffers(envelope), designs: [boxBuffers(design)] },
+    meshes: {
+      envelope: boxBuffers(envelope),
+      designs: [boxBuffers(design)],
+      outside: [EMPTY_BUFFERS],
+      heightPlane: EMPTY_BUFFERS,
+    },
   }
 }

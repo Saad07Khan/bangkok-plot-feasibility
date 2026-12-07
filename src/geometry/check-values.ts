@@ -40,6 +40,7 @@ export function numeric(
   tolerance = METRIC_EPSILON,
 ): RawCheck {
   const margin = minimum ? actual - limit : limit - actual
+  const numericGap = `${formatNumber(Math.abs(margin))} ${unit} ${margin >= -tolerance ? 'spare' : minimum ? 'short' : 'over'}`
   return {
     id: rule.id,
     label: rule.label,
@@ -48,6 +49,9 @@ export function numeric(
     limit: `${minimum ? '≥' : '≤'} ${formatNumber(limit)} ${unit}`,
     margin: `${formatNumber(margin)} ${unit}`,
     source: rule.source,
+    numericGap,
+    numeric: { actual, limit, minimum, unit },
+    ...(margin < -tolerance ? { failureSummary: numericGap } : {}),
   }
 }
 

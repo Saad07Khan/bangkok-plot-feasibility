@@ -127,3 +127,16 @@ it('reports a road-height violation on the first requested floor', () => {
   expect(design.fits).toBe(false)
   expect(design.note).toMatch(/fails/i)
 })
+
+it('returns outside parts and area details without changing attempted metrics', () => {
+  const { design, result } = edited({ floorCount: 1, floorHeightM: 40, coverage: 1 })
+  expect(design.violations[0]?.outsideEnvelopeM2).toBeGreaterThan(0)
+  expect(result.meshes.outside[0]?.indices.length).toBeGreaterThan(0)
+  expect(result.meshes.heightPlane.indices.length).toBeGreaterThan(0)
+  expect(design.checks.find((check) => check.id === 'height-road')).toMatchObject({
+    detail: expect.stringMatching(/m² outside the envelope/),
+    failureSummary: '4.00 m over',
+    numericGap: '4.00 m over',
+  })
+  expect(design.metrics.heightM).toBe(40)
+})

@@ -1,3 +1,4 @@
+import { EMPTY_BUFFERS } from './meshes'
 import { vi } from 'vitest'
 import type { Camera, Object3D } from 'three'
 import type { AppStore } from '../state/store'
@@ -44,6 +45,7 @@ function design(id: string): Design {
     fits: true,
     note: null,
     floors: [],
+    violations: [],
     metrics: {
       plotAreaM2: 0,
       footprintM2: 0,
@@ -78,7 +80,12 @@ export function okResult(
     envelope: overrides.envelope ?? [TRIANGLE_FLOOR],
     rules: [],
     designs: designs.map((_, i) => design(`design-${i}`)),
-    meshes: { envelope: triangleBuffers(), designs },
+    meshes: {
+      envelope: triangleBuffers(),
+      designs,
+      outside: designs.map(() => EMPTY_BUFFERS),
+      heightPlane: EMPTY_BUFFERS,
+    },
   }
 }
 

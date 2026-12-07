@@ -29,7 +29,10 @@ export function groundSetbacks(
       }),
     )
   const labels = edges.flatMap((edge) => {
-    const middle = { x: (edge.a.x + edge.b.x) / 2, y: (edge.a.y + edge.b.y) / 2 }
+    const middle = {
+      x: edge.a.x + (edge.b.x - edge.a.x) / 4,
+      y: edge.a.y + (edge.b.y - edge.a.y) / 4,
+    }
     let nearest: Vec2 | undefined,
       distanceM = Infinity
     for (const { a, b } of segments) {
@@ -44,6 +47,9 @@ export function groundSetbacks(
       ? [
           {
             key: edge.key,
+            edgeAt: middle,
+            insetAt: nearest,
+            edgeEnd: edge.b,
             distanceM,
             at: { x: (middle.x + nearest.x) / 2, y: (middle.y + nearest.y) / 2 },
           },

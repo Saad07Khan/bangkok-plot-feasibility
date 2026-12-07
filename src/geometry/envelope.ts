@@ -27,7 +27,7 @@ export function heightLimitAt(point: Vec2, edges: readonly LocalEdge[], p: Geome
     ? p.heightFactor * (distance + nearest.widthM)
     : 0
 }
-function heightCut(
+export function heightCut(
   area: MultiPolygon,
   cells: RoadCells,
   topM: number,
@@ -43,6 +43,19 @@ function heightCut(
     return polygons(differenceD(inCell, edgeStrip(edge, requiredM), FillRule.NonZero, PRECISION))
   })
   return unionAreas(clipped)
+}
+
+export function legalAreaAt(
+  ring: Ring,
+  edges: readonly LocalEdge[],
+  cls: Regime,
+  p: GeometryPolicy,
+  topM: number,
+  index: number,
+  cells: RoadCells,
+  setbackArea: MultiPolygon = setbacks(ring, edges, cls, topM, index, p),
+): MultiPolygon {
+  return heightCut(setbackArea, cells, topM, p)
 }
 export function buildEnvelope(
   ring: Ring,
@@ -71,7 +84,7 @@ export function buildEnvelope(
       setbackCache.set(signature, setbackArea)
     }
     if (!setbackArea.length) break
-    const area = heightCut(setbackArea, cells, topM, p),
+    const area = legalAreaAt(ring, edges, cls, p, topM, index, cells, setbackArea),
       areaM2 = polygonArea(area)
     if (areaM2 <= 0) break
     floors.push({ index, baseM: index * FLOOR_HEIGHT_M, heightM: FLOOR_HEIGHT_M, area, areaM2 })

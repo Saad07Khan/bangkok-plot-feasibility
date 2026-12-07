@@ -20,23 +20,40 @@ describe('transferable worker boundary', () => {
         port1,
       )
       const api = wrap<EngineApi>(port2)
-      const result = await api.run({ id: 11, plot: fixtureInput(0), buildingType: 'condo' })
+      const result = await api.run({
+        id: 11,
+        plot: fixtureInput(0),
+        buildingType: 'condo',
+        selectedDesignId: 'low-rise',
+        overrides: { floorCount: 1, floorHeightM: 40, coverage: 1 },
+      })
       expect(result.kind).toBe('ok')
       const original = sent[0]
       if (original?.kind === 'ok')
-        for (const mesh of [original.meshes.envelope, ...original.meshes.designs]) {
+        for (const mesh of [
+          original.meshes.envelope,
+          ...original.meshes.designs,
+          ...original.meshes.outside,
+          original.meshes.heightPlane,
+        ]) {
           expect(mesh.positions.byteLength).toBe(0)
           expect(mesh.indices.byteLength).toBe(0)
           expect(mesh.edges.byteLength).toBe(0)
         }
       else throw new Error('No transferred result captured')
       if (result.kind === 'ok')
-        for (const mesh of [result.meshes.envelope, ...result.meshes.designs]) {
+        for (const mesh of [
+          result.meshes.envelope,
+          ...result.meshes.designs,
+          result.meshes.heightPlane,
+        ]) {
           expect(mesh.positions).toBeInstanceOf(Float32Array)
           expect(mesh.positions.byteLength).toBeGreaterThan(0)
           expect(mesh.indices.byteLength).toBeGreaterThan(0)
-          expect(mesh.edges.byteLength).toBeGreaterThan(0)
+          if (mesh !== result.meshes.heightPlane) expect(mesh.edges.byteLength).toBeGreaterThan(0)
         }
+      if (result.kind === 'ok')
+        expect(result.meshes.outside[0]?.positions.byteLength).toBeGreaterThan(0)
       expect(
         await api.run({ id: 12, plot: { ring: [], roads: [] }, buildingType: 'condo' }),
       ).toMatchObject({ id: 12, kind: 'invalid' })

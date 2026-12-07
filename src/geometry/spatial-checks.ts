@@ -71,7 +71,7 @@ function sideLimitM(rule: CheckRule, floor: Floor, c: CheckContext): number | un
   return low ? p.sideLowM : p.sideUpperM
 }
 
-function edgeLimitM(rule: CheckRule, floor: Floor, edge: LocalEdge, c: CheckContext) {
+export function edgeLimitM(rule: CheckRule, floor: Floor, edge: LocalEdge, c: CheckContext) {
   const own = edge.widthM === null ? sideLimitM(rule, floor, c) : roadLimitM(rule, edge.widthM, c)
   return own ?? wallLimitM(rule, floor)
 }
@@ -84,9 +84,21 @@ export function setbackCheck(rule: CheckRule, c: CheckContext): RawCheck {
     }),
   )
   const worst = margins.sort((a, b) => a.actual - a.limit - (b.actual - b.limit))[0]
-  return worst
-    ? numeric(rule, worst.actual, worst.limit, true, 'm', COORDINATE_ERROR_M)
-    : { ...numeric(rule, 0, 0, true, 'm'), actual: 'No applicable wall' }
+  if (!worst)
+    return {
+      ...numeric(rule, 0, 0, true, 'm'),
+      numeric: undefined,
+      numericGap: undefined,
+      actual: 'No applicable wall',
+    }
+  const check = numeric(rule, worst.actual, worst.limit, true, 'm', COORDINATE_ERROR_M)
+  if (check.status !== 'fail') return check
+  return {
+    ...check,
+    visual: { kind: 'volume' },
+    explanation: `The closest wall is ${formatMetres(worst.actual)} from the boundary; at least ${formatMetres(worst.limit)} is required.`,
+    suggestion: `Move the affected wall back by at least ${formatMetres(worst.limit - worst.actual)}`,
+  }
 }
 
 export function heightCheck(rule: CheckRule, c: CheckContext): RawCheck {
@@ -119,6 +131,8 @@ export function heightCheck(rule: CheckRule, c: CheckContext): RawCheck {
   if (check.status !== 'fail' || !worst) return check
   return {
     ...check,
+    visual: { kind: 'volume' },
+    explanation: `The building reaches ${formatMetres(worst.actual)} where the road allows ${formatMetres(worst.limit)}.`,
     suggestion: `Lower the building by ${formatMetres(worst.actual - worst.limit)}`,
   }
 }

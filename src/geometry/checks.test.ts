@@ -90,6 +90,25 @@ const find = (list: readonly Check[], id: string) => {
 }
 
 describe('high-rise road access (MR33 ข้อ 2)', () => {
+  it('explains entered width before qualifying frontage and identifies both shortfalls', () => {
+    const width = find(checks([access], context(edgesOf(rect(40, 50), [4.5]))), 'road-access')
+    expect(width.explanation).toMatch(/4.50 m.*10.00 m/)
+    expect(width.failureSummary).toBe('4.50 m road; 10.00 m required')
+    expect(width.visual).toEqual({
+      kind: 'roads',
+      roads: [{ key: '0', actual: 4.5, required: 10, reason: 'width' }],
+    })
+    const both = find(checks([access], context(edgesOf(rect(8, 20), [4.5]))), 'road-access')
+    expect(both.explanation).toMatch(/8.00 m.*12.00 m/)
+    const separated = find(
+      checks([access], context(edgesOf(rect(8, 20), [12, null, 12]))),
+      'road-access',
+    )
+    expect(separated.visual).toEqual({
+      kind: 'roads',
+      roads: [{ key: '2', actual: 8, required: 12, reason: 'frontage' }],
+    })
+  })
   it('passes 12 m of frontage and fails 11.99 m with the exact shortfall', () => {
     const pass = find(checks([access], context(edgesOf(rect(frontageM, 30), [12]))), 'road-access')
     expect(pass.status).toBe('pass')

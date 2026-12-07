@@ -1,6 +1,7 @@
 import type { DesignOverrides } from './engine'
 import type { MultiPolygon } from './geometry'
 import type { RuleSource } from './rules'
+import type { EdgeKey } from './plot'
 
 export type Floor = {
   readonly index: number
@@ -41,6 +42,27 @@ export type Check = {
   // A calculated remedy shown to the user, never applied automatically.
   readonly suggestion?: string
   readonly notApplicableReason?: string
+  readonly detail?: string
+  readonly numericGap?: string
+  readonly failureSummary?: string
+  readonly numeric?: {
+    readonly actual: number
+    readonly limit: number
+    readonly minimum: boolean
+    readonly unit: string
+  }
+  readonly explanation?: string
+  readonly visual?:
+    | { readonly kind: 'volume' | 'footprint' }
+    | {
+        readonly kind: 'roads'
+        readonly roads: readonly {
+          readonly key: EdgeKey
+          readonly actual: number
+          readonly required: number
+          readonly reason: 'width' | 'frontage'
+        }[]
+      }
 }
 
 // A rule that applies but the tool does not model, shown with its source instead of a pass.
@@ -59,6 +81,14 @@ export type BuildingClass = {
 
 export type Concept = 'low-rise' | 'tower'
 
+export type FloorViolation = {
+  readonly floorIndex: number
+  readonly outsideEnvelope: MultiPolygon
+  readonly outsideEnvelopeM2: number
+  // The entire crossing FAR floor and all upper floors are highlighted, not an arbitrary partial plate.
+  readonly exceedsFar: boolean
+}
+
 export type Design = {
   readonly id: string
   readonly name: string
@@ -69,6 +99,7 @@ export type Design = {
   readonly note: string | null
   readonly generated?: Required<DesignOverrides>
   readonly floors: readonly Floor[]
+  readonly violations: readonly FloorViolation[]
   readonly metrics: Metrics
   readonly checks: readonly Check[]
   readonly buildingClass: BuildingClass

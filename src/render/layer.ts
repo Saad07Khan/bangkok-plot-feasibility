@@ -59,7 +59,10 @@ export function createRenderLayer(
       const view = createResultScene()
       const unsubscribe = store.subscribe((state, prev) => {
         const shown =
-          (state.result !== prev.result || state.selectedDesignId !== prev.selectedDesignId) &&
+          (state.result !== prev.result ||
+            state.selectedDesignId !== prev.selectedDesignId ||
+            state.selectedCheckId !== prev.selectedCheckId ||
+            state.pending !== prev.pending) &&
           view.show(state)
         const toggled = state.layers !== prev.layers && view.setLayers(state.layers)
         if (shown || toggled) map.triggerRepaint()

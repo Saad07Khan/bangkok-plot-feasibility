@@ -21,8 +21,8 @@ export const EMPTY_BUFFERS: MeshBuffers = {
   edges: new Float32Array(0),
 }
 
-type FillRole = 'designFill' | 'outsideFill' | 'envelopeFill'
-type EdgeRole = 'designEdges' | 'envelopeEdges'
+type FillRole = 'designFill' | 'outsideFill' | 'envelopeFill' | 'heightPlaneFill'
+type EdgeRole = 'designEdges' | 'envelopeEdges' | 'outsideEdges'
 
 type PositionGeometry = BufferGeometry<{ position: BufferAttribute }>
 

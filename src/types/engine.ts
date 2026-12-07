@@ -41,6 +41,9 @@ export type GroundSetbacks = {
     readonly key: EdgeKey
     readonly distanceM: number
     readonly at: Vec2
+    readonly edgeAt: Vec2
+    readonly insetAt: Vec2
+    readonly edgeEnd: Vec2
   }[]
 }
 
@@ -55,7 +58,16 @@ export type EngineOk = {
   readonly designs: readonly Design[]
   readonly roads: readonly RoadStrip[]
   readonly notEvaluated: readonly NotEvaluated[]
-  readonly meshes: { readonly envelope: MeshBuffers; readonly designs: readonly MeshBuffers[] }
+  readonly meshes: {
+    readonly envelope: MeshBuffers
+    readonly designs: readonly MeshBuffers[]
+    readonly outside: readonly MeshBuffers[]
+    readonly heightPlane: MeshBuffers
+    readonly unmarked?: readonly MeshBuffers[]
+    readonly checkHighlights?: readonly Readonly<
+      Record<string, { readonly design: MeshBuffers; readonly outside: MeshBuffers }>
+    >[]
+  }
 }
 
 export type EngineResult = EngineInvalid | EngineOk

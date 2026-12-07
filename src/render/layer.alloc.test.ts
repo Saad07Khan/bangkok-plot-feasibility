@@ -65,8 +65,17 @@ describe('render loop', () => {
     const before = constructed.count
     for (let i = 0; i < 100; i++) {
       const floors = [{ ...TRIANGLE_FLOOR, heightM: 3 + i }]
-      pushResult(store, okResult({ envelope: floors, designs: [triangleBuffers(i)] }))
+      const result = okResult({ envelope: floors, designs: [triangleBuffers(i)] })
+      pushResult(store, {
+        ...result,
+        meshes: {
+          ...result.meshes,
+          outside: [triangleBuffers(i + 1)],
+          heightPlane: triangleBuffers(i + 2),
+        },
+      })
       store.getState().setLayerVisible('envelope', i % 2 === 0)
+      store.getState().setLayerVisible('heightPlane', i % 2 === 0)
     }
     expect(constructed.count).toBe(before)
     layer.onRemove()

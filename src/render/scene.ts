@@ -14,7 +14,10 @@ import {
 } from './meshes'
 import { writeOriginMatrix } from './origin'
 
-export type SceneInput = Pick<AppState, 'result' | 'selectedDesignId'>
+export type SceneInput = Pick<
+  AppState,
+  'result' | 'selectedDesignId' | 'selectedCheckId' | 'pending'
+>
 
 export type ResultScene = {
   readonly scene: Scene
@@ -27,10 +30,26 @@ export type ResultScene = {
   dispose(): void
 }
 
-function selectedBuffers(input: SceneInput): MeshBuffers {
-  if (input.result?.kind !== 'ok') return EMPTY_BUFFERS
+function selectedBuffers(input: SceneInput): { design: MeshBuffers; outside: MeshBuffers } {
+  if (input.result?.kind !== 'ok') return { design: EMPTY_BUFFERS, outside: EMPTY_BUFFERS }
   const index = input.result.designs.findIndex((d) => d.id === input.selectedDesignId)
-  return input.result.meshes.designs[index] ?? EMPTY_BUFFERS
+  const meshes = input.result.meshes
+  if (input.pending || input.selectedCheckId !== null) {
+    const highlight =
+      !input.pending && input.selectedCheckId
+        ? meshes.checkHighlights?.[index]?.[input.selectedCheckId]
+        : undefined
+    return (
+      highlight ?? {
+        design: meshes.unmarked?.[index] ?? meshes.designs[index] ?? EMPTY_BUFFERS,
+        outside: EMPTY_BUFFERS,
+      }
+    )
+  }
+  return {
+    design: meshes.designs[index] ?? EMPTY_BUFFERS,
+    outside: meshes.outside[index] ?? EMPTY_BUFFERS,
+  }
 }
 
 function named(mesh: RoleMesh, name: string): RoleMesh {
@@ -48,8 +67,14 @@ export function createResultScene(): ResultScene {
   const materials = createMaterials()
   const design = named(createRoleMesh(materials, 'designFill', 'designEdges'), 'design')
   const envelope = named(createRoleMesh(materials, 'envelopeFill', 'envelopeEdges'), 'envelope')
-  scene.add(design.object, envelope.object)
+  const outside = named(createRoleMesh(materials, 'outsideFill', 'outsideEdges'), 'outside')
+  const heightPlane = named(
+    createRoleMesh(materials, 'heightPlaneFill', 'envelopeEdges'),
+    'height-plane',
+  )
+  scene.add(design.object, outside.object, envelope.object, heightPlane.object)
   let shownResult: SceneInput['result'] = null
+  let shownDesign: MeshBuffers | undefined, shownOutside: MeshBuffers | undefined
 
   function placeAt(next: LngLat): void {
     if (origin && origin[0] === next[0] && origin[1] === next[1]) return
@@ -61,24 +86,46 @@ export function createResultScene(): ResultScene {
     scene,
     camera,
     show(input) {
-      // An invalid plot keeps the last valid result on screen.
-      if (input.result?.kind === 'invalid') return false
-      if (input.result) placeAt(input.result.origin)
-      if (input.result !== shownResult) {
-        shownResult = input.result
+      const invalid = input.result?.kind === 'invalid'
+      const result = invalid ? shownResult : input.result
+      let changed = false
+      if (result?.kind === 'ok') placeAt(result.origin)
+      if (result !== shownResult) {
+        shownResult = result
+        updateRoleMesh(
+          heightPlane,
+          result?.kind === 'ok' ? result.meshes.heightPlane : EMPTY_BUFFERS,
+        )
         updateRoleMesh(
           envelope,
-          input.result ? envelopeGhost(input.result.envelope) : EMPTY_BUFFERS,
+          result?.kind === 'ok' ? envelopeGhost(result.envelope) : EMPTY_BUFFERS,
         )
+        changed = true
       }
-      updateRoleMesh(design, selectedBuffers(input))
-      return true
+      const buffers = selectedBuffers({ ...input, result, pending: input.pending || invalid })
+      if (buffers.design !== shownDesign) {
+        updateRoleMesh(design, buffers.design)
+        shownDesign = buffers.design
+        changed = true
+      }
+      if (buffers.outside !== shownOutside) {
+        updateRoleMesh(outside, buffers.outside)
+        shownOutside = buffers.outside
+        changed = true
+      }
+      return changed
     },
     setLayers(layers) {
-      if (envelope.object.visible === layers.envelope && design.object.visible === layers.design)
+      if (
+        envelope.object.visible === layers.envelope &&
+        design.object.visible === layers.design &&
+        heightPlane.object.visible === layers.heightPlane
+      )
         return false
       envelope.object.visible = layers.envelope
       design.object.visible = layers.design
+      outside.object.visible = layers.design
+      heightPlane.object.visible = layers.heightPlane
       return true
     },
     setProjection(mainMatrix) {
@@ -87,6 +134,8 @@ export function createResultScene(): ResultScene {
     dispose() {
       disposeRoleMesh(design)
       disposeRoleMesh(envelope)
+      disposeRoleMesh(outside)
+      disposeRoleMesh(heightPlane)
       disposeMaterials(materials)
     },
   }

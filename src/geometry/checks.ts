@@ -54,7 +54,13 @@ function farCheck(rule: CheckRule, c: CheckContext): RawCheck {
   const check = numeric(rule, m.far, ratio, false, 'ratio')
   if (check.status !== 'fail') return check
   const excessM2 = Math.max(0, m.gfaM2 - ratio * m.plotAreaM2)
-  return { ...check, suggestion: `Reduce floor area by ${formatAreaM2(excessM2)}` }
+  return {
+    ...check,
+    suggestion: `Reduce floor area by ${formatAreaM2(excessM2)}`,
+    failureSummary: `${formatAreaM2(excessM2)} over`,
+    explanation: `Total floor area is ${formatAreaM2(m.gfaM2)}; the maximum is ${formatAreaM2(ratio * m.plotAreaM2)}.`,
+    visual: { kind: 'volume' },
+  }
 }
 
 function openRequirementM2(rule: CheckRule, c: CheckContext): number {
@@ -74,7 +80,23 @@ function openSpaceCheck(rule: CheckRule, c: CheckContext): RawCheck {
       : rule.id === 'open-space-floor'
         ? 'largest floor basis'
         : 'land basis'
-  return numeric(rule, c.metrics.openSpaceM2, openRequirementM2(rule, c), true, `m² (${basis})`)
+  const requiredM2 = openRequirementM2(rule, c)
+  const check = numeric(rule, c.metrics.openSpaceM2, requiredM2, true, `m² (${basis})`)
+  if (check.status !== 'fail') return check
+  const shortM2 = requiredM2 - c.metrics.openSpaceM2
+  const suggestion =
+    rule.id === 'osr'
+      ? `Reduce total floor area to ${formatAreaM2(c.metrics.openSpaceM2 / number(rule, 'ratio'))}, or provide ${formatAreaM2(shortM2)} more uncovered ground`
+      : rule.id === 'open-space-floor'
+        ? `Reduce the largest floor to ${formatAreaM2(c.metrics.openSpaceM2 / number(rule, 'ratio'))}, or provide ${formatAreaM2(shortM2)} more uncovered ground`
+        : `Reduce the covered footprint by at least ${formatAreaM2(shortM2)}`
+  return {
+    ...check,
+    visual: { kind: 'footprint' },
+    explanation: `Uncovered ground is ${formatAreaM2(c.metrics.openSpaceM2)}; at least ${formatAreaM2(requiredM2)} is required. The red outline marks the footprint, not a known illegal patch.`,
+    suggestion,
+    failureSummary: `${formatAreaM2(shortM2)} short`,
+  }
 }
 
 function classCheck(rule: CheckRule, c: CheckContext): RawCheck {
@@ -124,11 +146,15 @@ function checkRule(rule: CheckRule, c: CheckContext): RawCheck {
       return {
         ...numeric(rule, m.far, m.gfaM2 / m.plotAreaM2, false, 'ratio'),
         margin: 'Reconciled from floor areas / land',
+        numericGap: undefined,
+        numeric: undefined,
       }
     case 'osr-definition':
       return {
         ...numeric(rule, m.osr, m.gfaM2 ? m.openSpaceM2 / m.gfaM2 : 0, false, 'ratio'),
         margin: 'Reconciled from uncovered land / GFA',
+        numericGap: undefined,
+        numeric: undefined,
       }
     case 'zone':
       return review(
@@ -207,6 +233,10 @@ function fitCheck(rules: readonly CheckRule[], c: CheckContext): RawCheck[] {
         ? `${(c.requestedFloorCount ?? 0) - c.floors.length} requested floors have no buildable area`
         : 'Setbacks, footprint inset or coverage leave no floor',
       source,
+      explanation: c.floors.length
+        ? `Only ${c.floors.length} of ${c.requestedFloorCount} requested floors have a buildable footprint.`
+        : 'The footprint inset or coverage leaves no buildable floor.',
+      suggestion: 'Reduce the footprint inset, increase coverage, or request fewer floors',
     },
   ]
 }

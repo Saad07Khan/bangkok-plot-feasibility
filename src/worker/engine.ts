@@ -14,6 +14,9 @@ import { applicableNotices, loadNotices } from '../rules/not-evaluated'
 import { policyFor } from './policy'
 import { generatedControls, overrideConcept } from '../geometry/overrides'
 import { toDesign } from './design'
+import { floorViolations, partitionFloors } from '../geometry/violations'
+import { failureMeshes, withOutline } from '../geometry/failure-meshes'
+import { heightPlane } from '../geometry/height-plane'
 
 type Data = {
   readonly rules: ReturnType<typeof loadRules>
@@ -62,7 +65,8 @@ export function run(request: EngineRequest): EngineResult {
     cornerReview: notices.reviewChecks.find((notice) => notice.id === 'corner-height'),
   }
   const built = concepts.map((concept, index) => {
-    const built = toDesign(concept, context)
+    const violations = floorViolations(site, concept.ruleClass, concept.floors, concept.envelope)
+    const built = toDesign(concept, context, violations)
     const baseline = baselines[index]
     return baseline
       ? { ...built, design: { ...built.design, generated: generatedControls(baseline) } }
@@ -71,6 +75,15 @@ export function run(request: EngineRequest): EngineResult {
   const designs = built.map((b) => b.design)
   const usedIds = new Set(built.flatMap((b) => b.rules.map((rule) => rule.id)))
   const envelope = combinedEnvelope(concepts)
+  const roads = roadStrips(plot.ring, plot.edges)
+  const partitions = designs.map((design) => partitionFloors(design.floors, design.violations))
+  const normal = partitions.map((partition) => meshBuffers(partition.inside))
+  const unmarked = designs.map((design, i) =>
+    partitions[i]?.outside.length ? meshBuffers(design.floors) : (normal[i] ?? meshBuffers([])),
+  )
+  const highlights = designs.map((design, i) =>
+    failureMeshes(site, design, allRules, request.buildingType, unmarked[i] ?? meshBuffers([])),
+  )
   const result: EngineOk = {
     id: request.id,
     kind: 'ok',
@@ -80,11 +93,19 @@ export function run(request: EngineRequest): EngineResult {
     envelope,
     rules: allRules.filter((rule) => usedIds.has(rule.id)),
     designs,
-    roads: roadStrips(plot.ring, plot.edges),
+    roads,
     notEvaluated: notEvaluated(request.buildingType, plot.edges, designs),
     meshes: {
       envelope: meshBuffers(envelope),
-      designs: designs.map((design) => meshBuffers(design.floors)),
+      designs: normal,
+      unmarked,
+      checkHighlights: highlights.map((item) => item.highlights),
+      outside: partitions.map((partition, i) => {
+        const outside = meshBuffers(partition.outside)
+        const outline = highlights[i]?.outline
+        return outline ? withOutline(outside, outline) : outside
+      }),
+      heightPlane: heightPlane(site, roads),
     },
   }
   return result

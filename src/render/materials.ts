@@ -4,6 +4,8 @@ export const MATERIAL_ROLES = [
   'designEdges',
   'designFill',
   'outsideFill',
+  'heightPlaneFill',
+  'outsideEdges',
   'envelopeFill',
   'envelopeEdges',
 ] as const
@@ -15,6 +17,8 @@ export const RENDER_ORDER: Readonly<Record<MaterialRole, number>> = {
   designEdges: 1,
   designFill: 2,
   outsideFill: 3,
+  outsideEdges: 1,
+  heightPlaneFill: 4,
   envelopeFill: 4,
   envelopeEdges: 5,
 }
@@ -23,6 +27,8 @@ export type RenderMaterials = {
   readonly designEdges: LineBasicMaterial
   readonly designFill: MeshBasicMaterial
   readonly outsideFill: MeshBasicMaterial
+  readonly heightPlaneFill: MeshBasicMaterial
+  readonly outsideEdges: LineBasicMaterial
   readonly envelopeFill: MeshBasicMaterial
   readonly envelopeEdges: LineBasicMaterial
 }
@@ -54,6 +60,8 @@ export function createMaterials(): RenderMaterials {
     designEdges: new LineBasicMaterial({ color: DESIGN_EDGE_COLOR }),
     designFill: translucentFill(DESIGN_COLOR, DESIGN_FILL_OPACITY),
     outsideFill: translucentFill(OUTSIDE_COLOR, OUTSIDE_FILL_OPACITY),
+    outsideEdges: new LineBasicMaterial({ color: OUTSIDE_COLOR }),
+    heightPlaneFill: translucentFill(ENVELOPE_COLOR, 0.08),
     envelopeFill: translucentFill(ENVELOPE_COLOR, ENVELOPE_FILL_OPACITY),
     envelopeEdges: new LineBasicMaterial({
       color: ENVELOPE_COLOR,

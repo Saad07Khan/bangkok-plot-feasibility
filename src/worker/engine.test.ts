@@ -63,7 +63,13 @@ describe('pure worker engine', () => {
       ['tower', 'tower'],
     ])
     expect(result.meshes.designs.length).toBe(result.designs.length)
+    expect(result.meshes.outside).toHaveLength(result.designs.length)
     for (const design of result.designs) {
+      expect(
+        design.violations.every(
+          (violation) => violation.outsideEnvelopeM2 === 0 && !violation.exceedsFar,
+        ),
+      ).toBe(true)
       expect(design.buildingClass).toEqual(classify(design.metrics, policyFor()))
       expect(design.fits).toBe(
         design.floors.length > 0 && design.checks.every((c) => c.status !== 'fail'),

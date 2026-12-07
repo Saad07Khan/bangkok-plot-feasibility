@@ -201,6 +201,46 @@ describe('createRenderLayer', () => {
     expect(z).toBe(6)
   })
 
+  it('switches from combined red to a selected failure and hides stale red while pending', () => {
+    const { store, host, fake, layer } = setup()
+    const result = okResult()
+    pushResult(store, {
+      ...result,
+      meshes: {
+        ...result.meshes,
+        unmarked: [triangleBuffers(3)],
+        outside: [triangleBuffers(10)],
+        checkHighlights: [
+          {
+            far: { design: triangleBuffers(4), outside: triangleBuffers(20) },
+            osr: {
+              design: triangleBuffers(3),
+              outside: {
+                positions: new Float32Array(),
+                indices: new Uint32Array(),
+                edges: triangleBuffers(0).edges,
+              },
+            },
+          },
+        ],
+      },
+    })
+    layer.onAdd(host, {})
+    store.getState().selectCheck('far')
+    layer.render({}, frame)
+    const outside = fake.draws.at(-1)?.scene.getObjectByName('outside-fill')
+    if (!(outside instanceof Mesh)) throw new Error('Missing outside mesh')
+    expect(outside.geometry.getAttribute('position').getZ(0)).toBe(20)
+    store.getState().selectCheck('osr')
+    expect(outside.geometry.drawRange.count).toBe(0)
+    store.getState().selectCheck('fire-road')
+    expect(outside.geometry.drawRange.count).toBe(0)
+    store.getState().selectCheck(null)
+    expect(outside.geometry.getAttribute('position').getZ(0)).toBe(10)
+    store.getState().beginRequest()
+    expect(outside.geometry.drawRange.count).toBe(0)
+  })
+
   it('disposes every geometry, material and the renderer on remove, and stops listening', () => {
     const { store, host, fake, layer } = setup()
     const geometryDispose = vi.spyOn(BufferGeometry.prototype, 'dispose')
@@ -210,14 +250,45 @@ describe('createRenderLayer', () => {
 
     layer.onRemove()
 
-    expect(geometryDispose).toHaveBeenCalledTimes(4)
-    expect(materialDispose).toHaveBeenCalledTimes(5)
+    expect(geometryDispose).toHaveBeenCalledTimes(8)
+    expect(materialDispose).toHaveBeenCalledTimes(7)
     expect(fake.renderer.dispose).toHaveBeenCalledTimes(1)
     host.triggerRepaint.mockClear()
     pushResult(store, okResult())
     layer.render({}, frame)
     expect(host.triggerRepaint).not.toHaveBeenCalled()
     expect(fake.renderer.render).not.toHaveBeenCalled()
+  })
+
+  it('selects matching red volume and controls height-plane visibility independently after restoration', () => {
+    const { store, host, fake, layer } = setup()
+    const result = okResult({ designs: [triangleBuffers(3), triangleBuffers(6)] })
+    pushResult(store, {
+      ...result,
+      meshes: {
+        ...result.meshes,
+        outside: [triangleBuffers(30), triangleBuffers(60)],
+        heightPlane: triangleBuffers(12),
+      },
+    })
+    layer.onAdd(host, {})
+    store.getState().selectDesign('design-1')
+    layer.render({}, frame)
+    const scene = fake.draws[0]!.scene
+    const outside = scene.getObjectByName('outside-fill')
+    expect(outside).toBeInstanceOf(Mesh)
+    if (!(outside instanceof Mesh)) throw new Error('Missing outside mesh')
+    expect(outside.geometry.getAttribute('position').getZ(0)).toBe(60)
+    store.getState().setLayerVisible('design', false)
+    expect(outside.parent?.visible).toBe(false)
+    expect(scene.getObjectByName('height-plane-fill')?.parent?.visible).toBe(true)
+    store.getState().setLayerVisible('heightPlane', false)
+    layer.onRemove()
+    layer.onAdd(host, {})
+    layer.render({}, frame)
+    expect(fake.draws.at(-1)?.scene.getObjectByName('height-plane-fill')?.parent?.visible).toBe(
+      false,
+    )
   })
 
   it('can be added again after a remove, as after a context loss', () => {

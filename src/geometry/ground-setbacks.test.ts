@@ -56,3 +56,25 @@ it('keeps split envelope pieces and holes in the band', () => {
   expect(polygonArea(result.band)).toBeCloseTo(2000 - 760 + 4, 2)
   expect(result.labels).toHaveLength(4)
 })
+
+it('measures from the quarter-edge anchor and retains the inset boundary for screen placement', () => {
+  const plot = preparePlot(inputFor())
+  const ground = [
+    {
+      outer: [
+        { x: 6, y: 6 },
+        { x: 34, y: 6 },
+        { x: 34, y: 44 },
+        { x: 6, y: 44 },
+      ],
+      holes: [],
+    },
+  ]
+  const result = groundSetbacks(plot.ring, plot.edges, ground)
+  const label = result.labels[0]
+  expect(label?.edgeAt.x).toBeCloseTo(10, 2)
+  expect(label?.edgeAt.y).toBeCloseTo(0, 2)
+  expect(label?.insetAt.x).toBeCloseTo(10, 2)
+  expect(label?.insetAt.y).toBeCloseTo(6, 2)
+  expect(label?.at.y).toBeCloseTo(3, 2)
+})
