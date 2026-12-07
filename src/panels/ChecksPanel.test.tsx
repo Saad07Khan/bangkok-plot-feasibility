@@ -122,9 +122,7 @@ describe('ChecksPanel', () => {
     render(
       <ChecksPanel store={fixtureStore([withChecks([{ ...first, actual, status: 'fail' }])])} />,
     )
-    const summary = document.querySelector('[data-summary]')
-    expect(summary?.textContent).toContain('379.29 m²')
-    expect(summary?.textContent).not.toContain('basis')
+    expect(document.querySelector('[data-summary]')).toBeNull()
     const table = screen.getByRole('table')
     expect(within(table).getAllByRole('cell')[0]?.textContent).toBe('379.29 m²')
     expect(within(table).getByText('Largest floor basis')).toBeTruthy()
