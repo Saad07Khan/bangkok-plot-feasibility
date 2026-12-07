@@ -31,10 +31,10 @@ const explanations: Readonly<Record<string, string>> = {
     'FAR compares all building floor area with the plot area. It is a floor-area budget, even when more space fits inside the envelope.',
   'osr-definition':
     'OSR compares uncovered open land with all building floor area. Its base is floor area, rather than plot area.',
-  far: 'The plot has a total floor-area budget. Adding floors or widening them uses more of that budget.',
+  far: 'FAR is all building floor area divided by plot area. The plot has a total floor-area budget. Adding floors or widening them uses more of that budget.',
   'national-far':
     'The national floor-area cap also applies. The stricter applicable floor-area limit governs this design.',
-  osr: 'Keep enough uncovered land for the total floor area. More floor area needs more open land, and building-control minimums still apply.',
+  osr: 'OSR is uncovered open land divided by all building floor area, not plot area. Keep enough uncovered land for the total floor area. More floor area needs more open land, and building-control minimums still apply.',
   permeable:
     'Part of the open land must let water soak into the ground for planting. The plot drawing cannot confirm the proposed surface.',
   'road-access':

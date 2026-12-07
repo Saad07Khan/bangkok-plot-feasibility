@@ -45,6 +45,7 @@ export function groupChecks(checks: readonly Check[]): readonly CheckGroup[] {
         (check) =>
           check.category === category &&
           check.status !== 'warn' &&
+          !check.id.endsWith('-definition') &&
           (!check.notApplicableReason || category === 'classification'),
       )
       return { category, title, checks: inGroup, counts: countStatuses(inGroup) }

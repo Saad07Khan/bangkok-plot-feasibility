@@ -156,10 +156,9 @@ it('keeps the short requirement in the cell and full rule wording in the tooltip
   ).toContain(rule.value)
 })
 
-it('leaves definition differences empty and keeps reconciliation notes in the tip', () => {
+it('does not list definition rows as compliance checks', () => {
   const source = tower.checks[0]?.source
   if (!source) throw new Error('Missing source')
-  const note = 'Reconciled from floor areas / land'
   render(
     <ChecksPanel
       store={fixtureStore([
@@ -171,20 +170,14 @@ it('leaves definition differences empty and keeps reconciliation notes in the ti
             status: 'pass',
             actual: '4.26',
             limit: 'GFA / land area',
-            margin: note,
+            margin: 'Reconciled from floor areas / land',
             source,
           },
         ]),
       ])}
     />,
   )
-  openRow('FAR definition')
-  const row = screen.getByText('FAR definition').closest('li')
-  expect(row?.querySelectorAll('td')).toHaveLength(2)
-  const info = within(row!).getByRole('button', { name: 'About FAR definition' })
-  expect(
-    document.getElementById(info.getAttribute('aria-describedby') ?? '')?.textContent,
-  ).toContain(note)
+  expect(screen.queryByText('FAR definition')).toBeNull()
 })
 
 it('uses applicability columns and an informational tag for classification', () => {
