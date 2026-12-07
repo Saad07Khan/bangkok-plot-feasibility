@@ -141,3 +141,18 @@
 - Serves brief section 3, any plot shape and accurate road inputs. The new reversal regression failed because one marked road became two roads after normalising clockwise input.
 - Kept merged edge pieces associated with the correct directed edge when the vertex order reverses. The road key, width and physical edge now agree after normalisation.
 - The regression is `reversal never moves a road to the opposite edge` in `src/geometry/plot.test.ts`.
+
+## 2026-12-07: part B, break-it coverage
+
+- Serves brief sections 3 and 4, accurate geometry/metrics and the break-it pass. Added engine cases for irregular L/U plots, narrow/collapsed offsets, unequal and disjoint roads, malformed widths, threshold boundaries, overridden class changes and reconciliation.
+- Added store/engine integration for overrides through road width, building type, selection and reset; moved/split/deleted road edges through Undo/Redo; obsolete worker error suppression; all control units and all sample options.
+- Ran 400 seeded engine inputs in four independent 100-case batches, covering convex, concave, thin, scaled waisted and invalid courtyard attempts, multiple roads, winding and both building types. Every valid output reconciles floor areas, GFA, FAR, OSR and coverage; invalid outputs name their issues. Valid, invalid and split outcomes are asserted.
+- Added 400 seeded courtyard geometry cases for holes through inset, metrics, triangulation and mesh generation. Existing per-frame allocation, context-restore, map and worker-boundary tests remain in the suite.
+- `docs/break-it.md` records the case-to-test map, actual scope limits and concrete manual steps with expected results. Browser checks and red rendering were skipped as requested. No push, merge or deployment.
+
+### Found
+
+- Valid courtyard input cannot be exercised through `run`: the existing `PlotInput` contract exposes one ring and no holes. Single-ring courtyard attempts are named invalid inputs; valid holes are covered directly in the geometry pipeline. Extending drawing/import contracts is a separate feature, so it was not added to the controls task.
+- The aggregate 400-case fuzz test took roughly 35 seconds with multiple roads and exceeded its own 30-second timeout. It is now four seeded 100-case batches; no performance benchmark was relaxed. The reference/district timing tests remain unchanged.
+- An earlier complete run measured the district benchmark at 305 ms versus its 300 ms limit under load; subsequent full gates passed. Browser performance and GPU profiling were excluded and remain unverified.
+- Actual tab hide/show, WebGL loss/restore, resize, deployed click-through and visual drag/layout behaviour remain manual. Existing lifecycle/allocation unit tests do not certify the real browser or GPU; the handoff checklist states the expected results.
