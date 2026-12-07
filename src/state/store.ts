@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla'
-import type { EngineOk, EngineResult } from '../types/engine'
+import type { DesignOverrides, EngineOk, EngineResult } from '../types/engine'
 import type { LngLat } from '../types/geometry'
 import type { BuildingType, EdgeKey, PlotInput } from '../types/plot'
 import type { Design } from '../types/results'
@@ -8,6 +8,9 @@ import type { LayerId, LayerVisibility } from '../types/view'
 export const PLOT_HISTORY_LIMIT = 100
 
 export type AppState = {
+  readonly overridesByConcept: Readonly<Record<string, DesignOverrides>>
+  setDesignOverride(id: string, field: keyof DesignOverrides, value: number): void
+  resetDesign(id: string): void
   readonly pastPlots: readonly (PlotInput | null)[]
   readonly futurePlots: readonly (PlotInput | null)[]
   readonly historyRoadKey: EdgeKey | null
@@ -64,6 +67,28 @@ function selectedRoad(plot: PlotInput | null, key: EdgeKey | null) {
 
 export function createAppStore() {
   return createStore<AppState>()((set, get) => ({
+    overridesByConcept: {},
+    setDesignOverride: (id, field, value) => {
+      if (
+        !Number.isFinite(value) ||
+        value < 0 ||
+        (field === 'floorHeightM' && value === 0) ||
+        (field === 'floorCount' && (!Number.isInteger(value) || value < 1)) ||
+        (field === 'coverage' && value > 1)
+      )
+        return
+      set({
+        overridesByConcept: {
+          ...get().overridesByConcept,
+          [id]: { ...get().overridesByConcept[id], [field]: value },
+        },
+      })
+    },
+    resetDesign: (id) => {
+      const overridesByConcept = { ...get().overridesByConcept }
+      delete overridesByConcept[id]
+      set({ overridesByConcept })
+    },
     pastPlots: [],
     futurePlots: [],
     historyRoadKey: null,

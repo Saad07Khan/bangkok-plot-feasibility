@@ -12,6 +12,7 @@ const METRIC_EPSILON = 1e-8
 export type RawCheck = Omit<Check, 'category'>
 export type CheckRule = AppliedRule & { readonly numbers: Readonly<Record<string, number>> }
 export type CheckContext = {
+  readonly requestedFloorCount?: number
   readonly floors: readonly Floor[]
   readonly metrics: Metrics
   readonly buildingClass: BuildingClass

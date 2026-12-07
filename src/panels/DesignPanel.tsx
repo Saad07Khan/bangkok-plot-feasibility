@@ -13,6 +13,7 @@ import {
   OsrIcon,
   CoverageIcon,
 } from '../ui/icons'
+import { DesignControls } from './DesignControls'
 import { formatNumber, formatPercent } from './format'
 
 export function DesignPanel({ store = appStore }: { store?: AppStore }) {
@@ -52,6 +53,7 @@ export function DesignPanel({ store = appStore }: { store?: AppStore }) {
         <Stat label="Height" value={formatNumber(metrics.heightM)} unit="m" icon={<HeightIcon />} />
         <Stat label="Floors" value={formatNumber(metrics.floorCount)} icon={<FloorsIcon />} />
       </Stats>
+      <DesignControls store={store} design={design} />
     </Card>
   )
 }

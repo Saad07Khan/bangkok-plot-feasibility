@@ -182,3 +182,16 @@ describe('corner plots and categories', () => {
     expect(() => checks([{ ...rule('far'), id: 'mystery' }], context([]))).toThrow(/category/i)
   })
 })
+
+it.each([-0.01, 0, 0.01])('checks road access below, at and above 30,000 m²: delta %s', (delta) => {
+  const edges = edgesOf(rect(40, 50), [12])
+  const check = find(
+    checks(
+      [access],
+      context(edges, { metrics: { ...metrics(2000, []), gfaM2: areaThroughM2 + delta } }),
+    ),
+    'road-access',
+  )
+  expect(check.status).toBe(delta > 0 ? 'fail' : 'pass')
+  expect(check.limit).toContain(`${delta > 0 ? access.numbers.wideM : access.numbers.widthM} m`)
+})

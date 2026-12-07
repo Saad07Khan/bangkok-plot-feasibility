@@ -31,6 +31,7 @@ export function toDesign(concept: ConceptResult, context: DesignContext) {
   const rules = designRules(context, concept.ruleClass)
   const list = checks(rules, {
     floors: concept.floors,
+    requestedFloorCount: concept.requestedFloorCount,
     metrics: concept.metrics,
     buildingClass: concept.buildingClass,
     edges: context.edges,

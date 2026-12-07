@@ -183,17 +183,28 @@ function reviewChecks(rules: readonly CheckRule[], c: CheckContext): RawCheck[] 
 }
 
 function fitCheck(rules: readonly CheckRule[], c: CheckContext): RawCheck[] {
-  if (c.floors.length) return []
+  if (
+    c.floors.length &&
+    (c.requestedFloorCount === undefined || c.floors.length >= c.requestedFloorCount)
+  )
+    return []
   const source = rules.find((rule) => rule.id === 'high-rise-setback')?.source ?? rules[0]?.source
   if (!source) return []
   return [
     {
       id: 'design-fit',
-      label: 'No floors fit this building concept',
+      label: c.floors.length
+        ? 'Requested floors do not fit this building concept'
+        : 'No floors fit this building concept',
       status: 'fail',
-      actual: '0 floors',
-      limit: 'A buildable floor within the envelope',
-      margin: 'Setbacks or road height consume the plot',
+      actual: `${c.floors.length} floors`,
+      limit:
+        c.requestedFloorCount === undefined
+          ? 'A buildable floor within the envelope'
+          : `${c.requestedFloorCount} requested floors`,
+      margin: c.floors.length
+        ? `${(c.requestedFloorCount ?? 0) - c.floors.length} requested floors have no buildable area`
+        : 'Setbacks, footprint inset or coverage leave no floor',
       source,
     },
   ]

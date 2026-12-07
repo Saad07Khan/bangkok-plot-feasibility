@@ -1,3 +1,5 @@
+import { plotFixtures, type PlotFixture } from '../fixtures/plots'
+import { Select } from '../ui/Select'
 import { Card } from '../ui/Card'
 import styles from './HowToPanel.module.css'
 
@@ -17,7 +19,7 @@ const steps = [
   },
 ] as const
 
-export function HowToPanel() {
+export function HowToPanel({ onSample }: { onSample?: (fixture: PlotFixture) => void }) {
   return (
     <Card title="How to use">
       <ol className={styles.steps}>
@@ -33,6 +35,18 @@ export function HowToPanel() {
           </li>
         ))}
       </ol>
+      <Select
+        label="Try a sample"
+        value=""
+        options={[
+          { value: '', label: 'Choose a plot' },
+          ...plotFixtures.map((f) => ({ value: f.id, label: `${f.id}: ${f.name}` })),
+        ]}
+        onChange={(id) => {
+          const fixture = plotFixtures.find((f) => f.id === id)
+          if (fixture) onSample?.(fixture)
+        }}
+      />
     </Card>
   )
 }

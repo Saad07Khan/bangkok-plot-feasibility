@@ -11,6 +11,7 @@ import { roadStrips } from '../geometry/road-strips'
 import { loadRules } from '../rules/rules'
 import { applicableNotices, loadNotices } from '../rules/not-evaluated'
 import { policyFor } from './policy'
+import { generatedControls, overrideConcept } from '../geometry/overrides'
 import { toDesign } from './design'
 
 type Data = {
@@ -45,7 +46,12 @@ export function run(request: EngineRequest): EngineResult {
   const { rules: allRules, policy, notices } = loaded()
   const plotAreaM2 = polygonArea([{ outer: plot.ring, holes: [] }])
   const site = siteFor(plot.ring, plot.edges, plotAreaM2, policy)
-  const concepts = buildConcepts(site, request.buildingType)
+  const baselines = buildConcepts(site, request.buildingType)
+  const concepts = baselines.map((concept) =>
+    concept.id === request.selectedDesignId && request.overrides
+      ? overrideConcept(site, request.buildingType, concept, request.overrides)
+      : concept,
+  )
   const context = {
     edges: plot.edges,
     roadCells: site.roadCells,
@@ -54,7 +60,13 @@ export function run(request: EngineRequest): EngineResult {
     rules: allRules,
     cornerReview: notices.reviewChecks.find((notice) => notice.id === 'corner-height'),
   }
-  const built = concepts.map((concept) => toDesign(concept, context))
+  const built = concepts.map((concept, index) => {
+    const built = toDesign(concept, context)
+    const baseline = baselines[index]
+    return baseline
+      ? { ...built, design: { ...built.design, generated: generatedControls(baseline) } }
+      : built
+  })
   const designs = built.map((b) => b.design)
   const usedIds = new Set(built.flatMap((b) => b.rules.map((rule) => rule.id)))
   const envelope = combinedEnvelope(concepts)

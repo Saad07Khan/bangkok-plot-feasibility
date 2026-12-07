@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { plotFixtures } from '../fixtures/plots'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, vi } from 'vitest'
 import { HowToPanel } from './HowToPanel'
 
 afterEach(cleanup)
@@ -17,4 +18,15 @@ it('lists the steps in order, each with its number in a circle', () => {
   ])
   expect(steps[0]?.textContent).toContain('Draw your plot')
   expect(steps[1]?.textContent).toContain('Mark the road')
+})
+
+it('offers all six samples and passes the selected fixture to the map action', () => {
+  const onSample = vi.fn()
+  render(<HowToPanel onSample={onSample} />)
+  const select = screen.getByRole('combobox', { name: 'Try a sample' })
+  expect(within(select).getAllByRole('option')).toHaveLength(7)
+  for (const fixture of plotFixtures) {
+    fireEvent.change(select, { target: { value: fixture.id } })
+    expect(onSample).toHaveBeenLastCalledWith(fixture)
+  }
 })

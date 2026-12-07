@@ -120,3 +120,44 @@ describe('engine bridge', () => {
     expect(engine.calls).toHaveLength(0)
   })
 })
+
+it('never flashes a stale response during rapid controls and a building type switch', async () => {
+  const store = createAppStore()
+  const engine = fakeEngine()
+  store.getState().selectDesign('low-rise')
+  const stop = startEngineBridge(store, engine.api)
+  store.getState().setPlot({ ring: ring(0), roads: [] })
+  for (let floorCount = 1; floorCount <= 30; floorCount++)
+    store.getState().setDesignOverride('low-rise', 'floorCount', floorCount)
+  store.getState().setBuildingType('house')
+  engine.calls[0]?.resolve()
+  await settle()
+  expect(store.getState().result).toBeNull()
+  expect(engine.calls.at(-1)?.request).toMatchObject({
+    buildingType: 'house',
+    selectedDesignId: 'low-rise',
+    overrides: { floorCount: 30 },
+  })
+  engine.calls.at(-1)?.resolve()
+  await settle()
+  expect(store.getState().result?.id).toBe(engine.calls.at(-1)?.request.id)
+  stop()
+})
+
+it('drops an obsolete worker error and recovers on the queued request', async () => {
+  const store = createAppStore()
+  const engine = fakeEngine()
+  const stop = startEngineBridge(store, engine.api)
+  store.getState().setPlot({ ring: ring(0), roads: [] })
+  store.getState().setBuildingType('house')
+  engine.calls[0]?.reject(new Error('Old request failed'))
+  await settle()
+  expect(store.getState().engineError).toBeNull()
+  expect(engine.calls).toHaveLength(2)
+  engine.calls[1]?.resolve()
+  await settle()
+  expect(store.getState().engineError).toBeNull()
+  expect(store.getState().pending).toBe(false)
+  expect(store.getState().result?.id).toBe(engine.calls[1]?.request.id)
+  stop()
+})
