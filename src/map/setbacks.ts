@@ -31,6 +31,27 @@ function actualSetbackM(edgeStart: Vec2, edgeEnd: Vec2, ground: Floor | undefine
   return Math.min(...points.map((p) => distanceToSegmentM(p, edgeStart, edgeEnd)))
 }
 
+// Arrowhead size as a share of the setback, capped so wide bands stay neat.
+const ARROW_SHARE = 0.3
+const ARROW_MAX_M = 0.8
+
+function dimensionArrow(from: Vec2, to: Vec2): Vec2[][] {
+  const lengthM = Math.hypot(to.x - from.x, to.y - from.y)
+  if (lengthM === 0) return []
+  const ux = (to.x - from.x) / lengthM
+  const uy = (to.y - from.y) / lengthM
+  const size = Math.min(lengthM * ARROW_SHARE, ARROW_MAX_M)
+  const head = (tip: Vec2, sign: number): Vec2[] => {
+    const back = { x: tip.x - ux * size * sign, y: tip.y - uy * size * sign }
+    return [
+      { x: back.x - uy * size * 0.6, y: back.y + ux * size * 0.6 },
+      tip,
+      { x: back.x + uy * size * 0.6, y: back.y - ux * size * 0.6 },
+    ]
+  }
+  return [[from, to], head(from, -1), head(to, 1)]
+}
+
 function setbackText(requiredM: number, actualM: number | null): string {
   const required = `min ${formatLengthM(requiredM)}`
   return actualM === null ? required : `${required} · actual ${formatLengthM(actualM)}`
@@ -58,6 +79,12 @@ export function setbackFeatures(
         geometry: { type: 'LineString', coordinates: closed(ring, origin) },
       })
   for (const label of setbacks.labels) {
+    for (const line of dimensionArrow(label.edgeAt, label.insetAt))
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'dimension' },
+        geometry: { type: 'LineString', coordinates: line.map((p) => [...unproject(p, origin)]) },
+      })
     const atEdge = screen.project([...unproject(label.edgeAt, origin)])
     const atInset = screen.project([...unproject(label.insetAt, origin)])
     const atEnd = screen.project([...unproject(label.edgeEnd, origin)])
@@ -88,6 +115,7 @@ export function setbackFeatures(
 const SETBACK_COLOUR = '#64748b'
 const SETBACK_OPACITY = 0.12
 const SETBACK_LINE_PX = 1
+const SETBACK_ARROW_PX = 1.25
 const SETBACK_DASH = [3, 3]
 const SETBACK_TEXT_PX = 12
 const SETBACK_LABEL_GAP_PX = 2
@@ -113,6 +141,13 @@ export const SETBACK_LAYERS: readonly LayerSpecification[] = [
     },
   },
   {
+    id: 'setback-dimension',
+    type: 'line',
+    source: SETBACK_SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'dimension'],
+    paint: { 'line-color': SETBACK_COLOUR, 'line-width': SETBACK_ARROW_PX },
+  },
+  {
     id: 'setback-label',
     type: 'symbol',
     source: SETBACK_SOURCE_ID,
@@ -123,8 +158,8 @@ export const SETBACK_LAYERS: readonly LayerSpecification[] = [
       'text-size': SETBACK_TEXT_PX,
       'text-rotate': ['get', 'rotation'],
       'text-rotation-alignment': 'viewport',
-      'text-allow-overlap': false,
-      'text-ignore-placement': false,
+      'text-allow-overlap': true,
+      'text-ignore-placement': true,
     },
     paint: {
       'text-color': SETBACK_COLOUR,
