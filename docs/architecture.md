@@ -100,3 +100,13 @@ Planned, not built: `src/render/animate.ts` (floor-stack and footprint tweens on
 - While dragging: no animation, update buffers in place, labels refresh on release.
 - Discrete changes (design, building type, road width): floor-stack tween ~250 ms, footprint morph via resampled outlines.
 - Axis care: Mercator y points south; three.js is y-up, map is z-up.
+
+Freehand completion projects to local metres and uses `src/geometry/simplify.ts` for Douglas-Peucker simplification at 0.5 m before revalidation and normalization.
+
+`src/types/roadLabel.ts` shares road-list lettering between map labels and road inputs, including letters beyond Z.
+
+`src/geometry/ground-setbacks.ts` computes the band between the plot and ground-floor envelope and one measured gap per edge in the worker. EngineOk.setbacks carries this plain local-metre data. `src/map/setbacks.ts` converts it and the ground envelope outline into a light fill, dashed line and labels. Plot overlays manage updates, style restoration and the independent setbacks layer switch.
+
+`src/ui/ConceptDrawing.tsx` projects each concept floor plate and its holes into an isometric SVG, with a fitted viewBox and the logo stroke style. Concept cards receive their own floor data from ConceptsPanel.
+
+`src/types/format.ts` owns shared number/unit formatters for map, panels and generated checks: grouped values with fixed two decimals for metres, square metres, ratios and percentages, and whole floor counts.
