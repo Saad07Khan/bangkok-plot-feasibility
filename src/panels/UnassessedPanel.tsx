@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useStore } from 'zustand'
 import { appStore, selectSelectedDesign, type AppStore } from '../state/store'
 import { Card } from '../ui/Card'
 import { sourceLink } from './format'
-import styles from './Panels.module.css'
+import { Checklist } from '../ui/Checklist'
+import { Collapsible } from '../ui/Collapsible'
 
 const evidence: Readonly<Record<string, { missing: string; obtain: string }>> = {
   zone: {
@@ -37,27 +39,34 @@ const evidence: Readonly<Record<string, { missing: string; obtain: string }>> = 
 
 export function UnassessedPanel({ store = appStore }: { store?: AppStore }) {
   const design = useStore(store, selectSelectedDesign)
+  const [open, setOpen] = useState(true)
   const checks =
     design?.checks.filter((check) => check.status === 'warn' && !check.notApplicableReason) ?? []
   if (!checks.length) return null
+  const count = checks.length
   return (
-    <Card title="Cannot assess with current inputs">
-      <ul className={styles.evidenceList}>
-        {checks.map((check) => {
-          const guidance = evidence[check.id === 'road-continuity' ? 'road-continuation' : check.id]
-          const source = sourceLink(check.source)
-          return (
-            <li key={check.id}>
-              <h4>{check.label}</h4>
-              <p>{guidance?.missing ?? check.actual}</p>
-              <p>{guidance?.obtain ?? check.margin}</p>
-              <a href={source.url} target="_blank" rel="noopener noreferrer">
-                {source.label}
-              </a>
-            </li>
-          )
-        })}
-      </ul>
+    <Card>
+      <Collapsible
+        title="Cannot assess with current inputs"
+        summary={count === 1 ? '1 item' : `${count} items`}
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <Checklist
+          items={checks.map((check) => {
+            const guidance =
+              evidence[check.id === 'road-continuity' ? 'road-continuation' : check.id]
+            return {
+              id: check.id,
+              label: check.label,
+              status: 'warn' as const,
+              detail: guidance?.missing ?? check.actual,
+              note: guidance?.obtain ?? check.margin,
+              link: sourceLink(check.source),
+            }
+          })}
+        />
+      </Collapsible>
     </Card>
   )
 }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import { fixtureDesign, fixtureStore } from './fixtureStore'
 import { UnassessedPanel } from './UnassessedPanel'
@@ -24,7 +24,8 @@ it('separates missing evidence and tells the user where to obtain it without con
       ])}
     />,
   )
-  expect(screen.getByRole('heading', { name: 'Cannot assess with current inputs' })).toBeTruthy()
+  expect(screen.getByText('Cannot assess with current inputs')).toBeTruthy()
+  for (const row of screen.getAllByRole('button', { expanded: false })) fireEvent.click(row)
   expect(screen.getByText(/official road and right-of-way records/)).toBeTruthy()
   expect(screen.getByText(/landscape and drainage plan/)).toBeTruthy()
   expect(screen.getByText(/architect or fire professional/)).toBeTruthy()
