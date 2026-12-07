@@ -4,7 +4,10 @@ import type { EngineApi } from '../types/engine'
 const ENGINE_FAILED = 'The engine stopped on this plot. Edit the plot to try again.'
 
 const inputsChanged = (state: AppState, prev: AppState) =>
-  state.plot !== prev.plot || state.buildingType !== prev.buildingType
+  state.plot !== prev.plot ||
+  state.buildingType !== prev.buildingType ||
+  state.selectedDesignId !== prev.selectedDesignId ||
+  state.overridesByConcept !== prev.overridesByConcept
 
 // One call in flight; edits made meanwhile collapse into a single follow-up run with the latest inputs.
 export function startEngineBridge(store: AppStore, api: Pick<EngineApi, 'run'>): () => void {
@@ -14,7 +17,7 @@ export function startEngineBridge(store: AppStore, api: Pick<EngineApi, 'run'>):
 
   const send = () => {
     dirty = false
-    const { plot, buildingType } = store.getState()
+    const { plot, buildingType, selectedDesignId, overridesByConcept } = store.getState()
     if (!plot) {
       store.getState().clearResult()
       return
@@ -22,12 +25,19 @@ export function startEngineBridge(store: AppStore, api: Pick<EngineApi, 'run'>):
     inFlight = true
     const id = store.getState().beginRequest()
     api
-      .run({ id, plot, buildingType })
+      .run({
+        id,
+        plot,
+        buildingType,
+        ...(selectedDesignId
+          ? { selectedDesignId, overrides: overridesByConcept[selectedDesignId] }
+          : {}),
+      })
       .then((result) => {
-        if (!stopped) store.getState().applyResult(result)
+        if (!stopped && !dirty) store.getState().applyResult(result)
       })
       .catch(() => {
-        if (!stopped) store.getState().failRequest(id, ENGINE_FAILED)
+        if (!stopped && !dirty) store.getState().failRequest(id, ENGINE_FAILED)
       })
       .finally(() => {
         inFlight = false

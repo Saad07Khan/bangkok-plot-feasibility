@@ -12,8 +12,8 @@ UI (React) ──writes inputs──▶ store ◀──subscribe── engine br
 ## Data flow
 
 1. User draws/edits the plot (terra-draw) or changes road width, edge types, building type.
-2. Inputs go into the store.
-3. The engine bridge sends inputs to the worker; only the latest request is kept, stale results are dropped.
+2. Inputs go into the store. Design overrides persist per concept id, independently of plot history.
+3. The engine bridge sends inputs plus the selected concept id and its overrides to the worker; one request runs at a time and responses are dropped whenever a newer input is queued.
 4. Worker returns envelope floors, designs, metrics and checks as plain data plus transferable vertex buffers.
 5. Store holds results; UI panels re-render via selectors; the render layer updates meshes in place.
 
@@ -21,73 +21,76 @@ UI (React) ──writes inputs──▶ store ◀──subscribe── engine br
 
 Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the render harness) and starts the engine worker. `src/App.tsx` lays out the map, draw hints and panels. Contracts in `src/types/`, reference plots A to F in `src/fixtures/plots.ts`.
 
-| Path                               | Responsibility                                                                                                       |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `src/rules/zone-y10.json`          | Rule values for ย.10, each with source document, clause and URL                                                      |
-| `src/rules/rules.ts`               | Load and type rule data; pick rules for a design's class and road width                                              |
-| `src/rules/not-evaluated-y10.json` | Rules that apply but aren't modelled, and the corner height review, each with a plain reason and source              |
-| `src/rules/not-evaluated.ts`       | Parse the not-evaluated file once; list the entries that apply to a site and its designs                             |
-| `src/geometry/projection.ts`       | lon/lat ⇄ local metres around a plot origin                                                                          |
-| `src/geometry/plot.ts`             | Plot ring in metres, edges, edge keys (shared with the map), validation issues                                       |
-| `src/geometry/polygons.ts`         | clipper2 boundary: paths ⇄ multipolygons, area, clipping helpers                                                     |
-| `src/geometry/roads.ts`            | Distance to the nearest road edge; height-from-road limit regions                                                    |
-| `src/geometry/road-strips.ts`      | Assumed right of way per road edge: outward strip clipped off the plot, centreline at half width                     |
-| `src/geometry/frontage.ts`         | Longest continuous chain of road edges wide enough for high-rise access                                              |
-| `src/geometry/setbacks.ts`         | Per-edge setbacks for one floor, from the geometry policy                                                            |
-| `src/geometry/envelope.ts`         | Floor-by-floor allowed area: setbacks per floor ∩ height-from-road limit                                             |
-| `src/geometry/footprint.ts`        | Footprint and floor-area caps from the open-space rules; inset a plate to an area                                    |
-| `src/geometry/designs.ts`          | Classify a design; build one concept inside the envelope, capped by open space, FAR and OSR                          |
-| `src/geometry/concepts.ts`         | The two concepts (low-rise, tower) per building type, class resolution with bounded passes, notes, combined envelope |
-| `src/geometry/metrics.ts`          | Areas, GFA, FAR, OSR, coverage; reconcile to the floors                                                              |
-| `src/geometry/checks.ts`           | Pass, fail or check per design, with margin and rule source                                                          |
-| `src/geometry/check-values.ts`     | Check context, numeric pass/fail with margin, review (warn) checks                                                   |
-| `src/geometry/spatial-checks.ts`   | Setback and road-height checks measured on each floor's geometry                                                     |
-| `src/geometry/access-check.ts`     | High-rise road access from the frontage chain, with the calculated shortfall                                         |
-| `src/geometry/triangulate.ts`      | Floor triangulation via three.js Earcut, winding fixed per triangle                                                  |
-| `src/geometry/mesh.ts`             | Floors to mesh buffers (positions, indices, edge lines)                                                              |
-| `src/worker/policy.ts`             | Rule values to the geometry policy                                                                                   |
-| `src/worker/engine.ts`             | One request to one result: validate, concepts, checks, road strips, not-evaluated, meshes                            |
-| `src/worker/design.ts`             | Rules per design from its own class, its checks, `fits` and `note`                                                   |
-| `src/worker/transfer.ts`           | Runs the engine and transfers mesh buffers                                                                           |
-| `src/worker/engine.worker.ts`      | Exposes the engine via comlink                                                                                       |
-| `src/engine/worker.ts`             | Creates the worker, reports a failed start to the store                                                              |
-| `src/engine/bridge.ts`             | Store ⇄ worker; one call in flight, latest inputs win                                                                |
-| `src/types/view.ts`                | Layer ids the user can show or hide                                                                                  |
-| `src/state/store.ts`               | Zustand store: inputs, selected road and design, latest-wins results, bounded plot/road history                      |
-| `src/map/map.ts`                   | MapLibre setup, OpenFreeMap style, 3D buildings, worker URL                                                          |
-| `src/map/draw.ts`                  | terra-draw lifecycle, draft replacement, live edits and store/history synchronization                                |
-| `src/map/drawingModes.ts`          | Polygon, rectangle, circle and freehand modes, common validation and ring parsing                                    |
-| `src/map/shortcuts.ts`             | Guarded drawing, delete and history keyboard shortcuts; listener cleanup                                             |
-| `src/ui/DrawingToolbar.tsx`        | Area-tool selection, history and delete controls with store-backed disabled states                                   |
-| `src/map/edges.ts`                 | Pick the plot edge under a click, keep road flags across edits                                                       |
-| `src/map/camera.ts`                | Camera moves for the map buttons: zoom, turn, reset view                                                             |
-| `src/map/MapControls.tsx`          | Map view buttons and the how-to-move hint                                                                            |
-| `src/map/mapSession.ts`            | Creates map and drawing; on load adds overlays, edge picking and building hiding; view state                         |
-| `src/map/overlay.ts`               | One GeoJSON source and its layers: install, data, visibility, style reload, removal                                  |
-| `src/map/plotOverlays.ts`          | Feeds labels, road edge marks and road strips from the store; re-measures on move and resize                         |
-| `src/map/labels.ts`                | Edge length and plot area labels in metres; hides labels longer than their edge on screen                            |
-| `src/map/plotEdges.ts`             | Plot edges as features for the hover and road layers                                                                 |
-| `src/map/roadStrips.ts`            | Assumed right of way: merged strip, centreline, cross-section and width; drops removed roads                         |
-| `src/map/plotShape.ts`             | Plot ring in local metres: area, winding, a label point inside concave plots                                         |
-| `src/map/format.ts`                | The one formatter per unit for map labels: metres and square metres                                                  |
-| `src/map/edgePicking.ts`           | Hover highlights an edge, a click marks or selects a road; corner handles keep priority                              |
-| `src/map/contextBuildings.ts`      | Hides OSM buildings standing on the plot by tile id; the surrounding buildings switch                                |
-| `src/map/LayersControl.tsx`        | Layer switches; visibility only                                                                                      |
-| `src/map/MapView.tsx`              | React boundary for the map; layers, focus plot, 2D/3D and the zoom-in note                                           |
-| `src/render/attach.ts`             | Adds the three.js layer once the style is ready                                                                      |
-| `src/render/layer.ts`              | Custom layer: shared context, `autoClear=false`, `resetState()`, repaint only on change                              |
-| `src/render/scene.ts`              | Store results and layer switches to the scene; origin matrix per plot                                                |
-| `src/render/envelopeGhost.ts`      | Envelope as a ghost: walls and outlines per tier of identical floors, no stacked caps                                |
-| `src/render/meshes.ts`             | Role meshes updated in place; dispose on replace                                                                     |
-| `src/render/materials.ts`          | Materials per role (envelope ghost, design, outside-envelope red)                                                    |
-| `src/render/origin.ts`             | Local metres to Mercator matrix                                                                                      |
-| `src/panels/*.tsx`                 | Status row, inputs, concepts, design metrics, grouped checks, not evaluated, rules table                             |
-| `src/panels/checkGroups.ts`        | Checks to ordered category groups with status counts; whether a design fits                                          |
-| `src/panels/statusLine.ts`         | The one-line inspector status from plot, result, engine error and selected design                                    |
-| `src/panels/format.ts`             | Number, area, length, percent and source-link formatting for the panels                                              |
-| `src/ui/Collapsible.tsx`           | Heading button with `aria-expanded` and `aria-controls` over a hideable region                                       |
-| `src/ui/ConceptSwitcher.tsx`       | Side-by-side concept cards with fit status, key numbers, note and selection                                          |
-| `src/ui/*`                         | Tokens and shared components. Rules in `.claude/rules/ui.md`                                                         |
+| Path                               | Responsibility                                                                                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/rules/zone-y10.json`          | Rule values for ย.10, each with source document, clause and URL                                                                              |
+| `src/rules/rules.ts`               | Load and type rule data; pick rules for a design's class and road width                                                                      |
+| `src/rules/not-evaluated-y10.json` | Rules that apply but aren't modelled, and the corner height review, each with a plain reason and source                                      |
+| `src/rules/not-evaluated.ts`       | Parse the not-evaluated file once; list the entries that apply to a site and its designs                                                     |
+| `src/geometry/projection.ts`       | lon/lat ⇄ local metres around a plot origin                                                                                                  |
+| `src/geometry/plot.ts`             | Plot ring in metres, edges, edge keys (shared with the map), validation issues                                                               |
+| `src/geometry/polygons.ts`         | clipper2 boundary: paths ⇄ multipolygons, area, clipping helpers                                                                             |
+| `src/geometry/roads.ts`            | Distance to the nearest road edge; height-from-road limit regions                                                                            |
+| `src/geometry/road-strips.ts`      | Assumed right of way per road edge: outward strip clipped off the plot, centreline at half width                                             |
+| `src/geometry/frontage.ts`         | Longest continuous chain of road edges wide enough for high-rise access                                                                      |
+| `src/geometry/setbacks.ts`         | Per-edge setbacks for one floor, from the geometry policy                                                                                    |
+| `src/geometry/envelope.ts`         | Floor-by-floor allowed area: setbacks per floor ∩ height-from-road limit                                                                     |
+| `src/geometry/footprint.ts`        | Footprint and floor-area caps from the open-space rules; inset a plate to an area                                                            |
+| `src/geometry/designs.ts`          | Classify a design; build one concept inside the envelope, capped by open space, FAR and OSR                                                  |
+| `src/geometry/concepts.ts`         | The two concepts (low-rise, tower) per building type, class resolution with bounded passes, notes, combined envelope                         |
+| `src/geometry/overrides.ts`        | Selected-concept controls, attempted floors, classification and generated baselines; legal height and area failures remain visible in checks |
+| `src/geometry/metrics.ts`          | Areas, GFA, FAR, OSR, coverage; reconcile to the floors                                                                                      |
+| `src/geometry/checks.ts`           | Pass, fail or check per design, with margin and rule source                                                                                  |
+| `src/geometry/check-values.ts`     | Check context, numeric pass/fail with margin, review (warn) checks                                                                           |
+| `src/geometry/spatial-checks.ts`   | Setback and road-height checks measured on each floor's geometry                                                                             |
+| `src/geometry/access-check.ts`     | High-rise road access from the frontage chain, with the calculated shortfall                                                                 |
+| `src/geometry/triangulate.ts`      | Floor triangulation via three.js Earcut, winding fixed per triangle                                                                          |
+| `src/geometry/mesh.ts`             | Floors to mesh buffers (positions, indices, edge lines)                                                                                      |
+| `src/worker/policy.ts`             | Rule values to the geometry policy                                                                                                           |
+| `src/worker/engine.ts`             | One request to one result: validate, concepts, checks, road strips, not-evaluated, meshes                                                    |
+| `src/worker/design.ts`             | Rules per design from its own class, its checks, `fits` and `note`                                                                           |
+| `src/worker/transfer.ts`           | Runs the engine and transfers mesh buffers                                                                                                   |
+| `src/worker/engine.worker.ts`      | Exposes the engine via comlink                                                                                                               |
+| `src/engine/worker.ts`             | Creates the worker, reports a failed start to the store                                                                                      |
+| `src/engine/bridge.ts`             | Store ⇄ worker; one call in flight, latest inputs win                                                                                        |
+| `src/types/view.ts`                | Layer ids the user can show or hide                                                                                                          |
+| `src/state/store.ts`               | Zustand store: inputs, selected road and design, latest-wins results, bounded plot/road history                                              |
+| `src/state/samples.ts`             | Place fixtures A to F at the current map centre and load ring/roads as one plot history entry                                                |
+| `src/map/map.ts`                   | MapLibre setup, OpenFreeMap style, 3D buildings, worker URL                                                                                  |
+| `src/map/draw.ts`                  | terra-draw lifecycle, draft replacement, live edits and store/history synchronization                                                        |
+| `src/map/drawingModes.ts`          | Polygon, rectangle, circle and freehand modes, common validation and ring parsing                                                            |
+| `src/map/shortcuts.ts`             | Guarded drawing, delete and history keyboard shortcuts; listener cleanup                                                                     |
+| `src/ui/DrawingToolbar.tsx`        | Area-tool selection, history and delete controls with store-backed disabled states                                                           |
+| `src/map/edges.ts`                 | Pick the plot edge under a click, keep road flags across edits                                                                               |
+| `src/map/camera.ts`                | Camera moves for the map buttons: zoom, turn, reset view                                                                                     |
+| `src/map/MapControls.tsx`          | Map view buttons and the how-to-move hint                                                                                                    |
+| `src/map/mapSession.ts`            | Creates map and drawing; on load adds overlays, edge picking and building hiding; view state                                                 |
+| `src/map/overlay.ts`               | One GeoJSON source and its layers: install, data, visibility, style reload, removal                                                          |
+| `src/map/plotOverlays.ts`          | Feeds labels, road edge marks and road strips from the store; re-measures on move and resize                                                 |
+| `src/map/labels.ts`                | Edge length and plot area labels in metres; hides labels longer than their edge on screen                                                    |
+| `src/map/plotEdges.ts`             | Plot edges as features for the hover and road layers                                                                                         |
+| `src/map/roadStrips.ts`            | Assumed right of way: merged strip, centreline, cross-section and width; drops removed roads                                                 |
+| `src/map/plotShape.ts`             | Plot ring in local metres: area, winding, a label point inside concave plots                                                                 |
+| `src/map/format.ts`                | The one formatter per unit for map labels: metres and square metres                                                                          |
+| `src/map/edgePicking.ts`           | Hover highlights an edge, a click marks or selects a road; corner handles keep priority                                                      |
+| `src/map/contextBuildings.ts`      | Hides OSM buildings standing on the plot by tile id; the surrounding buildings switch                                                        |
+| `src/map/LayersControl.tsx`        | Layer switches; visibility only                                                                                                              |
+| `src/map/MapView.tsx`              | React boundary for the map; layers, focus plot, 2D/3D and the zoom-in note                                                                   |
+| `src/render/attach.ts`             | Adds the three.js layer once the style is ready                                                                                              |
+| `src/render/layer.ts`              | Custom layer: shared context, `autoClear=false`, `resetState()`, repaint only on change                                                      |
+| `src/render/scene.ts`              | Store results and layer switches to the scene; origin matrix per plot                                                                        |
+| `src/render/envelopeGhost.ts`      | Envelope as a ghost: walls and outlines per tier of identical floors, no stacked caps                                                        |
+| `src/render/meshes.ts`             | Role meshes updated in place; dispose on replace                                                                                             |
+| `src/render/materials.ts`          | Materials per role (envelope ghost, design, outside-envelope red)                                                                            |
+| `src/render/origin.ts`             | Local metres to Mercator matrix                                                                                                              |
+| `src/panels/*.tsx`                 | Status row, inputs, concepts, design metrics, grouped checks, not evaluated, rules table                                                     |
+| `src/panels/DesignControls.tsx`    | Store-backed floors, floor height, footprint inset and coverage sliders, with generated reset                                                |
+| `src/panels/checkGroups.ts`        | Checks to ordered category groups with status counts; whether a design fits                                                                  |
+| `src/panels/statusLine.ts`         | The one-line inspector status from plot, result, engine error and selected design                                                            |
+| `src/panels/format.ts`             | Number, area, length, percent and source-link formatting for the panels                                                                      |
+| `src/ui/Collapsible.tsx`           | Heading button with `aria-expanded` and `aria-controls` over a hideable region                                                               |
+| `src/ui/ConceptSwitcher.tsx`       | Side-by-side concept cards with fit status, key numbers, note and selection                                                                  |
+| `src/ui/*`                         | Tokens and shared components. Rules in `.claude/rules/ui.md`                                                                                 |
 
 Planned, not built: `src/render/animate.ts` (floor-stack and footprint tweens on discrete changes).
 
@@ -100,3 +103,11 @@ Planned, not built: `src/render/animate.ts` (floor-stack and footprint tweens on
 - While dragging: no animation, update buffers in place, labels refresh on release.
 - Discrete changes (design, building type, road width): floor-stack tween ~250 ms, footprint morph via resampled outlines.
 - Axis care: Mercator y points south; three.js is y-up, map is z-up.
+
+## Design controls
+
+`EngineRequest.overrides` has optional `floorCount`, `floorHeightM`, `footprintInsetM` and `coverage` fields. It applies only to `selectedDesignId`; omitted fields use that concept's generated baseline. `Design.generated` supplies the four baseline control values independently of edited metrics. Reset removes that concept's saved overrides. Site and building-type edits preserve overrides; plot Undo/Redo still stores only plot rings and roads.
+
+The worker builds attempted floors without the generated FAR, OSR or road-height caps, then classifies and checks their actual geometry. Footprint inset is additional to required setbacks, and coverage is an upper bound on covered land. If no floor or only some requested floors fit the inset and setbacks, a note and failing design-fit check explain the shortfall. Class resolution is bounded and reports an unsettled class.
+
+The How to use sample selector positions a fixture's bounding-box centre at the map centre, preserves its metre dimensions, roads and building type, commits one plot history entry, selects the drawing and focuses the camera. Building type stays outside plot history, as before.

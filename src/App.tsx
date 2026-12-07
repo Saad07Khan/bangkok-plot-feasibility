@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import styles from './App.module.css'
 import { MapView } from './map/MapView'
@@ -13,6 +13,8 @@ import { ConceptsPanel } from './panels/ConceptsPanel'
 import { ChecksPanel } from './panels/ChecksPanel'
 import { NotEvaluatedPanel } from './panels/NotEvaluatedPanel'
 import { attachRenderLayer } from './render/attach'
+import { loadSample } from './state/samples'
+import { focusPlot } from './map/camera'
 import { appStore } from './state/store'
 import { Alert } from './ui/Alert'
 import { Button } from './ui/Button'
@@ -29,6 +31,7 @@ const hints: Record<DrawMode, string> = {
 const attachLayer = (map: MapLibreMap) => attachRenderLayer(map, appStore)
 
 export function App() {
+  const mapRef = useRef<MapLibreMap | null>(null)
   const [mode, setMode] = useState<DrawMode>('polygon')
   const [drawError, setDrawError] = useState<string | null>(null)
   return (
@@ -44,7 +47,10 @@ export function App() {
             onValidation={setDrawError}
             onFinish={() => setMode('select')}
             onModeChange={setMode}
-            onMapReady={attachLayer}
+            onMapReady={(map) => {
+              mapRef.current = map
+              attachLayer(map)
+            }}
           />
           <div className={styles.mapTools}>
             <DrawingToolbar mode={mode} onModeChange={setMode} />
@@ -58,7 +64,17 @@ export function App() {
           </div>
         </div>
         <aside className={styles.panel} aria-label="Plot feasibility">
-          <HowToPanel />
+          <HowToPanel
+            onSample={(fixture) => {
+              const map = mapRef.current
+              if (!map) return
+              const centre = map.getCenter()
+              loadSample(appStore, fixture, [centre.lng, centre.lat])
+              setMode('select')
+              setDrawError(null)
+              focusPlot(map, appStore.getState().plot?.ring ?? [])
+            }}
+          />
           <StatusPanel />
           <InputsPanel />
           <ConceptsPanel />

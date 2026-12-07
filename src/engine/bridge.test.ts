@@ -120,3 +120,26 @@ describe('engine bridge', () => {
     expect(engine.calls).toHaveLength(0)
   })
 })
+
+it('never flashes a stale response during rapid controls and a building type switch', async () => {
+  const store = createAppStore()
+  const engine = fakeEngine()
+  store.getState().selectDesign('low-rise')
+  const stop = startEngineBridge(store, engine.api)
+  store.getState().setPlot({ ring: ring(0), roads: [] })
+  for (let floorCount = 1; floorCount <= 30; floorCount++)
+    store.getState().setDesignOverride('low-rise', 'floorCount', floorCount)
+  store.getState().setBuildingType('house')
+  engine.calls[0]?.resolve()
+  await settle()
+  expect(store.getState().result).toBeNull()
+  expect(engine.calls.at(-1)?.request).toMatchObject({
+    buildingType: 'house',
+    selectedDesignId: 'low-rise',
+    overrides: { floorCount: 30 },
+  })
+  engine.calls.at(-1)?.resolve()
+  await settle()
+  expect(store.getState().result?.id).toBe(engine.calls.at(-1)?.request.id)
+  stop()
+})

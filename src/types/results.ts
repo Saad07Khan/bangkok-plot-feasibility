@@ -1,3 +1,4 @@
+import type { DesignOverrides } from './engine'
 import type { MultiPolygon } from './geometry'
 import type { RuleSource } from './rules'
 
@@ -65,6 +66,7 @@ export type Design = {
   readonly fits: boolean
   // Plain reason when the concept can't fit or crossed a class threshold.
   readonly note: string | null
+  readonly generated?: Required<DesignOverrides>
   readonly floors: readonly Floor[]
   readonly metrics: Metrics
   readonly checks: readonly Check[]

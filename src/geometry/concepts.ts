@@ -23,6 +23,7 @@ type Plan = {
 type Attempt = { readonly regime: Regime; readonly built: BuiltConcept; readonly actual: Regime }
 
 export type ConceptResult = BuiltConcept & {
+  readonly requestedFloorCount?: number
   readonly id: Concept
   readonly concept: Concept
   readonly name: string

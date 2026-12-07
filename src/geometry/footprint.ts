@@ -17,7 +17,7 @@ export function openSpaceGfaCapM2(landM2: number, footprintM2: number, p: Geomet
   return Math.max(0, landM2 - footprintM2) / p.gfaOpenRatio
 }
 
-function inset(area: MultiPolygon, distanceM: number): MultiPolygon {
+export function inset(area: MultiPolygon, distanceM: number): MultiPolygon {
   return polygons(
     inflatePathsD(paths(area), -distanceM, JoinType.Miter, EndType.Polygon, MITER_LIMIT, PRECISION),
   )
@@ -25,6 +25,7 @@ function inset(area: MultiPolygon, distanceM: number): MultiPolygon {
 
 // Smallest uniform inset that brings the plate within maxM2; the plate itself if it already fits.
 export function insetToArea(area: MultiPolygon, maxM2: number): MultiPolygon {
+  if (maxM2 <= 0) return []
   if (polygonArea(area) <= maxM2) return area
   const xs = paths(area).flatMap((ring) => ring.map((v) => v.x)),
     ys = paths(area).flatMap((ring) => ring.map((v) => v.y))

@@ -126,3 +126,12 @@
 - Left drag pans again and right drag or Ctrl + drag turns, at Saad's request; `orbit.ts` removed.
 - Timing tests take the best of 3 warm runs. three.js `ShapeUtils` in `triangulate.ts` is accepted (Saad).
 - Not checked in the browser (Saad asked me not to open it).
+
+## 2026-12-07: part A, live design controls
+
+- Serves brief section 3, live plot/road/type inputs, rule effects, reconciled metrics and two checked concepts. Added selected-concept overrides, generated baseline values, per-concept persistence and reset.
+- Floors and floor height keep attempted height and area beyond legal budgets, with failing checks, margins and notes. Inset and coverage can make the design empty; partially empty requested stacks now report the requested and fitted floor counts and fail design-fit.
+- Added four store-backed sliders below the selected metrics. Their named ranges extend beyond the legal budgets; units and saved values stay visible while the worker runs. The other concept remains generated.
+- Added fixtures A to F to the How to use card. Samples load at the map centre with roads/type, focus the plot and record one ring/roads history entry.
+- Regression tests were run failing before implementation for overrides, controls, sample loading and queued-response protection. The bridge now drops an in-flight result or error when newer inputs are queued, including rapid sliders and a building-type switch.
+- Red violation rendering and browser checks are excluded by the task's latest instruction. No packages, legal rule values or plot history semantics changed.

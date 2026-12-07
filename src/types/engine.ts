@@ -5,10 +5,19 @@ import type { Ring, Vec2 } from './geometry'
 import type { EdgeKey } from './plot'
 import type { AppliedRule } from './rules'
 
+export type DesignOverrides = {
+  readonly floorCount?: number
+  readonly floorHeightM?: number
+  readonly footprintInsetM?: number
+  readonly coverage?: number
+}
+
 export type EngineRequest = {
   readonly id: number
   readonly plot: PlotInput
   readonly buildingType: BuildingType
+  readonly selectedDesignId?: string
+  readonly overrides?: DesignOverrides
 }
 
 export type EngineInvalid = {
