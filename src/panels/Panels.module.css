@@ -20,16 +20,20 @@
   position: sticky;
   top: var(--checks-sticky-top, 0px);
   z-index: 5;
-  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0;
-  padding-inline: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
   isolation: isolate;
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
-  background: var(--color-surface);
-  padding-block: var(--space-3);
-  display: flex;
+  gap: var(--space-1);
   min-height: var(--target);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow:
+    0 calc(var(--space-3) * -1) 0 var(--color-surface),
+    var(--shadow-card);
 }
 
 .error {
@@ -82,7 +86,7 @@
 
 .evidenceList {
   margin: 0;
-  padding: 0;
+  padding: 0 var(--space-4);
   list-style: none;
 }
 .evidenceList li + li {
