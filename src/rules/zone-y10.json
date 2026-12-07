@@ -196,7 +196,7 @@
   },
   {
     "id": "far",
-    "label": "Maximum FAR",
+    "label": "Floor Area Ratio (FAR)",
     "value": "8:1, before bonuses",
     "unit": "ratio",
     "numbers": {
@@ -212,7 +212,7 @@
   },
   {
     "id": "osr",
-    "label": "Minimum OSR",
+    "label": "Open Space Ratio (OSR)",
     "value": "4% of total floor area, and not below the building-control minimum open space",
     "unit": "ratio",
     "numbers": {
@@ -327,7 +327,7 @@
   },
   {
     "id": "national-far",
-    "label": "National FAR cap",
+    "label": "High-rise / extra-large FAR limit",
     "value": "At most 10:1 across all buildings on the site",
     "unit": "ratio",
     "numbers": {
