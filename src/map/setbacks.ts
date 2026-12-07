@@ -52,8 +52,8 @@ function dimensionArrow(from: Vec2, to: Vec2): Vec2[][] {
   return [[from, to], head(from, -1), head(to, 1)]
 }
 
-function setbackText(requiredM: number, actualM: number | null): string {
-  const required = `Setback min ${formatLengthM(requiredM)}`
+function setbackText(road: boolean, requiredM: number, actualM: number | null): string {
+  const required = `${road ? 'Road' : 'Boundary'} setback min ${formatLengthM(requiredM)}`
   return actualM === null ? required : `${required} · actual ${formatLengthM(actualM)}`
 }
 
@@ -63,6 +63,7 @@ export function setbackFeatures(
   ground?: Floor,
 ): FeatureCollection {
   const { origin, setbacks, envelope } = result
+  const roadKeys = new Set(result.roads.map((road) => road.key))
   const features: Feature<Geometry>[] = setbacks.band.map((polygon) => ({
     type: 'Feature',
     properties: { kind: 'band' },
@@ -103,7 +104,11 @@ export function setbackFeatures(
       type: 'Feature',
       properties: {
         kind: 'label',
-        text: setbackText(label.distanceM, actualSetbackM(label.edgeStart, label.edgeEnd, ground)),
+        text: setbackText(
+          roadKeys.has(label.key),
+          label.distanceM,
+          actualSetbackM(label.edgeStart, label.edgeEnd, ground),
+        ),
         rotation,
       },
       geometry: { type: 'Point', coordinates: [...unproject(at, origin)] },
