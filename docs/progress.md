@@ -205,3 +205,7 @@ Serves brief §3 accurate, finished output. Map measurements, concept/metric car
 
 - Inputs, concepts and design sit in a left panel; status, checks, not evaluated and rules sit in a right panel. Below 1200px the checks panel moves under the map, and below 840px everything stacks.
 - Concept cards show Saad's line-art picture per building type and concept from `public/concepts/`, above the live drawing.
+
+## Denser panels (2026-12-07)
+
+- Panel type follows Carbon's productive set (14px body, 16px card titles), controls are 32px on desktop, and card and panel padding drop one step. Page title sizes and touch targets are unchanged.

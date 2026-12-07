@@ -46,17 +46,17 @@
   --rise: translateY(8px);
   --ease: 160ms ease-out;
 
-  --target: 40px;
+  --target: 32px;
 
   --type-display-s: 36px/44px var(--font);
   --type-headline-m: 28px/36px var(--font);
   --type-headline-s: 24px/32px var(--font);
-  --type-title-l: 22px/28px var(--font);
-  --type-title-m: 16px/24px var(--font);
-  --type-body-l: 16px/24px var(--font);
-  --type-body-m: 14px/20px var(--font);
+  --type-title-l: 16px/22px var(--font);
+  --type-title-m: 14px/18px var(--font);
+  --type-body-l: 14px/20px var(--font);
+  --type-body-m: 14px/18px var(--font);
   --type-body-s: 12px/16px var(--font);
-  --type-label-l: 14px/20px var(--font);
+  --type-label-l: 14px/18px var(--font);
   --type-page-title: var(--type-headline-m);
 }
 
