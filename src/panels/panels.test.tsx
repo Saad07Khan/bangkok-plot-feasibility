@@ -265,32 +265,40 @@ it('lays out the map and store-backed panels without em dashes', () => {
   appStore.setState({ plot, result, selectedDesignId })
   const { container } = render(<App />)
   expect(screen.getByTestId('map-area')).toBeTruthy()
-  expect(screen.getByRole('complementary', { name: 'Plot feasibility' })).toBeTruthy()
+  expect(screen.getByRole('complementary', { name: 'Plot inputs' })).toBeTruthy()
+  expect(screen.getByRole('complementary', { name: 'Plot checks' })).toBeTruthy()
   expect(container.textContent).not.toContain('—')
   fireEvent.click(screen.getByRole('radio', { name: 'House' }))
   expect(appStore.getState().buildingType).toBe('house')
 })
 
-it('orders the inspector: how to use, status, inputs, concepts, metrics, checks, not evaluated, rules', () => {
-  const { plot, result, selectedDesignId } = fixtureStore().getState()
-  appStore.setState({ plot, result, selectedDesignId })
-  render(<App />)
-  const panel = screen.getByRole('complementary', { name: 'Plot feasibility' })
-  const order = [
-    screen.getByRole('heading', { name: 'How to use' }),
-    screen.getByTestId('status-row'),
-    screen.getByRole('heading', { name: 'Inputs' }),
-    screen.getByRole('heading', { name: 'Concepts' }),
-    screen.getByRole('heading', { name: 'Plot A condo' }),
-    screen.getByRole('heading', { name: 'Checks' }),
-    screen.getByRole('button', { name: /Not evaluated/ }),
-    screen.getByRole('heading', { name: 'Rules' }),
-  ]
-  for (const element of order) expect(panel.contains(element)).toBe(true)
+const expectInOrder = (container: HTMLElement, order: HTMLElement[]) => {
+  for (const element of order) expect(container.contains(element)).toBe(true)
   for (let i = 1; i < order.length; i += 1) {
     const before = order[i - 1]
     const after = order[i]
     if (!before || !after) throw new Error('Missing inspector part')
     expect(before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   }
+}
+
+it('puts inputs left of the map and checks right of it', () => {
+  const { plot, result, selectedDesignId } = fixtureStore().getState()
+  appStore.setState({ plot, result, selectedDesignId })
+  render(<App />)
+  const inputs = screen.getByRole('complementary', { name: 'Plot inputs' })
+  const checks = screen.getByRole('complementary', { name: 'Plot checks' })
+  expectInOrder(document.body, [inputs, screen.getByTestId('map-area'), checks])
+  expectInOrder(inputs, [
+    screen.getByRole('heading', { name: 'How to use' }),
+    screen.getByRole('heading', { name: 'Inputs' }),
+    screen.getByRole('heading', { name: 'Concepts' }),
+    screen.getByRole('heading', { name: 'Plot A condo' }),
+  ])
+  expectInOrder(checks, [
+    screen.getByTestId('status-row'),
+    screen.getByRole('heading', { name: 'Checks' }),
+    screen.getByRole('button', { name: /Not evaluated/ }),
+    screen.getByRole('heading', { name: 'Rules' }),
+  ])
 })

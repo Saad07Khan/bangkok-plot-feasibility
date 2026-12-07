@@ -41,6 +41,22 @@ export function App() {
         <h1 className={styles.title}>Bangkok Plot Feasibility</h1>
       </header>
       <main className={styles.workspace}>
+        <aside className={`${styles.panel} ${styles.inputs}`} aria-label="Plot inputs">
+          <HowToPanel
+            onSample={(fixture) => {
+              const map = mapRef.current
+              if (!map) return
+              const centre = map.getCenter()
+              loadSample(appStore, fixture, [centre.lng, centre.lat])
+              setMode('select')
+              setDrawError(null)
+              focusPlot(map, appStore.getState().plot?.ring ?? [])
+            }}
+          />
+          <InputsPanel />
+          <ConceptsPanel />
+          <DesignPanel />
+        </aside>
         <div className={styles.map} data-testid="map-area">
           <MapView
             mode={mode}
@@ -63,22 +79,8 @@ export function App() {
             {drawError && <Alert tone="error" title={drawError} />}
           </div>
         </div>
-        <aside className={styles.panel} aria-label="Plot feasibility">
-          <HowToPanel
-            onSample={(fixture) => {
-              const map = mapRef.current
-              if (!map) return
-              const centre = map.getCenter()
-              loadSample(appStore, fixture, [centre.lng, centre.lat])
-              setMode('select')
-              setDrawError(null)
-              focusPlot(map, appStore.getState().plot?.ring ?? [])
-            }}
-          />
+        <aside className={`${styles.panel} ${styles.checks}`} aria-label="Plot checks">
           <StatusPanel />
-          <InputsPanel />
-          <ConceptsPanel />
-          <DesignPanel />
           <ChecksPanel />
           <NotEvaluatedPanel />
           <RulesPanel />

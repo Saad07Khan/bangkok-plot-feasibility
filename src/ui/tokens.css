@@ -34,6 +34,8 @@
   --margin: 16px;
   --pane-gap: 24px;
   --side-panel: 100%;
+  --inputs-panel: 100%;
+  --checks-panel: 100%;
 
   --radius-control: 8px;
   --radius-card: 16px;
@@ -68,12 +70,21 @@
 @media (min-width: 840px) {
   :root {
     --side-panel: 440px;
+    --inputs-panel: 360px;
   }
 }
 
 @media (min-width: 1200px) {
   :root {
     --side-panel: 560px;
+    --checks-panel: 440px;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --inputs-panel: 400px;
+    --checks-panel: 560px;
   }
 }
 

@@ -51,13 +51,30 @@
   box-shadow: var(--shadow-card);
 }
 
+.workspace {
+  grid-template-areas: 'map' 'inputs' 'checks';
+}
+
+.map {
+  grid-area: map;
+}
+
+.inputs {
+  grid-area: inputs;
+}
+
+.checks {
+  grid-area: checks;
+}
+
 @media (min-width: 840px) {
   .workspace {
-    grid-template-columns: minmax(0, 1fr) var(--side-panel);
+    grid-template-columns: var(--inputs-panel) minmax(0, 1fr);
+    grid-template-areas: 'inputs map' 'checks checks';
     align-items: start;
   }
 
-  .panel {
+  .inputs {
     position: sticky;
     top: calc(var(--space-8) + var(--margin));
     max-height: calc(100dvh - var(--space-8) - var(--margin) * 2);
@@ -68,6 +85,20 @@
     position: sticky;
     top: calc(var(--space-8) + var(--margin));
     height: calc(100dvh - var(--space-8) - var(--margin) * 2);
+  }
+}
+
+@media (min-width: 1200px) {
+  .workspace {
+    grid-template-columns: var(--inputs-panel) minmax(0, 1fr) var(--checks-panel);
+    grid-template-areas: 'inputs map checks';
+  }
+
+  .checks {
+    position: sticky;
+    top: calc(var(--space-8) + var(--margin));
+    max-height: calc(100dvh - var(--space-8) - var(--margin) * 2);
+    overflow-y: auto;
   }
 }
 
