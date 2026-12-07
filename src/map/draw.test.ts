@@ -383,3 +383,20 @@ it('surfaces polygon conversion failures without replacing the saved plot or hid
   expect(fake.mode).toBe('rectangle')
   expect(onFinish).not.toHaveBeenCalled()
 })
+
+it('simplifies freehand sides before saving and normalizing the plot', () => {
+  const map = fakeMap()
+  mountDrawing(map.map)
+  map.load()
+  const feature = polygon('stroke')
+  feature.properties.mode = 'freehand'
+  feature.geometry = {
+    type: 'Polygon',
+    coordinates: [
+      [coordinates[0] ?? [], [100.5602, 13.730001], [100.5604, 13.729999], ...coordinates.slice(1)],
+    ],
+  }
+  fake.features = [feature]
+  fake.finish?.('stroke', { mode: 'freehand', action: 'draw' })
+  expect(appStore.getState().plot?.ring).toHaveLength(4)
+})

@@ -8,7 +8,10 @@ import {
   ValidateMinAreaSquareMeters,
 } from 'terra-draw'
 import type { GeoJSONStoreFeatures } from 'terra-draw'
+import { project } from '../geometry/projection'
+import { simplifyRing } from '../geometry/simplify'
 import type { LngLat } from '../types/geometry'
+import { EDGE_PICK_RADIUS_PX } from './edges'
 import { MIN_PLOT_AREA_M2 } from '../geometry/plot'
 
 export type DrawMode = 'polygon' | 'rectangle' | 'circle' | 'freehand' | 'select'
@@ -93,6 +96,7 @@ export function drawingModes(onValidation: ValidationCallback) {
       keyEvents: { cancel: null, finish: 'Enter' },
     }),
     new TerraDrawSelectMode({
+      pointerDistance: EDGE_PICK_RADIUS_PX,
       keyEvents: { delete: null, deselect: 'Escape', rotate: null, scale: null },
       flags: {
         polygon: {
@@ -104,4 +108,13 @@ export function drawingModes(onValidation: ValidationCallback) {
       },
     }),
   ]
+}
+
+export const FREEHAND_SIMPLIFY_TOLERANCE_M = 0.5
+
+export function simplifyFreehand(ring: readonly LngLat[]): LngLat[] {
+  const origin = ring[0]
+  if (!origin) return []
+  const local = ring.map((point) => ({ ...project(point, origin), point }))
+  return simplifyRing(local, FREEHAND_SIMPLIFY_TOLERANCE_M).map(({ point }) => point)
 }

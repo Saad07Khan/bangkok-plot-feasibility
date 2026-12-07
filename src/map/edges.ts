@@ -2,7 +2,7 @@ import { edgeKey, endpointKey } from '../geometry/plot'
 import type { LngLat, Vec2 } from '../types/geometry'
 import type { EdgeKey, RoadEdge } from '../types/plot'
 
-const EDGE_PICK_RADIUS_PX = 12
+export const EDGE_PICK_RADIUS_PX = 12
 // A click this close to a corner belongs to the corner handle, capped so short edges stay clickable.
 const CORNER_HANDLE_PX = 8
 const CORNER_SHARE_OF_EDGE = 1 / 3

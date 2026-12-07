@@ -1,3 +1,4 @@
+import { simplifyFreehand } from './drawingModes'
 import { TerraDraw } from 'terra-draw'
 import type { GeoJSONStoreFeatures, TerraDrawEventListeners } from 'terra-draw'
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter'
@@ -150,8 +151,24 @@ function startDrawing(map: MapLifecycle, options: DrawingOptions) {
     }
     const feature = draw.getSnapshotFeature(id)
     if (!feature || !validatePlot(feature, 'finish', options.onValidation).valid) return
-    const ring = ringFromGeoJSON(feature)
+    let ring = ringFromGeoJSON(feature)
     if (!ring) return
+    if (context.mode === 'freehand') {
+      ring = simplifyFreehand(ring)
+      const first = ring[0]
+      if (ring.length < 3 || !first) {
+        options.onValidation('Draw a plot with at least 3 corners.')
+        return
+      }
+      const simplified: GeoJSONStoreFeatures = {
+        ...feature,
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[...ring.map((point) => [...point]), [...first]]],
+        },
+      }
+      if (!validatePlot(simplified, 'finish', options.onValidation).valid) return
+    }
     let accepted = false
     mutate(() => {
       if (context.mode !== 'polygon') {

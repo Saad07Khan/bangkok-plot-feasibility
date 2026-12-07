@@ -243,3 +243,12 @@ it('keeps a finished polygon editable: clicking a corner does not start a new pl
   expect(drawing.draw?.getMode()).toBe('select')
   expect(appStore.getState().plot?.ring).not.toEqual(old?.ring)
 })
+
+it('leaves an edge intact when clicking beyond the midpoint dot reach', () => {
+  drawing.setMode('rectangle')
+  click(0, 0)
+  move(100, 100)
+  click(100, 100)
+  click(0, 25)
+  expect(appStore.getState().plot?.ring).toHaveLength(4)
+})
