@@ -40,7 +40,13 @@
 }
 
 .table tbody th {
-  font-weight: 600;
+  font-weight: 500;
+}
+
+.table th:last-child,
+.table td:last-child {
+  text-align: center;
+  font: var(--type-body-s);
 }
 
 .table .value {
@@ -50,7 +56,7 @@
 }
 
 .source {
-  font: var(--type-body-s);
+  font-size: 11px;
   color: var(--color-link);
   text-underline-offset: 2px;
   overflow-wrap: anywhere;
