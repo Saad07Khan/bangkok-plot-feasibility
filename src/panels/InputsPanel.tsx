@@ -1,3 +1,4 @@
+import { roadLetter } from '../types/roadLabel'
 import { useStore } from 'zustand'
 import { appStore, type AppStore } from '../state/store'
 import type { BuildingType } from '../types/plot'
@@ -48,7 +49,7 @@ export function InputsPanel({ store = appStore }: { store?: AppStore }) {
                 options={
                   plot?.roads.map((item, index) => ({
                     value: item.key,
-                    label: `Road edge ${String.fromCharCode(65 + index)}`,
+                    label: `Road edge ${roadLetter(index)}`,
                   })) ?? []
                 }
                 value={road.key}
@@ -77,7 +78,7 @@ export function InputsPanel({ store = appStore }: { store?: AppStore }) {
         <div className={styles.stackSmall}>
           <p>Zone ย.10</p>
           <p className={styles.note}>Assumed for this plot. Confirm the zone before proceeding.</p>
-          <p className={styles.note}>Floor height: 3.0 m, assumed.</p>
+          <p className={styles.note}>Floor height: 3.00 m, assumed.</p>
         </div>
       </div>
     </Card>

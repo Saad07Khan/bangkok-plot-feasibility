@@ -11,6 +11,7 @@ import { loadRules } from '../rules/rules'
 import { loadNotices } from '../rules/not-evaluated'
 import type { Ring } from '../types/geometry'
 import type { Check } from '../types/results'
+import { formatMetres } from '../types/format'
 
 describe('sourced design checklist', () => {
   it('checks each applicable rule and warns for the three unprovable assumptions', () => {
@@ -124,7 +125,7 @@ describe('high-rise road access (MR33 ข้อ 2)', () => {
       'road-access',
     )
     expect(over.status).toBe('fail')
-    expect(over.limit).toMatch(new RegExp(`${access.numbers.wideM} m`))
+    expect(over.limit).toMatch(new RegExp(`${access.numbers.wideM?.toFixed(2)} m`))
     expect(over.suggestion).toMatch(/reduce floor area by 0\.01 m²/i)
     expect(over.suggestion).not.toMatch(/widen/i)
   })
@@ -193,5 +194,37 @@ it.each([-0.01, 0, 0.01])('checks road access below, at and above 30,000 m²: de
     'road-access',
   )
   expect(check.status).toBe(delta > 0 ? 'fail' : 'pass')
-  expect(check.limit).toContain(`${delta > 0 ? access.numbers.wideM : access.numbers.widthM} m`)
+  const requiredWidthM = delta > 0 ? access.numbers.wideM : access.numbers.widthM
+  if (requiredWidthM === undefined) throw new Error('Missing road access widths')
+  expect(check.limit).toContain(formatMetres(requiredWidthM))
+})
+
+it('reports class applicability as information with yes and no answers', () => {
+  const result = run({ id: 99, plot: inputFor(), buildingType: 'house' })
+  if (result.kind !== 'ok') throw new Error('Invalid plot')
+  for (const design of result.designs) {
+    for (const check of design.checks.filter((check) => check.category === 'classification')) {
+      expect(check.status).toBe('info')
+      expect(['Yes', 'No']).toContain(check.margin)
+      expect(check.limit).not.toMatch(/Height measured/)
+    }
+  }
+})
+
+it('retains excluded high-rise rules with reasons for an ordinary house', () => {
+  const result = run({ id: 100, plot: inputFor(), buildingType: 'house' })
+  if (result.kind !== 'ok') throw new Error('Invalid plot')
+  const design = result.designs[0]
+  const check = design?.checks.find((check) => check.id === 'high-rise-setback')
+  expect(check).toHaveProperty('notApplicableReason', expect.stringMatching(/not high-rise/i))
+  expect(check?.status).toBe('info')
+})
+
+it('groups check numbers and uses fixed unit decimals', () => {
+  const m = metrics(2000, [])
+  const check = find(
+    checks([rule('high-rise')], context([], { metrics: { ...m, gfaM2: 1022.7, heightM: 6 } })),
+    'high-rise',
+  )
+  expect(check.actual).toBe('1,022.70 m² · 6.00 m')
 })

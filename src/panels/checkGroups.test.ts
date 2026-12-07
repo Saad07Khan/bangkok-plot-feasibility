@@ -15,22 +15,24 @@ const check = (id: string, category: CheckCategory, status: CheckStatus): Check 
 
 describe('countStatuses', () => {
   it('counts each status, zero when absent', () => {
-    expect(countStatuses([])).toEqual({ pass: 0, fail: 0, warn: 0 })
+    expect(countStatuses([])).toEqual({ pass: 0, fail: 0, warn: 0, info: 0 })
     expect(
       countStatuses([
         check('a', 'roads', 'pass'),
         check('b', 'roads', 'warn'),
         check('c', 'roads', 'warn'),
       ]),
-    ).toEqual({ pass: 1, fail: 0, warn: 2 })
+    ).toEqual({ pass: 1, fail: 0, warn: 2, info: 0 })
   })
 })
 
 describe('formatCounts', () => {
   it('lists non-zero counts with warn read as to review', () => {
-    expect(formatCounts({ pass: 3, fail: 1, warn: 2 })).toBe('3 pass · 1 fail · 2 to review')
-    expect(formatCounts({ pass: 0, fail: 0, warn: 2 })).toBe('2 to review')
-    expect(formatCounts({ pass: 1, fail: 0, warn: 0 })).toBe('1 pass')
+    expect(formatCounts({ pass: 3, fail: 1, warn: 2, info: 0 })).toBe(
+      '3 pass · 1 fail · 2 to review',
+    )
+    expect(formatCounts({ pass: 0, fail: 0, warn: 2, info: 0 })).toBe('2 to review')
+    expect(formatCounts({ pass: 1, fail: 0, warn: 0, info: 0 })).toBe('1 pass')
   })
 })
 
@@ -45,7 +47,7 @@ describe('groupChecks', () => {
     expect(groups.map((g) => g.category)).toEqual(['zoning', 'height', 'fire-access'])
     expect(groups.map((g) => g.title)).toEqual(['Zoning', 'Height', 'Fire and access'])
     expect(groups[1]?.checks.map((c) => c.id)).toEqual(['h1', 'h2'])
-    expect(groups[1]?.counts).toEqual({ pass: 1, fail: 1, warn: 0 })
+    expect(groups[1]?.counts).toEqual({ pass: 1, fail: 1, warn: 0, info: 0 })
   })
 
   it('titles every category in the inspector order', () => {

@@ -1,3 +1,4 @@
+import { InfoTip } from '../ui/InfoTip'
 import { useState } from 'react'
 import { useStore } from 'zustand'
 import {
@@ -24,11 +25,19 @@ function CheckInfo({ check, rules }: { check: Check; rules: readonly AppliedRule
   return (
     <>
       <span>{rule?.value ?? check.limit}</span>
+      {check.id.endsWith('-definition') && <span>{check.margin}</span>}
       <span className={styles.note}>
         Source: {check.source.doc} {check.source.clause}
       </span>
     </>
   )
+}
+
+function shortRequirement(check: Check, rules: readonly AppliedRule[]): string {
+  const rule = rules.find((rule) => rule.id === check.id)
+  return rule?.shortValue && (check.limit === rule.value || check.id.endsWith('-definition'))
+    ? rule.shortValue
+    : check.limit
 }
 
 const toItem = (check: Check, rules: readonly AppliedRule[]): CheckItem => ({
@@ -38,8 +47,14 @@ const toItem = (check: Check, rules: readonly AppliedRule[]): CheckItem => ({
   info: <CheckInfo check={check} rules={rules} />,
   facts: [
     { label: 'Actual', value: check.actual },
-    { label: 'Required', value: check.limit },
-    { label: 'Margin', value: check.margin },
+    {
+      label: check.category === 'classification' ? 'Applies when' : 'Required',
+      value: shortRequirement(check, rules),
+    },
+    {
+      label: check.category === 'classification' ? 'Applies' : 'Difference',
+      value: check.id.endsWith('-definition') ? '' : check.margin,
+    },
   ],
   link: sourceLink(check.source),
   note: check.suggestion,
@@ -76,6 +91,23 @@ export function ChecksPanel({ store = appStore }: { store?: AppStore }) {
         {groupChecks(design.checks).map((group) => (
           <CheckGroupSection key={`${design.id}:${group.category}`} group={group} rules={rules} />
         ))}
+        {design.checks.some((check) => check.notApplicableReason) && (
+          <details className={styles.notApplicable} key={design.id}>
+            <summary>Not applicable to this design</summary>
+            <ul>
+              {design.checks
+                .filter((check) => check.notApplicableReason && check.category !== 'classification')
+                .map((check) => (
+                  <li key={check.id}>
+                    <span>{check.label}</span>: {check.notApplicableReason}
+                    <InfoTip label={`About ${check.label}`}>
+                      <CheckInfo check={check} rules={rules} />
+                    </InfoTip>
+                  </li>
+                ))}
+            </ul>
+          </details>
+        )}
       </div>
     </Card>
   )

@@ -70,6 +70,7 @@ export function okResult(
   const designs = overrides.designs ?? [triangleBuffers(3)]
   return {
     kind: 'ok',
+    setbacks: { band: [], labels: [] },
     roads: [],
     notEvaluated: [],
     origin: overrides.origin ?? TEST_ORIGIN,

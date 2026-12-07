@@ -45,6 +45,7 @@ function ok(id: number, designs: Design[]): EngineOk {
   return {
     id,
     kind: 'ok',
+    setbacks: { band: [], labels: [] },
     roads: [],
     notEvaluated: [],
     origin: [100.56, 13.73],
@@ -63,6 +64,7 @@ describe('app store', () => {
       envelope: true,
       design: true,
       roads: true,
+      setbacks: true,
       labels: true,
       context: true,
     })

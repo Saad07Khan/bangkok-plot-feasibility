@@ -187,7 +187,11 @@ describe('two concepts on every kind of plot', () => {
     const [house] = result.designs
     expect(house?.fits).toBe(true)
     expect(house?.metrics.floorCount).toBe(policyFor().tierStoreysOver)
-    expect(house?.checks.some((c) => c.id === 'road-10-20' || c.id === 'bangkok-road')).toBe(false)
+    expect(
+      house?.checks.some(
+        (c) => !c.notApplicableReason && (c.id === 'road-10-20' || c.id === 'bangkok-road'),
+      ),
+    ).toBe(false)
     expect(result.designs[1]?.checks.some((c) => c.id === 'road-10-20')).toBe(true)
   })
   it('gives house and condo different rules and designs on the same plot', () => {
@@ -292,4 +296,9 @@ describe('road strips and not-evaluated rules', () => {
     expect(result).toMatchObject({ kind: 'invalid' })
     if (result.kind === 'invalid') expect(result.issues).toContain('bad-road-width')
   })
+})
+
+it('keeps only failure explanations in concept card notes', () => {
+  const result = ok({ id: 501, plot: fixtureInput(0), buildingType: 'house' })
+  for (const design of result.designs) if (design.fits) expect(design.note).toBeNull()
 })

@@ -18,7 +18,15 @@ describe('ConceptsPanel', () => {
     expect(cards).toHaveLength(2)
     const [first] = cards
     if (!first) throw new Error('Missing card')
-    for (const text of ['Plot A condo', 'Fits', '8,512 m²', '4.26', '24 m', '8', '1,064 m²'])
+    for (const text of [
+      'Plot A condo',
+      'Fits',
+      '8,512.00 m²',
+      '4.26',
+      '24.00 m',
+      '8',
+      '1,064.00 m²',
+    ])
       expect(within(first).getByText(text)).toBeTruthy()
     for (const label of ['GFA', 'FAR', 'Height', 'Floors', 'Footprint'])
       expect(within(first).getByText(label)).toBeTruthy()
@@ -93,4 +101,25 @@ describe('ConceptsPanel', () => {
     const { container } = render(<ConceptsPanel store={store} />)
     expect(container.textContent).toBe('')
   })
+})
+
+it('draws each design floor stack and updates it with the live result', () => {
+  const store = fixtureStore()
+  const { container } = render(<ConceptsPanel store={store} />)
+  const drawings = container.querySelectorAll('[data-concept-drawing]')
+  expect(drawings).toHaveLength(2)
+  expect(drawings[0]?.querySelectorAll('[data-floor]')).toHaveLength(tower.floors.length)
+  expect(drawings[1]?.querySelectorAll('[data-floor]')).toHaveLength(lowRise.floors.length)
+  const oneFloor = { ...tower, floors: tower.floors.slice(0, 1) }
+  act(() => store.setState({ result: { ...fixtureResult, designs: [oneFloor] } }))
+  expect(container.querySelectorAll('[data-floor]')).toHaveLength(1)
+  act(() => store.setState({ result: { ...fixtureResult, designs: [{ ...tower, floors: [] }] } }))
+  expect(container.querySelector('[data-concept-drawing]')).toBeNull()
+})
+
+it('omits informational notes from fitting concepts and retains failure reasons', () => {
+  const note = 'Over 2 storeys or 8.0 m, the road setback tier applies.'
+  render(<ConceptsPanel store={fixtureStore([{ ...tower, note }, failing])} />)
+  expect(screen.queryByText(note)).toBeNull()
+  expect(screen.getByText(failing.note)).toBeTruthy()
 })

@@ -1,3 +1,4 @@
+import { edgeKey } from '../geometry/plot'
 import { pointInPolygonD, PointInPolygonResult } from 'clipper2-ts'
 import { project } from '../geometry/projection'
 import { inputFor } from '../geometry/test-plots'
@@ -34,14 +35,14 @@ describe('plot labels', () => {
   it('labels every edge in metres and the road edge with its width', () => {
     const texts = placed(inputFor(rect, 12), 10).map((l) => l.text)
     expect(texts).toEqual(
-      expect.arrayContaining(['Road 12 m · 24.3 m', '50 m', '24.3 m', '1,215 m²']),
+      expect.arrayContaining(['A · Road 12.00 m · 24.30 m', '50.00 m', '24.30 m', '1,215.00 m²']),
     )
     expect(texts).toHaveLength(5)
   })
   it('puts edge labels just outside the plot and the area label inside a concave plot', () => {
     const labels = placed(inputFor(L), 10)
     const area = labels.find((l) => l.kind === 'area')
-    expect(area?.text).toBe('275 m²')
+    expect(area?.text).toBe('275.00 m²')
     expect(area && inside(L, area.at)).toBe(true)
     for (const label of labels.filter((l) => l.kind !== 'area'))
       expect(inside(L, label.at)).toBe(false)
@@ -59,11 +60,26 @@ describe('plot labels', () => {
       { x: 0, y: 1.5 },
     ]
     const texts = placed(inputFor(thin), 2).map((l) => l.text)
-    expect(texts).toContain('60 m')
-    expect(texts).not.toContain('1.5 m')
-    expect(texts).not.toContain('Road 12 m · 60 m'.replace('60', '1.5'))
+    expect(texts).toContain('60.00 m')
+    expect(texts).not.toContain('1.50 m')
+    expect(texts).not.toContain('Road 12.00 m · 60.00 m'.replace('60', '1.5'))
   })
   it('has no labels without a plot', () => {
     expect(plotLabels(null, fakeScreen(10)).features).toEqual([])
   })
+})
+
+it('letters roads in road-list order rather than ring order', () => {
+  const plot = inputFor(rect, 12)
+  const first = plot.roads[0]
+  if (!first) throw new Error('Missing road')
+  const second = { key: `${plot.ring[1]?.join(',')}`, widthM: 8 }
+  const edges = plot.ring
+  const a = edges[1],
+    b = edges[2]
+  if (!a || !b) throw new Error('Missing edge')
+  second.key = edgeKey(a, b)
+  const texts = placed({ ...plot, roads: [second, first] }, 20).map((l) => l.text)
+  expect(texts).toContain('A · Road 8.00 m · 50.00 m')
+  expect(texts).toContain('B · Road 12.00 m · 24.30 m')
 })

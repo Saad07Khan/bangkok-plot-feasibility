@@ -156,3 +156,47 @@
 - The aggregate 400-case fuzz test took roughly 35 seconds with multiple roads and exceeded its own 30-second timeout. It is now four seeded 100-case batches; no performance benchmark was relaxed. The reference/district timing tests remain unchanged.
 - An earlier complete run measured the district benchmark at 305 ms versus its 300 ms limit under load; subsequent full gates passed. Browser performance and GPU profiling were excluded and remain unverified.
 - Actual tab hide/show, WebGL loss/restore, resize, deployed click-through and visual drag/layout behaviour remain manual. Existing lifecycle/allocation unit tests do not certify the real browser or GPU; the handoff checklist states the expected results.
+
+## Fix queue: shorter handle reach
+
+Serves brief §3 plot and road input. Select handles share the 12 px edge-pick radius. A real drawing regression reproduces accidental midpoint insertion; existing midpoint and corner-drag tests preserve editing. Changes remain uncommitted per repository instructions.
+
+## Fix queue: simplify freehand
+
+Serves brief §3 any plot shape and live editing. Finish-time Douglas-Peucker uses a named 0.5 m tolerance in local metres and retains original coordinates. Original and simplified strokes are validated before publication. Tests cover wobbly sides, retained corners, thin/closed rings and editable plot normalization.
+
+## Fix queue: shared road letters
+
+Serves brief §3 road input. Map road labels and Inputs share road-list lettering. Regression tests assert both ordinary and reversed road-list order.
+
+## Fix queue: shorter requirements
+
+Serves brief §3 rules and checklist output. Each sourced rule now has a shortValue alongside unchanged full wording, numbers and sources. The optional AppliedRule.shortValue contract is parsed as required in rule data and consumed by ChecksPanel; numeric design-specific limits remain calculated. Tests prove short zone cells retain full tooltip text and every rule has a short form.
+
+## Fix queue: difference column
+
+Serves brief §3 checklist clarity. Margin is labelled Difference. Definition rows leave the cell empty and retain reconciliation notes in their tooltip. Tests assert both headings and preserved notes.
+
+## Fix queue: classification facts
+
+Serves brief §3 accurate rules and checklist output. Classification uses Actual, Applies when, Applies with Yes/No, short thresholds, and full sourced wording in tooltips. CheckStatus and StatusChip gain info; counts, fixtures and all consumers are updated. Geometry and panel tests assert informational status and applicability columns.
+
+## Fix queue: excluded rules
+
+Serves brief §3 rules that apply to each design. Worker output retains excluded rules with optional Check.notApplicableReason, full wording and source. Main groups and counts exclude those rows; a single closed section lists reasons and source tooltips. Classification stays in its group. Tests cover ordinary-house high-rise exclusions and closed-section placement.
+
+## Fix queue: map setbacks
+
+Serves brief §3 allowed space and visible rule effects. Worker derives ground-envelope bands and per-edge measurements; map draws light bands, dashed outlines and distance labels, controlled by Setbacks. LayerId gains setbacks and EngineOk gains required setbacks data; store, map and all result fixtures updated together. Tests cover hand-calculated band area, labels, empty ground, layer toggle, style reload and deletion.
+
+## Fix queue: concept drawings
+
+Serves brief §3 concept designs. Each concept card draws its own floor geometry as isometric SVG line art using currentColor and round joins. Empty floor geometry draws nothing. A live-result panel regression asserts distinct floor stacks and replacement/empty updates. ConceptOption gains optional floors for cards; existing generic kit options remain supported.
+
+## Fix queue: concept notes
+
+Serves brief §3 finished concept presentation. Concept card notes now contain failure explanations only; empty concepts retain their geometric reason and failing checks retain named failures. Fitting card informational notes are hidden. Worker and panel regressions cover removal and retained failure copy.
+
+## Fix queue: consistent numbers
+
+Serves brief §3 accurate, finished output. Map measurements, concept/metric cards, generated check actuals/limits/differences/remedies, and road width output share unit formatting with thousands separators and two decimals; floor counts stay integers. Short rule displays use matching precision without changing full wording or numeric rule data. Tests cover map units, concept metrics, grouped classification actuals and width output.

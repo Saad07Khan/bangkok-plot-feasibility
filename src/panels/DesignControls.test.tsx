@@ -36,8 +36,8 @@ it('writes each control in engine units without waiting for a result', () => {
     footprintInsetM: 10,
     coverage: 0.6,
   })
-  expect(screen.getByText('4.5 m')).toBeTruthy()
-  expect(screen.getByText('10 m')).toBeTruthy()
+  expect(screen.getByText('4.50 m')).toBeTruthy()
+  expect(screen.getByText('10.00 m')).toBeTruthy()
   expect(screen.getByText('60 %')).toBeTruthy()
   expect(
     Number(screen.getByRole('slider', { name: 'Floors' }).getAttribute('max')),

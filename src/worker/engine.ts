@@ -1,3 +1,4 @@
+import { groundSetbacks } from '../geometry/ground-setbacks'
 import type { EngineOk, EngineRequest, EngineResult } from '../types/engine'
 import type { Design } from '../types/results'
 import type { BuildingType } from '../types/plot'
@@ -73,6 +74,7 @@ export function run(request: EngineRequest): EngineResult {
   const result: EngineOk = {
     id: request.id,
     kind: 'ok',
+    setbacks: groundSetbacks(plot.ring, plot.edges, envelope[0]?.area ?? []),
     origin: plot.origin,
     plotAreaM2,
     envelope,

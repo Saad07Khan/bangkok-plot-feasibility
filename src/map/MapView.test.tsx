@@ -189,6 +189,7 @@ it('has a layer switch for each map layer, changing visibility only', () => {
     'Design',
     'Road right of way',
     'Measurements',
+    'Setbacks',
     'Surrounding buildings',
   ])
     expect(screen.getByRole('checkbox', { name })).toBeTruthy()

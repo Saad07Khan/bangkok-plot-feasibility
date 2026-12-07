@@ -1,0 +1,5 @@
+.drawing {
+  width: 100%;
+  height: calc(var(--space-8) * 2);
+  color: var(--color-icon);
+}

@@ -111,3 +111,13 @@ Planned, not built: `src/render/animate.ts` (floor-stack and footprint tweens on
 The worker builds attempted floors without the generated FAR, OSR or road-height caps, then classifies and checks their actual geometry. Footprint inset is additional to required setbacks, and coverage is an upper bound on covered land. If no floor or only some requested floors fit the inset and setbacks, a note and failing design-fit check explain the shortfall. Class resolution is bounded and reports an unsettled class.
 
 The How to use sample selector positions a fixture's bounding-box centre at the map centre, preserves its metre dimensions, roads and building type, commits one plot history entry, selects the drawing and focuses the camera. Building type stays outside plot history, as before.
+
+Freehand completion projects to local metres and uses `src/geometry/simplify.ts` for Douglas-Peucker simplification at 0.5 m before revalidation and normalization.
+
+`src/types/roadLabel.ts` shares road-list lettering between map labels and road inputs, including letters beyond Z.
+
+`src/geometry/ground-setbacks.ts` computes the band between the plot and ground-floor envelope and one measured gap per edge in the worker. EngineOk.setbacks carries this plain local-metre data. `src/map/setbacks.ts` converts it and the ground envelope outline into a light fill, dashed line and labels. Plot overlays manage updates, style restoration and the independent setbacks layer switch.
+
+`src/ui/ConceptDrawing.tsx` projects each concept floor plate and its holes into an isometric SVG, with a fitted viewBox and the logo stroke style. Concept cards receive their own floor data from ConceptsPanel.
+
+`src/types/format.ts` owns shared number/unit formatters for map, panels and generated checks: grouped values with fixed two decimals for metres, square metres, ratios and percentages, and whole floor counts.

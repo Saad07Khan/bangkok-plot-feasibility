@@ -23,7 +23,7 @@ export type Metrics = {
 }
 
 // Same values as the UI StatusChip; 'warn' marks a check that rests on an assumption the user must confirm.
-export type CheckStatus = 'pass' | 'fail' | 'warn'
+export type CheckStatus = 'pass' | 'fail' | 'warn' | 'info'
 
 // Groups for the inspector; each category is one collapsible section.
 export type CheckCategory =
@@ -40,6 +40,7 @@ export type Check = {
   readonly source: RuleSource
   // A calculated remedy shown to the user, never applied automatically.
   readonly suggestion?: string
+  readonly notApplicableReason?: string
 }
 
 // A rule that applies but the tool does not model, shown with its source instead of a pass.

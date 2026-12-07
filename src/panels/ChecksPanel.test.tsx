@@ -1,3 +1,4 @@
+import { loadRules } from '../rules/rules'
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach } from 'vitest'
@@ -76,7 +77,7 @@ describe('ChecksPanel', () => {
     expect(facts).toEqual([
       'Actual',
       'Required',
-      'Margin',
+      'Difference',
       '4.26',
       '8:1',
       '7,488 m² below the limit',
@@ -125,4 +126,94 @@ describe('ChecksPanel', () => {
     const { container } = render(<ChecksPanel store={fixtureStore([])} />)
     expect(container.textContent).toBe('')
   })
+})
+
+it('keeps the short requirement in the cell and full rule wording in the tooltip', () => {
+  const rule = loadRules().find((rule) => rule.id === 'zone')
+  const check = tower.checks.find((check) => check.id === 'zone')
+  if (!rule || !check) throw new Error('Missing zone')
+  const store = fixtureStore([withChecks([{ ...check, limit: rule.value }])])
+  store.setState({
+    result: {
+      ...fixtureResult,
+      designs: [withChecks([{ ...check, limit: rule.value }])],
+      rules: [rule],
+    },
+  })
+  render(<ChecksPanel store={store} />)
+  fireEvent.click(group(/^Zoning/))
+  const row = screen.getByText('Zone').closest('li')
+  expect(row?.querySelectorAll('td')[1]?.textContent).toBe('Zone ย.10')
+  expect(row?.querySelector('[role="tooltip"]')?.textContent).toContain(rule.value)
+})
+
+it('leaves definition differences empty and keeps reconciliation notes in the tip', () => {
+  const source = tower.checks[0]?.source
+  if (!source) throw new Error('Missing source')
+  const note = 'Reconciled from floor areas / land'
+  render(
+    <ChecksPanel
+      store={fixtureStore([
+        withChecks([
+          {
+            id: 'far-definition',
+            category: 'zoning',
+            label: 'FAR definition',
+            status: 'pass',
+            actual: '4.26',
+            limit: 'GFA / land area',
+            margin: note,
+            source,
+          },
+        ]),
+      ])}
+    />,
+  )
+  fireEvent.click(group(/^Zoning/))
+  const row = screen.getByText('FAR definition').closest('li')
+  expect(row?.querySelectorAll('td')[2]?.textContent).toBe('')
+  expect(row?.querySelector('[role="tooltip"]')?.textContent).toContain(note)
+})
+
+it('uses applicability columns and an informational tag for classification', () => {
+  render(<ChecksPanel store={fixtureStore()} />)
+  fireEvent.click(group(/^Classification/))
+  const row = screen.getByText('High-rise building').closest('li')
+  expect([...(row?.querySelectorAll('th') ?? [])].map((cell) => cell.textContent)).toEqual([
+    'Actual',
+    'Applies when',
+    'Applies',
+  ])
+  expect(row?.querySelectorAll('td')[2]?.textContent).toBe('Yes')
+  expect(row?.querySelector('[data-status]')?.getAttribute('data-status')).toBe('info')
+})
+
+it('moves excluded checks into one closed section after the main groups', () => {
+  const excluded = {
+    ...tower.checks[0],
+    id: 'excluded',
+    label: 'Excluded rule',
+    category: 'setbacks',
+    status: 'info',
+    actual: '',
+    limit: 'Full requirement',
+    margin: '',
+    notApplicableReason: 'Under 23 m, not high-rise',
+  }
+  const source = tower.checks[0]?.source
+  if (!source) throw new Error('Missing source')
+  render(
+    <ChecksPanel
+      store={fixtureStore([
+        withChecks([
+          ...tower.checks,
+          { ...excluded, source, category: 'setbacks', status: 'info' },
+        ]),
+      ])}
+    />,
+  )
+  const summary = screen.getByText('Not applicable to this design')
+  expect(summary.closest('details')?.open).toBe(false)
+  expect(summary.closest('details')?.textContent).toContain('Under 23 m, not high-rise')
+  expect(screen.getByText('Excluded rule').closest('details')).toBe(summary.closest('details'))
 })

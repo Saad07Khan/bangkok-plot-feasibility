@@ -1,3 +1,4 @@
+import { formatAreaM2, formatMetres } from '../types/format'
 import type { CheckContext, CheckRule, RawCheck } from './check-values'
 import { number, numeric } from './check-values'
 import { frontageChainM } from './frontage'
@@ -7,11 +8,11 @@ function accessSuggestion(rule: CheckRule, c: CheckContext, requiredM: number, c
   const needM = number(rule, 'frontageM'),
     throughM2 = number(rule, 'areaThroughM2'),
     widthM = number(rule, 'widthM')
-  const short = `Frontage is ${(needM - chainM).toFixed(2)} m short on roads at least ${requiredM} m wide`
+  const short = `Frontage is ${formatMetres(needM - chainM)} short on roads at least ${formatMetres(requiredM)} wide`
   const smaller = requiredM > widthM && frontageChainM(c.edges, widthM) >= needM
   if (!smaller) return short
   const excessM2 = c.metrics.gfaM2 - throughM2
-  return `${short}; or reduce floor area by ${excessM2.toFixed(2)} m² to ${throughM2.toLocaleString('en-US')} m², where a ${widthM} m road qualifies`
+  return `${short}; or reduce floor area by ${formatAreaM2(excessM2)} to ${formatAreaM2(throughM2)}, where a ${formatMetres(widthM)} road qualifies`
 }
 
 // MR33 ข้อ 2: frontage is the longest continuous chain of road edges that are each wide enough.
@@ -23,8 +24,8 @@ export function roadAccessCheck(rule: CheckRule, c: CheckContext): RawCheck {
   const check = numeric(rule, chainM, needM, true, 'm frontage')
   const described = {
     ...check,
-    actual: `${chainM.toFixed(2)} m continuous frontage on roads ≥ ${requiredM} m`,
-    limit: `≥ ${needM.toFixed(2)} m frontage on a road ≥ ${requiredM} m`,
+    actual: `${formatMetres(chainM)} continuous frontage on roads ≥ ${formatMetres(requiredM)}`,
+    limit: `≥ ${formatMetres(needM)} frontage on a road ≥ ${formatMetres(requiredM)}`,
   }
   if (check.status !== 'fail') return described
   return { ...described, suggestion: accessSuggestion(rule, c, requiredM, chainM) }

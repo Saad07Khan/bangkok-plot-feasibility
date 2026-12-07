@@ -6,7 +6,7 @@ import { ringAreaM2 } from './plotShape'
 import { roadStripFeatures, visibleStrips } from './roadStrips'
 import { TEST_ORIGIN } from './testing/projector'
 
-// A plot at the test origin: 40 m along x, 50 m along y.
+// A plot at the test origin: 40.00 m along x, 50.00 m along y.
 function strip(key: string, widthM: number, side: 'south' | 'west'): RoadStrip {
   const ring: Ring =
     side === 'south'
@@ -68,7 +68,7 @@ describe('road strip features', () => {
     if (section?.geometry.type !== 'LineString') throw new Error('Missing section')
     const [a, b] = local(section.geometry.coordinates)
     expect(a && b && Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(12, 3)
-    expect(features.find((f) => f.properties.kind === 'width')?.properties.text).toBe('12 m')
+    expect(features.find((f) => f.properties.kind === 'width')?.properties.text).toBe('12.00 m')
     const centreline = features.find((f) => f.properties.kind === 'centreline')
     expect(centreline?.properties.text).toBe('Assumed right of way')
     if (centreline?.geometry.type !== 'LineString') throw new Error('Missing centreline')

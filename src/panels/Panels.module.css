@@ -26,3 +26,16 @@
   font-weight: 600;
   color: var(--color-fail);
 }
+
+.notApplicable {
+  padding-block: var(--space-3);
+  font: var(--type-body-m);
+  color: var(--color-muted);
+}
+.notApplicable summary {
+  cursor: pointer;
+}
+.notApplicable li {
+  position: relative;
+  margin-block: var(--space-2);
+}
