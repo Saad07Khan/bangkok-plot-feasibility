@@ -1,3 +1,4 @@
+import { roadLetter } from '../types/roadLabel'
 import type { Feature, FeatureCollection, Point } from 'geojson'
 import type { LayerSpecification } from 'maplibre-gl'
 import { unproject } from '../geometry/projection'
@@ -45,7 +46,10 @@ export function plotLabels(plot: PlotInput | null, screen: ScreenProjector): Lab
     const lengthPx = Math.hypot(pb.x - pa.x, pb.y - pa.y)
     const widthM = widths.get(edge.key)
     const length = formatLengthM(lengthM)
-    const text = widthM === undefined ? length : `Road ${formatLengthM(widthM)} · ${length}`
+    const text =
+      widthM === undefined
+        ? length
+        : `${roadLetter(plot.roads.findIndex((road) => road.key === edge.key))} · Road ${formatLengthM(widthM)} · ${length}`
     if (lengthM === 0 || lengthPx < labelWidthPx(text)) return []
     const gapM = (LABEL_GAP_PX * lengthM) / lengthPx
     const nx = (outwardSign * (b.y - a.y)) / lengthM
