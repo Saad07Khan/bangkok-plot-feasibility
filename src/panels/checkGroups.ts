@@ -23,11 +23,12 @@ const countWords: readonly { status: CheckStatus; word: string }[] = [
   { status: 'pass', word: 'pass' },
   { status: 'fail', word: 'fail' },
   { status: 'warn', word: 'to review' },
+  { status: 'info', word: 'info' },
 ]
 
 export function countStatuses(checks: readonly Check[]): StatusCounts {
-  const counts = { pass: 0, fail: 0, warn: 0 }
-  for (const check of checks) counts[check.status] += 1
+  const counts = { pass: 0, fail: 0, warn: 0, info: 0 }
+  for (const check of checks) if (!check.notApplicableReason) counts[check.status] += 1
   return counts
 }
 
@@ -41,7 +42,11 @@ export function formatCounts(counts: StatusCounts): string {
 export function groupChecks(checks: readonly Check[]): readonly CheckGroup[] {
   return categories
     .map(({ category, title }) => {
-      const inGroup = checks.filter((check) => check.category === category)
+      const inGroup = checks.filter(
+        (check) =>
+          check.category === category &&
+          (!check.notApplicableReason || category === 'classification'),
+      )
       return { category, title, checks: inGroup, counts: countStatuses(inGroup) }
     })
     .filter((group) => group.checks.length > 0)

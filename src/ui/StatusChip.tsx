@@ -1,14 +1,21 @@
 import styles from './StatusChip.module.css'
 
-export type Status = 'pass' | 'fail' | 'warn' | 'not-evaluated'
+export type Status = 'pass' | 'fail' | 'warn' | 'not-evaluated' | 'info'
 
 const defaultLabel: Record<Status, string> = {
+  info: 'Info',
   pass: 'Pass',
   fail: 'Fail',
   warn: 'Review',
   'not-evaluated': 'Not evaluated',
 }
-const mark: Record<Status, string> = { pass: '✓', fail: '✕', warn: '!', 'not-evaluated': '○' }
+const mark: Record<Status, string> = {
+  info: 'i',
+  pass: '✓',
+  fail: '✕',
+  warn: '!',
+  'not-evaluated': '○',
+}
 
 type Props = {
   status: Status

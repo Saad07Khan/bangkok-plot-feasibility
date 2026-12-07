@@ -1,3 +1,4 @@
+import { formatMetres as metres, formatAreaM2 as squareMetres } from '../types/format'
 import type { BuildingType } from '../types/plot'
 import type { BuildingClass, Concept, Floor, Metrics } from '../types/results'
 import type { BuiltConcept, ConceptLimits, Site } from './designs'
@@ -36,8 +37,6 @@ const special = (r: Regime) => r.highRise || r.extraLarge
 const sameSetbacks = (a: Regime, b: Regime) =>
   special(a) === special(b) && a.roadTiers === b.roadTiers
 const strictness = (r: Regime) => (special(r) ? 2 : 0) + (r.roadTiers ? 1 : 0)
-const metres = (value: number) => `${value.toFixed(1)} m`
-const squareMetres = (value: number) => `${Math.round(value).toLocaleString('en-US')} m²`
 
 function belowSpecial(p: GeometryPolicy): ConceptLimits {
   return {

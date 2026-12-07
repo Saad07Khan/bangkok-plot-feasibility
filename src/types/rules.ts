@@ -12,5 +12,6 @@ export type AppliedRule = {
   readonly id: string
   readonly label: string
   readonly value: string
+  readonly shortValue?: string
   readonly source: RuleSource
 }

@@ -1,3 +1,4 @@
+import { formatMetres } from '../types/format'
 import { FillRule, intersectD } from 'clipper2-ts'
 import type { Vec2 } from '../types/geometry'
 import type { Floor } from '../types/results'
@@ -118,6 +119,6 @@ export function heightCheck(rule: CheckRule, c: CheckContext): RawCheck {
   if (check.status !== 'fail' || !worst) return check
   return {
     ...check,
-    suggestion: `Lower the building by ${(worst.actual - worst.limit).toFixed(2)} m`,
+    suggestion: `Lower the building by ${formatMetres(worst.actual - worst.limit)}`,
   }
 }

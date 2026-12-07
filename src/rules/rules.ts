@@ -3,6 +3,7 @@ import type { AppliedRule, RuleSource, RuleStatus } from '../types/rules'
 import type { BuildingClass } from '../types/results'
 
 export type Rule = AppliedRule & {
+  readonly shortValue: string
   readonly unit: string
   readonly numbers: Readonly<Record<string, number>>
 }
@@ -54,18 +55,21 @@ export function loadRules(input: unknown = data): readonly Rule[] {
       !('id' in entry) ||
       !('label' in entry) ||
       !('value' in entry) ||
+      !('shortValue' in entry) ||
       !('unit' in entry) ||
       !('numbers' in entry) ||
       !('source' in entry)
     )
       throw new Error('Incomplete rule')
-    const { id, label, value, unit, numbers } = entry
+    const { id, label, value, shortValue, unit, numbers } = entry
     if (
       typeof id !== 'string' ||
       !id ||
       ids.has(id) ||
       typeof label !== 'string' ||
       typeof value !== 'string' ||
+      typeof shortValue !== 'string' ||
+      !shortValue ||
       typeof unit !== 'string' ||
       typeof numbers !== 'object' ||
       numbers === null
@@ -76,6 +80,7 @@ export function loadRules(input: unknown = data): readonly Rule[] {
       id,
       label,
       value,
+      shortValue,
       unit,
       numbers: parseNumbers(numbers, id),
       source: parseSource(entry.source),

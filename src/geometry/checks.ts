@@ -1,3 +1,4 @@
+import { formatAreaM2, formatMetres } from '../types/format'
 import type { Check, CheckCategory } from '../types/results'
 import { roadAccessCheck } from './access-check'
 import type { CheckContext, CheckRule, RawCheck } from './check-values'
@@ -53,7 +54,7 @@ function farCheck(rule: CheckRule, c: CheckContext): RawCheck {
   const check = numeric(rule, m.far, ratio, false, 'ratio')
   if (check.status !== 'fail') return check
   const excessM2 = Math.max(0, m.gfaM2 - ratio * m.plotAreaM2)
-  return { ...check, suggestion: `Reduce floor area by ${excessM2.toFixed(2)} m²` }
+  return { ...check, suggestion: `Reduce floor area by ${formatAreaM2(excessM2)}` }
 }
 
 function openRequirementM2(rule: CheckRule, c: CheckContext): number {
@@ -88,10 +89,10 @@ function classCheck(rule: CheckRule, c: CheckContext): RawCheck {
   return {
     id: rule.id,
     label: rule.label,
-    status: 'pass',
-    actual: `${m.gfaM2.toFixed(2)} m²; ${m.heightM.toFixed(2)} m`,
-    limit: rule.value,
-    margin: `Class applied: ${applied}`,
+    status: 'info',
+    actual: `${formatAreaM2(m.gfaM2)} · ${formatMetres(m.heightM)}`,
+    limit: rule.shortValue ?? rule.value,
+    margin: applied ? 'Yes' : 'No',
     source: rule.source,
   }
 }
@@ -207,4 +208,17 @@ export function checks(rules: readonly CheckRule[], context: CheckContext): read
     ...reviewChecks(rules, context),
     ...fitCheck(rules, context),
   ].map(categorised)
+}
+
+export function notApplicableCheck(rule: CheckRule, reason: string): Check {
+  return categorised({
+    id: rule.id,
+    label: rule.label,
+    status: 'info',
+    actual: 'Not applicable',
+    limit: rule.value,
+    margin: reason,
+    notApplicableReason: reason,
+    source: rule.source,
+  })
 }

@@ -13,6 +13,7 @@ describe('sourced condo rules', () => {
       expect(rule.source.url).toMatch(/^https:/)
       expect(['VERIFIED', 'CROSS-CHECKED']).toContain(rule.source.status)
       expect(rule.value).toBeTruthy()
+      expect('shortValue' in rule && rule.shortValue).toBeTruthy()
     }
     expect(rules).toEqual(data)
   })

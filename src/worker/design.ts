@@ -1,5 +1,6 @@
+import { formatMetres, formatAreaM2 } from '../types/format'
 import type { ConceptResult } from '../geometry/concepts'
-import { checks } from '../geometry/checks'
+import { checks, notApplicableCheck } from '../geometry/checks'
 import type { LocalEdge } from '../geometry/plot'
 import type { RoadCells } from '../geometry/roads'
 import type { GeometryPolicy, Regime } from '../geometry/setbacks'
@@ -29,7 +30,7 @@ export function designRules(context: DesignContext, ruleClass: Regime): readonly
 
 export function toDesign(concept: ConceptResult, context: DesignContext) {
   const rules = designRules(context, concept.ruleClass)
-  const list = checks(rules, {
+  const applicable = checks(rules, {
     floors: concept.floors,
     metrics: concept.metrics,
     buildingClass: concept.buildingClass,
@@ -39,9 +40,25 @@ export function toDesign(concept: ConceptResult, context: DesignContext) {
     buildingType: context.buildingType,
     cornerReview: context.cornerReview,
   })
+  const selectedIds = new Set(rules.map((rule) => rule.id))
+  const excluded = context.rules
+    .filter((rule) => !selectedIds.has(rule.id))
+    .map((rule) => {
+      const reason =
+        rule.id === 'side-solid'
+          ? 'Walls are modelled with openings'
+          : rule.id === 'side-openings'
+            ? 'High-rise setbacks govern'
+            : (rule.id.startsWith('road-') && rule.id !== 'road-access') ||
+                rule.id === 'bangkok-road'
+              ? 'Road width or building size is outside this tier'
+              : `Under ${formatMetres(context.policy.highRiseM)}, not high-rise; below ${formatAreaM2(context.policy.extraLargeM2)}, not extra-large`
+      return notApplicableCheck(rule, reason)
+    })
+  const list = [...applicable, ...excluded]
   const failing = list.filter((check) => check.status === 'fail' && check.id !== 'design-fit')
   const notes = [
-    ...concept.notes,
+    ...(concept.floors.length ? [] : concept.notes),
     ...(failing.length ? [`Fails: ${failing.map((check) => check.label).join(', ')}.`] : []),
   ]
   const design: Design = {

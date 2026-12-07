@@ -1,3 +1,4 @@
+import { formatNumber } from '../types/format'
 import type { BuildingType } from '../types/plot'
 import type { AppliedRule } from '../types/rules'
 import type { BuildingClass, Check, Floor, Metrics, NotEvaluated } from '../types/results'
@@ -42,9 +43,9 @@ export function numeric(
     id: rule.id,
     label: rule.label,
     status: margin >= -tolerance ? 'pass' : 'fail',
-    actual: `${actual.toFixed(2)} ${unit}`,
-    limit: `${minimum ? '≥' : '≤'} ${limit.toFixed(2)} ${unit}`,
-    margin: `${margin.toFixed(2)} ${unit}`,
+    actual: `${formatNumber(actual)} ${unit}`,
+    limit: `${minimum ? '≥' : '≤'} ${formatNumber(limit)} ${unit}`,
+    margin: `${formatNumber(margin)} ${unit}`,
     source: rule.source,
   }
 }

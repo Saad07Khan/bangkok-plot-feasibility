@@ -103,10 +103,10 @@ const towerChecks: readonly Check[] = [
     id: 'high-rise',
     category: 'classification',
     label: 'High-rise building',
-    status: 'pass',
+    status: 'info',
     actual: '24 m',
     limit: '23 m or taller',
-    margin: 'High-rise rules apply',
+    margin: 'Yes',
     source: highRiseSource,
   },
   {
@@ -182,15 +182,14 @@ const lowRise: Design = {
   checks: towerChecks
     .filter((check) => check.id !== 'setback')
     .map((check) =>
-      check.id === 'high-rise'
-        ? { ...check, status: 'pass', actual: '21 m', margin: 'Not high-rise' }
-        : check,
+      check.id === 'high-rise' ? { ...check, status: 'info', actual: '21 m', margin: 'No' } : check,
     ),
 }
 
 export const fixtureResult: EngineOk = {
   id: 1,
   kind: 'ok',
+  setbacks: { band: [], labels: [] },
   roads: [],
   notEvaluated: [
     {
