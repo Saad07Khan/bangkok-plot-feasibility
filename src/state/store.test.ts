@@ -20,6 +20,7 @@ function design(id: string): Design {
     fits: true,
     note: null,
     floors: [],
+    violations: [],
     metrics: {
       plotAreaM2: 0,
       footprintM2: 0,
@@ -53,7 +54,12 @@ function ok(id: number, designs: Design[]): EngineOk {
     envelope: [],
     rules: [],
     designs,
-    meshes: { envelope: empty, designs: designs.map(() => empty) },
+    meshes: {
+      envelope: empty,
+      designs: designs.map(() => empty),
+      outside: designs.map(() => empty),
+      heightPlane: empty,
+    },
   }
 }
 
@@ -63,6 +69,7 @@ describe('app store', () => {
     expect(store.getState().layers).toEqual({
       envelope: true,
       design: true,
+      heightPlane: true,
       roads: true,
       setbacks: true,
       labels: true,

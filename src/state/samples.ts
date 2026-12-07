@@ -16,5 +16,5 @@ export function loadSample(store: AppStore, fixture: PlotFixture, centre: LngLat
     return a && b ? [{ key: edgeKey(a, b), widthM: road.widthM }] : []
   })
   store.getState().setBuildingType(fixture.buildingType)
-  store.getState().commitPlot({ ring, roads })
+  store.getState().commitPlot({ ring, roads }, undefined, fixture.id)
 }

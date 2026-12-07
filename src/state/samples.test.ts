@@ -25,6 +25,7 @@ it.each(plotFixtures)(
         .map((e) => e.widthM)
         .sort(),
     ).toEqual(fixture.roads.map((r) => r.widthM).sort())
+    expect(store.getState().sampleId).toBe(fixture.id)
     expect(store.getState().buildingType).toBe(fixture.buildingType)
     expect(store.getState().pastPlots).toHaveLength(1)
     store.getState().undoPlot()
@@ -47,3 +48,57 @@ it('replacing a plot with a sample restores the old ring and roads on Undo', () 
   expect(store.getState().plot).toEqual(original)
   expect(store.getState().buildingType).toBe(last.buildingType)
 })
+
+it('publishes sample provenance with the plot and clears it only for genuine plot edits', () => {
+  const store = createAppStore()
+  const fixture = plotFixtures[0]
+  if (!fixture) throw new Error('Missing sample')
+  const snapshots: { plot: unknown; sampleId: unknown }[] = []
+  store.subscribe((state) => snapshots.push({ plot: state.plot, sampleId: state.sampleId }))
+  loadSample(store, fixture, [100.6, 13.8])
+  expect(
+    snapshots
+      .filter((state) => state.plot !== null)
+      .every((state) => state.sampleId === fixture.id),
+  ).toBe(true)
+  const plot = store.getState().plot
+  if (!plot) throw new Error('Missing plot')
+  store.getState().selectRoad(plot.roads[0]?.key ?? null)
+  store.getState().selectDesign('tower')
+  store.getState().setDesignOverride('tower', 'floorCount', 8)
+  store.getState().setBuildingType('house')
+  store.getState().beginRequest()
+  store.getState().setPlot({ ...plot })
+  store.getState().commitPlot({ ...plot })
+  expect(store.getState().sampleId).toBe(fixture.id)
+  const road = plot.roads[0]
+  if (!road) throw new Error('Missing road')
+  store.getState().setRoad(road.key, road.widthM)
+  expect(store.getState().sampleId).toBe(fixture.id)
+  store.getState().setRoad(road.key, road.widthM + 1)
+  expect(store.getState().sampleId).toBeNull()
+  store.getState().undoPlot()
+  expect(store.getState().sampleId).toBeNull()
+  store.getState().redoPlot()
+  expect(store.getState().sampleId).toBeNull()
+})
+
+it.each(['ring', 'remove-road', 'delete', 'redraw'] as const)(
+  'clears sample provenance on %s',
+  (edit) => {
+    const store = createAppStore()
+    const fixture = plotFixtures[0]
+    if (!fixture) throw new Error('Missing sample')
+    loadSample(store, fixture, [100.6, 13.8])
+    const plot = store.getState().plot
+    if (!plot) throw new Error('Missing plot')
+    if (edit === 'ring')
+      store.getState().setRing(plot.ring.map(([lng, lat]) => [lng + 0.0001, lat]))
+    else if (edit === 'remove-road') store.getState().removeRoad(plot.roads[0]?.key ?? '')
+    else if (edit === 'delete') store.getState().deletePlot()
+    else store.getState().commitPlot({ ring: plot.ring, roads: [] })
+    expect(store.getState().sampleId).toBeNull()
+    store.getState().undoPlot()
+    expect(store.getState().sampleId).toBeNull()
+  },
+)

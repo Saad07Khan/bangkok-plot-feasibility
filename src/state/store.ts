@@ -1,3 +1,5 @@
+import { straightEdgeKeys } from '../geometry/plot'
+import { rematchRoads } from '../geometry/road-rematching'
 import { createStore } from 'zustand/vanilla'
 import type { DesignOverrides, EngineOk, EngineResult } from '../types/engine'
 import type { LngLat } from '../types/geometry'
@@ -11,15 +13,18 @@ export type AppState = {
   readonly overridesByConcept: Readonly<Record<string, DesignOverrides>>
   setDesignOverride(id: string, field: keyof DesignOverrides, value: number): void
   resetDesign(id: string): void
+  readonly sampleId: string | null
   readonly pastPlots: readonly (PlotInput | null)[]
   readonly futurePlots: readonly (PlotInput | null)[]
   readonly historyRoadKey: EdgeKey | null
-  commitPlot(plot: PlotInput | null, before?: PlotInput | null): void
+  commitPlot(plot: PlotInput | null, before?: PlotInput | null, sampleId?: string): void
   deletePlot(): void
   undoPlot(): void
   redoPlot(): void
   readonly plot: PlotInput | null
   readonly buildingType: BuildingType
+  readonly selectedCheckId: string | null
+  selectCheck(id: string | null): void
   readonly selectedDesignId: string | null
   readonly selectedRoadKey: EdgeKey | null
   readonly layers: LayerVisibility
@@ -61,8 +66,22 @@ function samePlot(a: PlotInput | null, b: PlotInput | null) {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-function selectedRoad(plot: PlotInput | null, key: EdgeKey | null) {
-  return plot?.roads.some((road) => road.key === key) ? key : null
+function selectedRoad(plot: PlotInput | null, key: EdgeKey | null, previous?: PlotInput | null) {
+  if (plot?.roads.some((road) => road.key === key)) return key
+  const road = previous?.roads.find((road) => road.key === key)
+  if (plot && previous && road) {
+    const keys = straightEdgeKeys(previous.ring, road.key)
+    const rematched = rematchRoads(
+      previous.ring,
+      plot.ring,
+      previous.roads.filter((candidate) => keys.includes(candidate.key)),
+    )
+    const match = rematched.find((candidate) =>
+      plot.roads.some((next) => next.key === candidate.key),
+    )
+    if (match) return match.key
+  }
+  return plot?.roads[0]?.key ?? null
 }
 
 export function createAppStore() {
@@ -78,6 +97,7 @@ export function createAppStore() {
       )
         return
       set({
+        selectedCheckId: null,
         overridesByConcept: {
           ...get().overridesByConcept,
           [id]: { ...get().overridesByConcept[id], [field]: value },
@@ -87,18 +107,22 @@ export function createAppStore() {
     resetDesign: (id) => {
       const overridesByConcept = { ...get().overridesByConcept }
       delete overridesByConcept[id]
-      set({ overridesByConcept })
+      set({ overridesByConcept, selectedCheckId: null })
     },
+    sampleId: null,
     pastPlots: [],
     futurePlots: [],
     historyRoadKey: null,
     plot: null,
     buildingType: 'condo',
     selectedDesignId: null,
+    selectedCheckId: null,
+    selectCheck: (selectedCheckId) => set({ selectedCheckId }),
     selectedRoadKey: null,
     layers: {
       envelope: true,
       design: true,
+      heightPlane: true,
       roads: true,
       setbacks: true,
       labels: true,
@@ -110,13 +134,24 @@ export function createAppStore() {
     engineError: null,
     latestRequestId: 0,
 
-    setPlot: (plot) => set({ plot, selectedRoadKey: selectedRoad(plot, get().selectedRoadKey) }),
-
-    commitPlot: (plot, before = get().plot) => {
-      if (samePlot(before, plot)) return
+    setPlot: (plot) =>
       set({
         plot,
-        selectedRoadKey: selectedRoad(plot, get().selectedRoadKey),
+        selectedCheckId: null,
+        sampleId: samePlot(plot, get().plot) ? get().sampleId : null,
+        selectedRoadKey: selectedRoad(plot, get().selectedRoadKey, get().plot),
+      }),
+
+    commitPlot: (plot, before = get().plot, sampleId) => {
+      if (samePlot(before, plot)) {
+        if (sampleId !== undefined) set({ sampleId })
+        return
+      }
+      set({
+        plot,
+        selectedCheckId: null,
+        sampleId: sampleId ?? null,
+        selectedRoadKey: selectedRoad(plot, get().selectedRoadKey, get().plot),
         pastPlots: [...get().pastPlots, copyPlot(before)].slice(-PLOT_HISTORY_LIMIT),
         futurePlots: [],
         historyRoadKey: null,
@@ -131,7 +166,9 @@ export function createAppStore() {
       const restored = copyPlot(pastPlots.at(-1) ?? null)
       set({
         plot: restored,
-        selectedRoadKey: selectedRoad(restored, get().selectedRoadKey),
+        selectedCheckId: null,
+        sampleId: null,
+        selectedRoadKey: selectedRoad(restored, get().selectedRoadKey, plot),
         pastPlots: pastPlots.slice(0, -1),
         futurePlots: [copyPlot(plot), ...futurePlots],
         historyRoadKey: null,
@@ -144,7 +181,9 @@ export function createAppStore() {
       const restored = copyPlot(futurePlots[0] ?? null)
       set({
         plot: restored,
-        selectedRoadKey: selectedRoad(restored, get().selectedRoadKey),
+        selectedCheckId: null,
+        sampleId: null,
+        selectedRoadKey: selectedRoad(restored, get().selectedRoadKey, plot),
         pastPlots: [...pastPlots, copyPlot(plot)].slice(-PLOT_HISTORY_LIMIT),
         futurePlots: futurePlots.slice(1),
         historyRoadKey: null,
@@ -153,7 +192,7 @@ export function createAppStore() {
 
     setRing: (ring) => {
       const { plot } = get()
-      set({ plot: { ring, roads: plot?.roads ?? [] } })
+      get().setPlot({ ring, roads: plot?.roads ?? [] })
     },
 
     setRoad: (key, widthM) => {
@@ -165,7 +204,8 @@ export function createAppStore() {
         : [...plot.roads, { key, widthM }]
       const next = { ...plot, roads }
       if (samePlot(plot, next)) return
-      if (exists && get().historyRoadKey === key) set({ plot: next, futurePlots: [] })
+      if (exists && get().historyRoadKey === key)
+        set({ plot: next, futurePlots: [], sampleId: null, selectedCheckId: null })
       else {
         get().commitPlot(next)
         if (exists) set({ historyRoadKey: key })
@@ -178,17 +218,17 @@ export function createAppStore() {
       get().commitPlot({ ...plot, roads: plot.roads.filter((r) => r.key !== key) })
     },
 
-    setBuildingType: (buildingType) => set({ buildingType }),
+    setBuildingType: (buildingType) => set({ buildingType, selectedCheckId: null }),
 
-    selectDesign: (selectedDesignId) => set({ selectedDesignId }),
+    selectDesign: (selectedDesignId) => set({ selectedDesignId, selectedCheckId: null }),
 
-    selectRoad: (selectedRoadKey) => set({ selectedRoadKey }),
+    selectRoad: (key) => set({ selectedRoadKey: selectedRoad(get().plot, key) }),
 
     setLayerVisible: (id, visible) => set({ layers: { ...get().layers, [id]: visible } }),
 
     beginRequest: () => {
       const id = get().latestRequestId + 1
-      set({ latestRequestId: id, pending: true })
+      set({ latestRequestId: id, pending: true, selectedCheckId: null })
       return id
     },
 
@@ -197,6 +237,7 @@ export function createAppStore() {
       if (result.id !== latestRequestId) return
       set({
         result,
+        selectedCheckId: null,
         lastOk: result.kind === 'ok' ? result : get().lastOk,
         pending: false,
         engineError: null,
@@ -206,12 +247,13 @@ export function createAppStore() {
 
     failRequest: (id, message) => {
       if (id !== get().latestRequestId) return
-      set({ pending: false, engineError: message })
+      set({ pending: false, engineError: message, selectedCheckId: null })
     },
 
     clearResult: () =>
       set({
         result: null,
+        selectedCheckId: null,
         lastOk: null,
         pending: false,
         latestRequestId: get().latestRequestId + 1,
