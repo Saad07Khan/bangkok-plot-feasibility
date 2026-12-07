@@ -10,6 +10,6 @@ export {
 } from '../types/format'
 
 export const sourceLink = (source: RuleSource) => ({
-  label: `${source.doc} ${source.clause}`,
+  label: `${source.doc.split(' ')[0]} ${source.clause}`,
   url: source.url,
 })

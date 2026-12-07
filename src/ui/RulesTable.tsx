@@ -1,9 +1,11 @@
+import { InfoTip } from './InfoTip'
 import styles from './RulesTable.module.css'
 
 export type RuleRow = {
   id: string
   rule: string
   value: string
+  info?: string
   source: { label: string; url: string }
 }
 
@@ -28,9 +30,17 @@ export function RulesTable({ caption, rows }: Props) {
           {rows.map((row) => (
             <tr key={row.id}>
               <th scope="row">{row.rule}</th>
-              <td className={styles.value}>{row.value}</td>
+              <td className={styles.value}>
+                {row.value}
+                {row.info && <InfoTip label={`About ${row.rule}`}>{row.info}</InfoTip>}
+              </td>
               <td>
-                <a href={row.source.url} target="_blank" rel="noopener noreferrer">
+                <a
+                  className={styles.source}
+                  href={row.source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {row.source.label}
                 </a>
               </td>

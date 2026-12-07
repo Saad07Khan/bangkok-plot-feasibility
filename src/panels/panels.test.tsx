@@ -100,11 +100,13 @@ it('renders every applied rule with its value, clause, status and source link', 
   render(<RulesPanel store={fixtureStore()} />)
   for (const rule of fixtureResult.rules) {
     const row = screen.getByRole('row', { name: new RegExp(rule.label) })
-    expect(within(row).getByText(rule.value)).toBeTruthy()
+    expect(within(row).getByText(rule.shortValue ?? rule.value)).toBeTruthy()
+    const tip = within(row).getByRole('tooltip').textContent
+    expect(tip).toContain(rule.value)
+    expect(tip?.toLowerCase()).toContain(rule.source.status.toLowerCase())
     const source = within(row).getByRole('link')
     expect(source.getAttribute('href')).toBe(rule.source.url)
-    expect(source.textContent).toContain(rule.source.clause)
-    expect(source.textContent).toContain(rule.source.status)
+    expect(source.textContent).toBe(`${rule.source.doc.split(' ')[0]} ${rule.source.clause}`)
   }
 })
 
@@ -213,7 +215,7 @@ describe('StatusPanel', () => {
   it('summarises the selected design', () => {
     const store = fixtureStore()
     render(<StatusPanel store={store} />)
-    expect(statusText()).toContain('Passes modeled checks · 3 to review')
+    expect(statusText()).toContain('Passes modeled checks | 3 to review')
     const first = fixtureResult.designs[0]
     if (!first) throw new Error('Missing fixture design')
     act(() =>

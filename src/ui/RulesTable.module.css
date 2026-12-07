@@ -17,7 +17,8 @@
 
 .table th,
 .table td {
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-2);
+  vertical-align: top;
   text-align: left;
   border-bottom: 1px solid var(--color-border);
 }
@@ -35,7 +36,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.table a {
-  color: var(--color-text);
-  text-underline-offset: 3px;
+.source {
+  font: var(--type-body-s);
+  color: var(--color-link);
+  text-underline-offset: 2px;
+  white-space: nowrap;
 }
