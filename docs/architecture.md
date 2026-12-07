@@ -121,3 +121,23 @@ Freehand completion projects to local metres and uses `src/geometry/simplify.ts`
 Concept cards show a picture per building type and concept from `public/concepts/`. `src/ui/Separated.tsx` joins short values with a bold bar separator.
 
 `src/types/format.ts` owns shared number/unit formatters for map, panels and generated checks: grouped values with fixed two decimals for metres, square metres, ratios and percentages, and whole floor counts.
+
+## Queue 2 corrections
+
+`src/geometry/road-rematching.ts` owns endpoint-based road and selected-edge rematching, shared by map edits and store reconciliation. The store keeps one selected road key for inputs and map highlights. Sample provenance is `sampleId`, set atomically on load and cleared by plot/road edits, deletion and history navigation; result, selection and design-control changes retain it.
+
+`src/geometry/violations.ts` measures each attempted floor against its own class, actual top height and storey setbacks. `Design.violations` retains the outside polygons and area plus a FAR flag. The floor crossing the cumulative FAR budget and all higher floors are highlighted whole; highlighted area may exceed the exact FAR excess. Attempted floors and metrics remain unchanged. Normal and red meshes partition the attempted geometry without overlapping fills.
+
+`src/geometry/height-plane.ts` builds separate patches from cached nearest-road cells, using the existing finite-segment distance and narrower-road tie rule. Adaptive triangles bound vertical interpolation error to 0.05 m, in addition to the existing millimetre cell-boundary approximation. Road strips extend the surface to zero at the far boundary. Result meshes include aligned outside buffers and a height-plane buffer, transferred with existing geometry. The independent `heightPlane` layer controls visibility only. All new scene roles use existing buffer reuse and disposal paths.
+
+Ground setback labels carry quarter-edge, dashed-boundary and direction anchors in local metres. Map projection determines readable rotation and thin-band placement; camera changes refresh placement and collisions may suppress labels.
+
+`src/panels/RuleInfo.tsx` and `ruleExplanations.ts` provide plain explanations alongside unchanged official wording and sources. Info tips use a viewport-bounded portal outside clipping containers. Numeric checks supply `numericGap` and failing summaries from original calculated values, with optional detail for offending area. Status links open the relevant group and row before scrolling and focusing it. The expanded status shows numeric gap tags instead of a Difference column; collapsed summaries retain actual and required values only.
+
+## Failure evidence and unassessed inputs
+
+Calculated checks retain raw numeric measurements, a plain explanation and an optional visual target. `src/geometry/failure-meshes.ts` partitions attempted geometry per failed height, setback or FAR rule; open-space and OSR checks use a footprint outline instead of a fictional missing-ground patch. New buffers are transferred and disposed with the existing scene roles. `selectedCheckId` isolates one calculated check and resets on input, request and concept changes. Pending or invalid states suppress stale red evidence.
+
+`src/map/checkEvidence.ts` draws only measured road strips and actual road edges with numeric actual/required labels. `src/map/invalidPlot.ts` marks crossing segments only for a current invalid ring; rejecting a draft never marks the retained valid plot. Existing layer switches and overlay lifecycle apply.
+
+`src/panels/UnassessedPanel.tsx` separates applicable evidence-dependent checks from calculated groups and classification facts. It describes the missing information and its source without a confirm-to-pass action. `failureExplanation.ts` formats plain calculated failure messages from original numeric data. The status row measures its height for scroll clearance; row details wrap below the name/status. Rules-table info controls occupy a reserved corner of the Limit cell.

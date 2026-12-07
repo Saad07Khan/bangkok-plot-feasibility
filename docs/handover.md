@@ -61,13 +61,13 @@ Approved by Saad:
 - Concept pictures from Saad's line art in `public/concepts/`, shown above the live drawing.
 - Road height plane drawn as a sloped sheet, and red volume for what breaks a rule.
 - Zone ย.10 assumed for every plot, as the brief allows.
+- Drop the Difference column and use numeric gap tags beside status (4c fix 15, approved 2026-12-07).
+- Concept cards show pictures only; the live line drawing was removed with approval.
 
 Waiting on Saad's yes (don't build without it):
 
-- Drop the Difference column (prompt 4c fix 7).
-- Zone note with the BMA map link (prompt 4c fix 8).
-- A third concept, podium and tower (prompt 4c fix 9).
-- Removing the live concept drawing now that pictures exist.
+- Zone note with the BMA map link (prompt 4c fix 16).
+- A third concept, podium and tower (prompt 4c fix 17).
 - Turning off terra-draw midpoint dots, only if drag-only insert isn't possible (prompt 4c fix 1).
 
 ## Known limits

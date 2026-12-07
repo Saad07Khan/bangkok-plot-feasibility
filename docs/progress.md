@@ -220,3 +220,29 @@ Serves brief §3 accurate, finished output. Map measurements, concept/metric car
 - Check summaries drop the repeated bracketed basis, which shows once as a table caption. Separators are a bold bar.
 - The rules table shows the short limit, with the full wording and source status in its tip. Source links are short, small and blue.
 - The concept line drawing is removed, at Saad's request; cards show the picture only. Cards and panels are tighter and narrower.
+
+## 2026-12-07: queue 2
+
+Serves brief section 3, accurate inputs, visible rule effects, real context and finished panels. Implemented fixes 1 to 14 and approved fix 15. The BMA note and third concept remain outside this work.
+
+- Midpoint clicks pick roads; dragging a retained midpoint deliberately inserts a vertex. A public selective pointer predicate preserves other selection and coordinate editing behavior.
+- Road selection root cause: midpoint insertion could mutate the ring before the road picker, while inputs silently fell back to the first road and map highlights used the raw selected key. One reconciled store selection now drives map, dropdown and slider through edits, samples and history.
+- Building hiding root cause found in source: centroid-only containment misses intersecting buildings and only the first MultiPolygon piece was considered. Footprint intersection now respects all components and holes, supports declared string or numeric feature IDs, and restores buildings on plot movement/deletion. Actual screenshot/tile diagnosis remains unverified.
+- Added red offending geometry, a nearest-road height surface and independent Layers toggle. FAR highlights whole crossing/upper floors while checks retain exact excess. Actual floor height and concept class govern spatial violations; legal constants are unchanged.
+- Setback labels use quarter-edge anchors, edge rotation, thin-band fallback and collision placement. Road labels move away from midpoint handles.
+- Sample selection retains its loaded ID until plot or road edits, deletion or history navigation. Selection, results and design controls do not clear it.
+- Added pinned failing-check links, open-by-default groups, narrower panel tokens, concept dividers, rules-table column lines/widths, viewport info tips and short explanations above official wording. Passing/failing actuals use status colors. Removed repeated collapsed differences and replaced the expanded Difference column with numeric status tags.
+- Behavioral regression tests cover the changes. No tests were added solely for borders, widths, spacing or colors. Full browser/visual checks were stopped at Saad's request; he will perform them. No deployment, push or main-branch merge was made.
+
+Final integrated checks: 84 test files and 563 tests pass with one worker; typecheck, lint, format and build pass. Existing icon fast-refresh and bundle-size warnings remain. Earlier concurrent runs exceeded timing gates; the final serial suite passed without changing budgets.
+
+## 2026-12-07: failure evidence and clearer checks
+
+Serves brief section 3, accurate visible rule effects and understandable checked concepts.
+
+- Applicable unknown-evidence checks move to Cannot assess with current inputs, with the missing information and where it comes from. Classification remains informational; Not evaluated remains separate. Unknowns cannot be turned into passes by a checkbox.
+- Road access distinguishes insufficient width from insufficient continuous frontage and describes both when needed. Red marks actual road strips/edges, not fictional missing frontage. Failure summaries and comparisons retain consistent units.
+- Clicking a calculated check isolates its measured height, setback or FAR conflict. Overlapping failures default to combined red; per-rule masks retain original attempted floors and metrics. Open space and OSR use a footprint outline and numeric area deficit, without inventing an offending ground patch.
+- Selected evidence clears through inputs, type, concept, controls, history and request changes. Pending and invalid results do not apply stale red to edited geometry. Crossing marks require trustworthy coordinates of the current invalid ring.
+- The sticky failure area covers scrolled content and supplies measured scroll clearance. Long details wrap below name/status. Rules-table info buttons are pinned to the Limit-cell corner with reserved text space.
+- Edge-case plan covers equality/tier thresholds, mixed/disconnected roads, custom floor heights/classes, combined rule violations, holes/splits/empty designs, rapid edits, stale results, repeated selection, layer visibility and teardown. Focused behavior tests precede implementation. Browser and basic styling tests are omitted at Saad's request. No deployment was made for this follow-up.
