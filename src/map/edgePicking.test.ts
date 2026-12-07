@@ -1,3 +1,4 @@
+import { edgeKey } from '../geometry/plot'
 import { inputFor } from '../geometry/test-plots'
 import { createAppStore } from '../state/store'
 import { attachEdgePicking, DEFAULT_ROAD_WIDTH_M } from './edgePicking'
@@ -67,6 +68,24 @@ describe('edge picking on the map', () => {
     fake.fire('click', onFirstEdge)
     expect(store.getState().plot?.roads).toEqual([{ key, widthM: 18 }])
     expect(store.getState().selectedRoadKey).toBe(key)
+  })
+
+  it('selects the road already on another piece of the same straight edge', () => {
+    const { store, fake } = setup()
+    const plot = store.getState().plot
+    const [a, b, ...rest] = plot?.ring ?? []
+    if (!a || !b) throw new Error('Missing edge')
+    const middle: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.00000004]
+    const firstHalf = edgeKey(a, middle)
+    store
+      .getState()
+      .commitPlot({ ring: [a, middle, b, ...rest], roads: [{ key: firstHalf, widthM: 30 }] })
+    store.getState().selectRoad(null)
+    const onSecondHalf = { point: { x: 300, y: 3 }, originalEvent: { buttons: 0 } }
+    fake.fire('mousedown', onSecondHalf)
+    fake.fire('click', onSecondHalf)
+    expect(store.getState().plot?.roads).toEqual([{ key: firstHalf, widthM: 30 }])
+    expect(store.getState().selectedRoadKey).toBe(firstHalf)
   })
 
   it('leaves a click that inserted or moved a corner to the handle', () => {

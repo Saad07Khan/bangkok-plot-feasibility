@@ -16,6 +16,8 @@ export type PreparedPlot = {
   readonly issues: readonly PlotIssue[]
 }
 const POSITION_EPSILON_M = 0.000001
+// Drawn corners are rounded to about 1 cm, so a corner this close to a straight edge lies on it.
+const STRAIGHT_TOLERANCE_M = 0.05
 // Smallest plot the tool accepts; a product limit, not a rule value.
 export const MIN_PLOT_AREA_M2 = 50
 
@@ -63,10 +65,18 @@ function narrowestRoad(input: PlotInput, keys: readonly EdgeKey[]): RoadEdge | u
     )
 }
 
-export function preparePlot(input: PlotInput): PreparedPlot {
-  const issues: PlotIssue[] = []
-  const origin: LngLat = input.ring[0] ?? [0, 0]
-  const kept = input.ring
+type MergedVertex = { readonly geo: LngLat; readonly p: Vec2; pieces: EdgeKey[] }
+
+function onStraightEdge(p: Vec2, a: Vec2, b: Vec2): boolean {
+  const lengthM = Math.hypot(b.x - a.x, b.y - a.y)
+  if (lengthM <= POSITION_EPSILON_M) return false
+  const along = ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / lengthM ** 2
+  return along > 0 && along < 1 && Math.abs(cross(a, b, p)) / lengthM < STRAIGHT_TOLERANCE_M
+}
+
+// Drops repeated corners and corners on a straight edge; each kept corner lists the drawn edges it now spans.
+function mergeStraightEdges(input: readonly LngLat[], origin: LngLat): MergedVertex[] {
+  const kept = input
     .map((geo) => ({ geo, p: project(geo, origin) }))
     .filter((v, i, all) => {
       const previous = all[(i + all.length - 1) % all.length]
@@ -85,7 +95,7 @@ export function preparePlot(input: PlotInput): PreparedPlot {
       const previous = vertices[(i + vertices.length - 1) % vertices.length],
         current = vertices[i],
         next = vertices[(i + 1) % vertices.length]
-      if (previous && current && next && onSegment(current.p, previous.p, next.p)) {
+      if (previous && current && next && onStraightEdge(current.p, previous.p, next.p)) {
         previous.pieces = [...previous.pieces, ...current.pieces]
         vertices.splice(i, 1)
         removed = true
@@ -93,6 +103,19 @@ export function preparePlot(input: PlotInput): PreparedPlot {
       }
     }
   }
+  return vertices
+}
+
+// Every drawn edge that lies on the same straight plot edge as the given one, in ring order.
+export function straightEdgeKeys(ring: readonly LngLat[], key: EdgeKey): readonly EdgeKey[] {
+  const origin = ring[0] ?? [0, 0]
+  return mergeStraightEdges(ring, origin).find((v) => v.pieces.includes(key))?.pieces ?? [key]
+}
+
+export function preparePlot(input: PlotInput): PreparedPlot {
+  const issues: PlotIssue[] = []
+  const origin: LngLat = input.ring[0] ?? [0, 0]
+  const vertices = mergeStraightEdges(input.ring, origin)
   if (areaD(vertices.map((v) => v.p)) < 0) vertices.reverse()
   const ring = vertices.map((v) => v.p)
   if (ring.length < 3 || ring.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y)))

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { areaD } from 'clipper2-ts'
-import { edgeKey, preparePlot } from './plot'
+import { edgeKey, preparePlot, straightEdgeKeys } from './plot'
 import { inputFor } from './test-plots'
+import { unproject } from './projection'
 import type { LngLat, Ring } from '../types/geometry'
 
 const origin: LngLat = [100.56, 13.73]
@@ -54,6 +55,24 @@ describe('plot boundary', () => {
     expect(bothHalves.edges.filter((e) => e.widthM !== null)).toEqual([
       expect.objectContaining({ key: otherHalf, widthM: 8 }),
     ])
+  })
+  it('treats a corner within a few millimetres of a straight edge as on it', () => {
+    const input = inputFor()
+    const first = input.ring[0],
+      second = input.ring[1]
+    if (!first || !second) throw new Error('Missing edge')
+    const nearly = unproject({ x: 20, y: 0.005 }, first)
+    const ring = [first, nearly, ...input.ring.slice(1)]
+    const half = edgeKey(first, nearly),
+      otherHalf = edgeKey(nearly, second)
+    const plot = preparePlot({ ring, roads: [{ key: otherHalf, widthM: 12 }] })
+    expect(plot.ring).toHaveLength(4)
+    expect(plot.issues).toEqual([])
+    expect(straightEdgeKeys(ring, half)).toEqual([half, otherHalf])
+    expect(straightEdgeKeys(ring, otherHalf)).toEqual([half, otherHalf])
+    const bent = [first, unproject({ x: 20, y: 0.5 }, first), ...input.ring.slice(1)]
+    expect(preparePlot({ ring: bent, roads: [] }).ring).toHaveLength(5)
+    expect(straightEdgeKeys(bent, edgeKey(first, bent[1] ?? first))).toHaveLength(1)
   })
   it('rejects crossed rings, missing roads and invalid widths', () => {
     expect(

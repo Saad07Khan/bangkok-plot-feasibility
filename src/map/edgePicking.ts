@@ -1,6 +1,7 @@
 import type { AppStore } from '../state/store'
 import type { LngLat, Vec2 } from '../types/geometry'
 import type { EdgeKey } from '../types/plot'
+import { straightEdgeKeys } from '../geometry/plot'
 import { nearestEdge } from './edges'
 import type { ScreenProjector } from './labels'
 
@@ -51,8 +52,10 @@ export function attachEdgePicking(map: PickMap, store: AppStore, options: PickOp
     const { plot } = store.getState()
     // terra-draw handles the press first; if it inserted or moved a corner, the click was the handle's.
     if (!plot || plot.ring !== pressedRing) return
-    const key = edgeAt(event.point)
-    if (!key) return
+    const clicked = edgeAt(event.point)
+    if (!clicked) return
+    const sameEdge = straightEdgeKeys(plot.ring, clicked)
+    const key = plot.roads.find((road) => sameEdge.includes(road.key))?.key ?? clicked
     if (!plot.roads.some((road) => road.key === key))
       store.getState().setRoad(key, DEFAULT_ROAD_WIDTH_M)
     store.getState().selectRoad(key)
