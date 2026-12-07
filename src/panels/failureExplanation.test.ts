@@ -37,8 +37,8 @@ it('explains open land separately from a wall distance or FAR budget', () => {
 
 it('keeps compound access explanations from the engine without interpreting formatted values', () => {
   const explanation = 'The public road is too narrow for this design.'
-  expect(failureExplanation({ ...check, id: 'road-access', status: 'fail', explanation })).toBe(
-    explanation,
+  expect(failureExplanation({ ...check, id: 'road-access', status: 'fail', explanation })).toMatch(
+    new RegExp(`^${explanation.replace('.', '\\.')} Or lower the tower`),
   )
   expect(failureExplanation({ ...check, status: 'pass' })).toBeUndefined()
 })
