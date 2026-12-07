@@ -176,6 +176,8 @@
   padding-inline-start: var(--space-4);
 }
 .explanation {
+  display: flex;
+  gap: var(--space-2);
   margin: 0;
   padding-inline-start: var(--space-4);
   font: var(--type-body-m);
@@ -200,4 +202,21 @@
   font: var(--type-body-m);
   font-weight: 600;
   color: var(--color-fail);
+}
+
+.warnIcon,
+.lineIcon {
+  flex: none;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.warnIcon {
+  color: var(--color-warn-icon);
+}
+.warnIcon svg,
+.lineIcon svg {
+  width: 18px;
+  height: 18px;
 }

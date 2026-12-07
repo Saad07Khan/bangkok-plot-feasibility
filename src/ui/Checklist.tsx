@@ -1,5 +1,6 @@
 import { useId, useState, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { InfoTip } from './InfoTip'
+import { FixIcon, WarningIcon } from './icons'
 import { Separated } from './Separated'
 import { StatusChip, type Status } from './StatusChip'
 import styles from './Checklist.module.css'
@@ -163,8 +164,24 @@ function CheckRow({
         </span>
       </div>
       {!(expandable && open) && <div className={styles.measurement}>{summary}</div>}
-      {item.explanation && <p className={styles.explanation}>{item.explanation}</p>}
-      {item.action && <p className={styles.action}>{item.action}</p>}
+      {item.explanation && (
+        <p className={styles.explanation}>
+          {item.status === 'fail' && (
+            <span className={styles.warnIcon}>
+              <WarningIcon />
+            </span>
+          )}
+          <span>{item.explanation}</span>
+        </p>
+      )}
+      {item.action && (
+        <p className={styles.action}>
+          <span className={styles.lineIcon}>
+            <FixIcon />
+          </span>
+          <span>{item.action}</span>
+        </p>
+      )}
       {expandable && open && (
         <div id={detailId} className={styles.body}>
           <Detail item={item} />
