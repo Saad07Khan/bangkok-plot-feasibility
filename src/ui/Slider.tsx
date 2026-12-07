@@ -1,3 +1,4 @@
+import { formatMetres, formatAreaM2 } from '../types/format'
 import { useId } from 'react'
 import styles from './Slider.module.css'
 
@@ -20,7 +21,13 @@ export function Slider({ label, value, min, max, step = 1, unit, onChange }: Pro
           {label}
         </label>
         <output className={styles.value} htmlFor={id}>
-          {unit ? `${value} ${unit}` : value}
+          {unit === 'm'
+            ? formatMetres(value)
+            : unit === 'm²'
+              ? formatAreaM2(value)
+              : unit
+                ? `${value} ${unit}`
+                : value}
         </output>
       </div>
       <input

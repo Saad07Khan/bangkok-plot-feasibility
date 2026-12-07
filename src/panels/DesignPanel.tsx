@@ -10,7 +10,7 @@ import {
   HeightIcon,
   FootprintIcon,
 } from '../ui/icons'
-import { formatNumber, formatPercent } from './format'
+import { formatNumber, formatPercent, formatCount } from './format'
 
 export function DesignPanel({ store = appStore }: { store?: AppStore }) {
   const design = useStore(store, selectSelectedDesign)
@@ -47,7 +47,7 @@ export function DesignPanel({ store = appStore }: { store?: AppStore }) {
         <Stat label="OSR" value={formatPercent(metrics.osr)} icon={<OpenSpaceIcon />} />
         <Stat label="Coverage" value={formatPercent(metrics.coverage)} icon={<FootprintIcon />} />
         <Stat label="Height" value={formatNumber(metrics.heightM)} unit="m" icon={<HeightIcon />} />
-        <Stat label="Floors" value={formatNumber(metrics.floorCount)} icon={<FloorsIcon />} />
+        <Stat label="Floors" value={formatCount(metrics.floorCount)} icon={<FloorsIcon />} />
       </Stats>
     </Card>
   )

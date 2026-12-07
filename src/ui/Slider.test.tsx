@@ -15,3 +15,8 @@ describe('Slider', () => {
     expect(onChange).toHaveBeenCalledWith(6)
   })
 })
+
+it('formats metre values with the shared unit precision', () => {
+  render(<Slider label="Road" value={12} min={1} max={60} unit="m" onChange={() => {}} />)
+  expect(screen.getByText('12.00 m')).toBeTruthy()
+})

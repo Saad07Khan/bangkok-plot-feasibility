@@ -28,7 +28,7 @@ describe('InputsPanel', () => {
     expect(screen.getByRole('slider', { name: 'Road width' }).getAttribute('value')).toBe('12')
     expect(screen.getByText('Zone ย.10')).toBeTruthy()
     expect(screen.getByText(/Assumed for this plot/)).toBeTruthy()
-    expect(screen.getByText(/3.0 m/)).toBeTruthy()
+    expect(screen.getByText(/3.00 m/)).toBeTruthy()
   })
 
   it('calls store actions for the building type, selected road width and removal', () => {
@@ -63,7 +63,7 @@ describe('InputsPanel', () => {
     expect(slider.getAttribute('min')).toBe('1')
     expect(slider.getAttribute('max')).toBe('60')
     expect(slider.getAttribute('step')).toBe('0.5')
-    expect(screen.getByText('12 m')).toBeTruthy()
+    expect(screen.getByText('12.00 m')).toBeTruthy()
     act(() => store.getState().setRoad('south', Number.NaN))
     expect(screen.getByText('Enter a road width greater than zero.')).toBeTruthy()
   })
@@ -113,14 +113,14 @@ it('renders all selected design metrics with icons', () => {
   const { container } = render(<DesignPanel store={store} />)
   expect(screen.getByRole('heading', { name: 'Plot A condo' })).toBeTruthy()
   for (const value of [
-    '2,000 m²',
-    '1,064 m²',
-    '8,512 m²',
+    '2,000.00 m²',
+    '1,064.00 m²',
+    '8,512.00 m²',
     '4.26',
-    '936 m²',
-    '11%',
-    '53.2%',
-    '24 m',
+    '936.00 m²',
+    '11.00%',
+    '53.20%',
+    '24.00 m',
     '8',
   ]) {
     expect(screen.getByText(value)).toBeTruthy()
