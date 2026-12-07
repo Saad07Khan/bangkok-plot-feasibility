@@ -20,3 +20,29 @@ it('prefills generated controls, keeps units and per-concept edits, and resets',
   fireEvent.click(screen.getByRole('button', { name: 'Reset to generated' }))
   expect(screen.getByRole('slider', { name: 'Floors' }).getAttribute('value')).toBe('8')
 })
+
+it('writes each control in engine units without waiting for a result', () => {
+  const store = fixtureStore()
+  render(<DesignPanel store={store} />)
+  fireEvent.change(screen.getByRole('slider', { name: 'Floor height' }), {
+    target: { value: '4.5' },
+  })
+  fireEvent.change(screen.getByRole('slider', { name: 'Footprint inset' }), {
+    target: { value: '10' },
+  })
+  fireEvent.change(screen.getByRole('slider', { name: 'Coverage' }), { target: { value: '60' } })
+  expect(store.getState().overridesByConcept['plot-a-condo']).toEqual({
+    floorHeightM: 4.5,
+    footprintInsetM: 10,
+    coverage: 0.6,
+  })
+  expect(screen.getByText('4.5 m')).toBeTruthy()
+  expect(screen.getByText('10 m')).toBeTruthy()
+  expect(screen.getByText('60 %')).toBeTruthy()
+  expect(
+    Number(screen.getByRole('slider', { name: 'Floors' }).getAttribute('max')),
+  ).toBeGreaterThan(8)
+  expect(
+    Number(screen.getByRole('slider', { name: 'Footprint inset' }).getAttribute('max')),
+  ).toBeGreaterThan(Math.sqrt(2000))
+})

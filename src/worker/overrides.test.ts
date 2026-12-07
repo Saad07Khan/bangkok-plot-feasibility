@@ -97,3 +97,33 @@ it('shows failing open-space margins at full coverage', () => {
   expect(design?.fits).toBe(false)
   expect(design?.note).toMatch(/fails/i)
 })
+
+it('edits the tower without touching the low-rise and keeps omitted generated values', () => {
+  const baseline = run({ id: 1, plot: fixtureInput(0), buildingType: 'condo' })
+  const edited = run({
+    id: 1,
+    plot: fixtureInput(0),
+    buildingType: 'condo',
+    selectedDesignId: 'tower',
+    overrides: { floorHeightM: 4 },
+  })
+  if (baseline.kind !== 'ok' || edited.kind !== 'ok') throw new Error('Expected plot')
+  expect(edited.designs[0]).toEqual(baseline.designs[0])
+  expect(edited.designs[1]?.metrics.floorCount).toBe(baseline.designs[1]?.metrics.floorCount)
+  expect(edited.designs[1]?.generated).toEqual(baseline.designs[1]?.generated)
+  expect(edited.designs[1]?.metrics.heightM).toBe(
+    (baseline.designs[1]?.metrics.floorCount ?? 0) * 4,
+  )
+})
+
+it('reports a road-height violation on the first requested floor', () => {
+  const { design } = edited({ floorCount: 1, floorHeightM: 40, coverage: 1 })
+  expect(design.metrics.floorCount).toBe(1)
+  expect(design.metrics.heightM).toBe(40)
+  expect(design.checks.find((c) => c.id === 'height-road')).toMatchObject({
+    status: 'fail',
+    margin: '-4.00 m',
+  })
+  expect(design.fits).toBe(false)
+  expect(design.note).toMatch(/fails/i)
+})

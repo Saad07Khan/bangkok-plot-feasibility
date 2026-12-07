@@ -12,6 +12,10 @@ it.each(plotFixtures)(
     loadSample(store, fixture, [100.6, 13.8])
     const plot = store.getState().plot
     if (!plot) throw new Error('Missing sample')
+    const lngs = plot.ring.map((p) => p[0]),
+      lats = plot.ring.map((p) => p[1])
+    expect((Math.min(...lngs) + Math.max(...lngs)) / 2).toBeCloseTo(100.6, 8)
+    expect((Math.min(...lats) + Math.max(...lats)) / 2).toBeCloseTo(13.8, 8)
     const prepared = preparePlot(plot)
     expect(prepared.issues).toEqual([])
     expect(polygonArea([{ outer: prepared.ring, holes: [] }])).toBeCloseTo(fixture.areaM2, 2)
@@ -29,3 +33,17 @@ it.each(plotFixtures)(
     expect(store.getState().plot).toEqual(plot)
   },
 )
+
+it('replacing a plot with a sample restores the old ring and roads on Undo', () => {
+  const store = createAppStore()
+  const first = plotFixtures[0],
+    last = plotFixtures.at(-1)
+  if (!first || !last) throw new Error('Missing samples')
+  loadSample(store, first, [100.6, 13.8])
+  const original = store.getState().plot
+  loadSample(store, last, [100.7, 13.9])
+  expect(store.getState().pastPlots).toHaveLength(2)
+  store.getState().undoPlot()
+  expect(store.getState().plot).toEqual(original)
+  expect(store.getState().buildingType).toBe(last.buildingType)
+})
