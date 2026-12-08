@@ -217,10 +217,11 @@ it('moves excluded checks into one closed section after the main groups', () => 
       ])}
     />,
   )
-  const summary = screen.getByText('Not applicable to this design')
-  expect(summary.closest('details')?.open).toBe(false)
-  expect(summary.closest('details')?.textContent).toContain('Under 23 m, not high-rise')
-  expect(screen.getByText('Excluded rule').closest('details')).toBe(summary.closest('details'))
+  const toggle = screen.getByRole('button', { name: /Not applicable to this design/ })
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  fireEvent.click(toggle)
+  expect(screen.getByText('Under 23 m, not high-rise')).toBeTruthy()
+  expect(screen.getByText('Excluded rule')).toBeTruthy()
 })
 
 it('reveals a closed group and check from a failure request', () => {

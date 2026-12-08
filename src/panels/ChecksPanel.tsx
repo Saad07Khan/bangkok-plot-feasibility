@@ -1,4 +1,3 @@
-import { InfoTip } from '../ui/InfoTip'
 import { useState } from 'react'
 import { useStore } from 'zustand'
 import {
@@ -18,7 +17,6 @@ import { formatCounts, groupChecks, type CheckGroup } from './checkGroups'
 import { sourceLink } from './format'
 import { RuleInfo } from './RuleInfo'
 import { failureText } from './failureExplanation'
-import styles from './Panels.module.css'
 
 const NO_RULES: readonly AppliedRule[] = []
 const selectRules = (state: AppState) => selectShownResult(state)?.rules ?? NO_RULES
@@ -157,24 +155,38 @@ export function ChecksPanel({
             reveal={reveal?.designId === design.id ? reveal : undefined}
           />
         ))}
-        {design.checks.some((check) => check.notApplicableReason) && (
-          <details className={styles.notApplicable} key={design.id}>
-            <summary>Not applicable to this design</summary>
-            <ul>
-              {design.checks
-                .filter((check) => check.notApplicableReason && check.category !== 'classification')
-                .map((check) => (
-                  <li key={check.id}>
-                    <span>{check.label}</span>: {check.notApplicableReason}
-                    <InfoTip label={`About ${check.label}`}>
-                      <CheckInfo check={check} rules={rules} />
-                    </InfoTip>
-                  </li>
-                ))}
-            </ul>
-          </details>
-        )}
+        <NotApplicableCard
+          key={design.id}
+          checks={design.checks.filter(
+            (check) => check.notApplicableReason && check.category !== 'classification',
+          )}
+        />
       </div>
+    </Card>
+  )
+}
+
+function NotApplicableCard({ checks }: { checks: readonly Check[] }) {
+  const [open, setOpen] = useState(false)
+  if (checks.length === 0) return null
+  return (
+    <Card>
+      <Collapsible
+        title="Not applicable to this design"
+        summary={checks.length === 1 ? '1 rule' : `${checks.length} rules`}
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <Checklist
+          items={checks.map((check) => ({
+            id: check.id,
+            label: check.label,
+            status: 'info',
+            detail: check.notApplicableReason,
+            source: sourceLink(check.source),
+          }))}
+        />
+      </Collapsible>
     </Card>
   )
 }
