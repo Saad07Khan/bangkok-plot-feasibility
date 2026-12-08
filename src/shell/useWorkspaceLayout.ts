@@ -12,6 +12,7 @@ export function useWorkspaceLayout(store: AppStore = appStore) {
     () =>
       store.subscribe((state, previous) => {
         if (previous.plot && !state.plot) setTab('help')
+        if (!previous.plot && state.plot) setTab('checks')
       }),
     [store],
   )

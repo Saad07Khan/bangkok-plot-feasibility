@@ -12,6 +12,13 @@ describe('useWorkspaceLayout', () => {
     expect(result.current.reveal).toBeUndefined()
   })
 
+  it('opens the checks tab when a plot appears', () => {
+    const store = createAppStore()
+    const { result } = renderHook(() => useWorkspaceLayout(store))
+    act(() => store.setState({ plot: { ring: [[100.5, 13.7]], roads: [] } }))
+    expect(result.current.tab).toBe('checks')
+  })
+
   it('opens how to use again when the plot is cleared', () => {
     const store = createAppStore()
     store.setState({ plot: { ring: [[100.5, 13.7]], roads: [] } })
