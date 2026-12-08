@@ -12,18 +12,24 @@
   min-width: 0;
 }
 
-.stage {
+.map {
+  position: relative;
+  height: max(var(--map-min-height), 70dvh);
+  min-width: 0;
+  background: var(--color-subtle);
+}
+
+.dock,
+.panel {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
 
-.map {
-  position: relative;
-  height: max(var(--map-min-height), 70dvh);
-  min-width: 0;
-  background: var(--color-subtle);
+.dock > *,
+.panel > * {
+  flex: 1;
 }
 
 @media (min-width: 1200px) {
@@ -33,12 +39,11 @@
   }
 
   .workspace {
-    --dock-max-height: min(
-      40dvh,
-      calc(100dvh - var(--navbar-height) - var(--map-min-height) - var(--target))
-    );
+    --dock-height: min(30dvh, calc(var(--space-8) * 4));
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--checks-panel);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: 'map panel' 'dock dock';
     min-height: 0;
   }
 
@@ -46,13 +51,17 @@
     grid-template-columns: minmax(0, 1fr) calc(var(--target) + 1px);
   }
 
-  .stage {
-    height: 100%;
-  }
-
   .map {
-    flex: 1;
+    grid-area: map;
     height: auto;
     min-height: var(--map-min-height);
+  }
+
+  .panel {
+    grid-area: panel;
+  }
+
+  .dock {
+    grid-area: dock;
   }
 }

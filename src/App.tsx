@@ -41,20 +41,20 @@ export function App() {
         onHelp={layout.showHelp}
       />
       <main className={styles.workspace} data-panel-open={layout.panelOpen}>
-        <div className={styles.stage}>
-          <div className={styles.map} data-testid="map-area">
-            <MapView
-              mode={mode}
-              drawError={drawError}
-              onValidation={setDrawError}
-              onFinish={() => setMode('select')}
-              onModeChange={setMode}
-              onMapReady={(map) => {
-                mapRef.current = map
-                attachLayer(map)
-              }}
-            />
-          </div>
+        <div className={styles.map} data-testid="map-area">
+          <MapView
+            mode={mode}
+            drawError={drawError}
+            onValidation={setDrawError}
+            onFinish={() => setMode('select')}
+            onModeChange={setMode}
+            onMapReady={(map) => {
+              mapRef.current = map
+              attachLayer(map)
+            }}
+          />
+        </div>
+        <div className={styles.dock}>
           <Dock id={DOCK_ID} open={layout.dockOpen} onToggle={layout.toggleDock}>
             <InputsPanel
               sample={
@@ -77,14 +77,16 @@ export function App() {
             <ResultPlaceholder />
           </Dock>
         </div>
-        <SidePanel id={PANEL_ID} open={layout.panelOpen} onToggle={layout.togglePanel}>
-          <AssessmentPanel
-            tab={layout.tab}
-            onTabChange={layout.setTab}
-            reveal={layout.reveal}
-            onReveal={layout.revealCheck}
-          />
-        </SidePanel>
+        <div className={styles.panel}>
+          <SidePanel id={PANEL_ID} open={layout.panelOpen} onToggle={layout.togglePanel}>
+            <AssessmentPanel
+              tab={layout.tab}
+              onTabChange={layout.setTab}
+              reveal={layout.reveal}
+              onReveal={layout.revealCheck}
+            />
+          </SidePanel>
+        </div>
       </main>
     </div>
   )
