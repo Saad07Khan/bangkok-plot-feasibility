@@ -26,6 +26,16 @@ export function DesignControls({ store, design }: { store: AppStore; design: Des
     store.getState().setDesignOverride(design.id, field, value)
   return (
     <div className={styles.controls} aria-label="Design controls">
+      <div className={styles.header}>
+        <span className={styles.heading}>Design parameters</span>
+        <Button
+          variant="secondary"
+          disabled={!overrides}
+          onClick={() => store.getState().resetDesign(design.id)}
+        >
+          Reset design
+        </Button>
+      </div>
       <Slider
         label="Floors"
         unit="floors"
@@ -60,9 +70,6 @@ export function DesignControls({ store, design }: { store: AppStore; design: Des
         {...CONTROL_RANGES.coverage}
         onChange={(value) => change('coverage', value / 100)}
       />
-      <Button variant="secondary" onClick={() => store.getState().resetDesign(design.id)}>
-        Reset to generated
-      </Button>
     </div>
   )
 }

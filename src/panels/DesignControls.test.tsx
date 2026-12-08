@@ -10,6 +10,8 @@ afterEach(cleanup)
 it('prefills generated controls, keeps units and per-concept edits, and resets', () => {
   const store = fixtureStore()
   render(<DesignPanel store={store} />)
+  const reset = () => screen.getByRole('button', { name: 'Reset design' })
+  expect(reset().hasAttribute('disabled')).toBe(true)
   expect(screen.getByRole('slider', { name: 'Floors' }).getAttribute('value')).toBe('8')
   expect(screen.getByRole('slider', { name: 'Floor height' }).getAttribute('value')).toBe('3')
   expect(screen.getByRole('slider', { name: 'Coverage' }).getAttribute('value')).toBe('53.2')
@@ -19,8 +21,10 @@ it('prefills generated controls, keeps units and per-concept edits, and resets',
   expect(screen.getByRole('slider', { name: 'Floors' }).getAttribute('value')).toBe('7')
   act(() => store.getState().selectDesign('plot-a-condo'))
   expect(screen.getByRole('slider', { name: 'Floors' }).getAttribute('value')).toBe('50')
-  fireEvent.click(screen.getByRole('button', { name: 'Reset to generated' }))
+  expect(reset().hasAttribute('disabled')).toBe(false)
+  fireEvent.click(reset())
   expect(screen.getByRole('slider', { name: 'Floors' }).getAttribute('value')).toBe('8')
+  expect(reset().hasAttribute('disabled')).toBe(true)
 })
 
 it('writes each control in engine units without waiting for a result', () => {
