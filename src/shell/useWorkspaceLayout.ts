@@ -1,12 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { appStore, type AppStore } from '../state/store'
 import type { AssessmentTab } from '../panels/AssessmentPanel'
 import type { InspectorReveal } from '../panels/ChecksPanel'
 
-export function useWorkspaceLayout() {
+export function useWorkspaceLayout(store: AppStore = appStore) {
   const [dockOpen, setDockOpen] = useState(true)
   const [panelOpen, setPanelOpen] = useState(true)
-  const [tab, setTab] = useState<AssessmentTab>('checks')
+  const [tab, setTab] = useState<AssessmentTab>('help')
   const [reveal, setReveal] = useState<InspectorReveal>()
+  useEffect(
+    () =>
+      store.subscribe((state, previous) => {
+        if (previous.plot && !state.plot) setTab('help')
+      }),
+    [store],
+  )
   const showTab = (next: AssessmentTab) => {
     setPanelOpen(true)
     setTab(next)

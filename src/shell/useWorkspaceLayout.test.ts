@@ -1,14 +1,24 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react'
+import { createAppStore } from '../state/store'
 import { useWorkspaceLayout } from './useWorkspaceLayout'
 
 describe('useWorkspaceLayout', () => {
-  it('starts with the dock and panel open on the checks tab', () => {
+  it('starts with the dock and panel open on the how to use tab', () => {
     const { result } = renderHook(() => useWorkspaceLayout())
     expect(result.current.dockOpen).toBe(true)
     expect(result.current.panelOpen).toBe(true)
-    expect(result.current.tab).toBe('checks')
+    expect(result.current.tab).toBe('help')
     expect(result.current.reveal).toBeUndefined()
+  })
+
+  it('opens how to use again when the plot is cleared', () => {
+    const store = createAppStore()
+    store.setState({ plot: { ring: [[100.5, 13.7]], roads: [] } })
+    const { result } = renderHook(() => useWorkspaceLayout(store))
+    act(() => result.current.setTab('checks'))
+    act(() => store.setState({ plot: null }))
+    expect(result.current.tab).toBe('help')
   })
 
   it('toggles the dock and the panel on their own', () => {
