@@ -237,7 +237,8 @@ describe('StatusPanel', () => {
   it('summarises the selected design', () => {
     const store = fixtureStore()
     render(<StatusPanel store={store} />)
-    expect(statusText()).toContain('Passes modeled checks · 3 items cannot be assessed')
+    expect(statusText()).toContain('Passes modeled checks')
+    expect(statusText()).toContain('3 require review')
     const first = fixtureResult.designs[0]
     if (!first) throw new Error('Missing fixture design')
     act(() =>

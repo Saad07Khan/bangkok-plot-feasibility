@@ -1,6 +1,6 @@
 import type { Check, CheckStatus, Design } from '../types/results'
 import { fixtureResult } from './fixtureResult'
-import { statusLine } from './statusLine'
+import { reviewChips, statusLine } from './statusLine'
 
 const base = fixtureResult.designs[0]
 const sample = base?.checks[0]
@@ -76,19 +76,26 @@ describe('statusLine', () => {
   it('counts failures, singular and plural', () => {
     expect(statusLine(input({ design: design(['fail', 'warn']) }))).toEqual({
       tone: 'fail',
-      text: '1 calculated check fails · 1 item cannot be assessed',
+      text: '1 calculated check fails',
     })
     expect(statusLine(input({ design: design(['fail', 'fail']) }))?.text).toBe(
       '2 calculated checks fail',
     )
   })
 
-  it('passes modeled checks with the review count', () => {
+  it('passes modeled checks', () => {
     expect(statusLine(input({ design: design(['pass', 'warn', 'warn']) }))).toEqual({
       tone: 'pass',
-      text: 'Passes modeled checks · 2 items cannot be assessed',
+      text: 'Passes modeled checks',
     })
-    expect(statusLine(input({ design: design(['pass']) }))?.text).toBe('Passes modeled checks')
+  })
+
+  it('counts items to review and rules not evaluated as chips', () => {
+    expect(reviewChips(design(['pass', 'warn', 'warn']), 1)).toEqual([
+      { status: 'warn', text: '2 require review' },
+      { status: 'not-evaluated', text: '1 not evaluated' },
+    ])
+    expect(reviewChips(design(['pass']), 0)).toEqual([])
   })
 
   it('says plainly when no concept was generated', () => {

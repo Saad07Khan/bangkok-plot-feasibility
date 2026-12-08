@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useStore } from 'zustand'
-import { appStore, selectSelectedDesign, type AppStore } from '../state/store'
+import { appStore, selectSelectedDesign, selectShownResult, type AppStore } from '../state/store'
 import { StatusChip } from '../ui/StatusChip'
-import { statusLine, type StatusLine } from './statusLine'
+import { reviewChips, statusLine, type StatusLine } from './statusLine'
 import styles from './Panels.module.css'
 
 function Line({ line }: { line: StatusLine }) {
@@ -50,10 +50,22 @@ export function StatusPanel({
   const result = useStore(store, (state) => state.result)
   const engineError = useStore(store, (state) => state.engineError)
   const design = useStore(store, selectSelectedDesign)
+  const notEvaluated = useStore(
+    store,
+    (state) => selectShownResult(state)?.notEvaluated.length ?? 0,
+  )
   const line = statusLine({ plot, result, engineError, design })
+  const chips = design && line?.tone !== 'error' ? reviewChips(design, notEvaluated) : []
   return (
     <div ref={header} className={styles.statusRow} data-testid="status-row">
-      {line && <Line line={line} />}
+      {line && (
+        <div className={styles.chips}>
+          <Line line={line} />
+          {chips.map((chip) => (
+            <StatusChip key={chip.status} status={chip.status} label={chip.text} />
+          ))}
+        </div>
+      )}
       {line?.tone === 'fail' && design && (
         <ul className={styles.failures} aria-label="Calculated failures" tabIndex={0}>
           {design.checks

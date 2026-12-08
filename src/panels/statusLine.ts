@@ -23,14 +23,24 @@ export const issueCopy: Record<PlotIssue, string> = {
 }
 
 function designLine(design: Design): StatusLine {
-  const { fail, warn } = countStatuses(design.checks)
-  const unknown = warn > 0 ? ` · ${warn} ${warn === 1 ? 'item' : 'items'} cannot be assessed` : ''
+  const { fail } = countStatuses(design.checks)
   if (fail > 0)
     return {
       tone: 'fail',
-      text: `${fail} calculated ${fail === 1 ? 'check fails' : 'checks fail'}${unknown}`,
+      text: `${fail} calculated ${fail === 1 ? 'check fails' : 'checks fail'}`,
     }
-  return { tone: 'pass', text: `Passes modeled checks${unknown}` }
+  return { tone: 'pass', text: 'Passes modeled checks' }
+}
+
+export type ReviewChip = { readonly status: 'warn' | 'not-evaluated'; readonly text: string }
+
+export function reviewChips(design: Design, notEvaluated: number): readonly ReviewChip[] {
+  const { warn } = countStatuses(design.checks)
+  const chips: ReviewChip[] = []
+  if (warn > 0) chips.push({ status: 'warn', text: `${warn} require review` })
+  if (notEvaluated > 0)
+    chips.push({ status: 'not-evaluated', text: `${notEvaluated} not evaluated` })
+  return chips
 }
 
 const STALE_COPY = 'Showing the last valid result.'
