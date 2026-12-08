@@ -66,6 +66,7 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/map/MapControls.tsx`          | Map view buttons and the how-to-move hint                                                                                                    |
 | `src/map/mapSession.ts`            | Creates map and drawing; on load adds overlays, edge picking and building hiding; view state                                                 |
 | `src/map/overlay.ts`               | One GeoJSON source and its layers: install, data, visibility, style reload, removal                                                          |
+| `src/map/zoneAreas.ts`             | BMA ย.10 outlines for 13 subzones: fill, boundary and labels; visibility only, no plot-in-zone check                                         |
 | `src/map/plotOverlays.ts`          | Feeds labels, road edge marks and road strips from the store; re-measures on move and resize                                                 |
 | `src/map/labels.ts`                | Edge length and plot area labels in metres; hides labels longer than their edge on screen                                                    |
 | `src/map/plotEdges.ts`             | Plot edges as features for the hover and road layers                                                                                         |
