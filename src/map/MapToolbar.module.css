@@ -42,3 +42,25 @@
     display: none;
   }
 }
+
+@container map (max-width: 600px) {
+  .toolbar {
+    gap: var(--space-1);
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .toolbar [role='group'] {
+    display: contents;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .toolbar button,
+  .toolbar summary {
+    box-shadow: var(--shadow-card);
+  }
+}
