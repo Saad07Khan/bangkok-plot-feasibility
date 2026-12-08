@@ -331,3 +331,8 @@ it('shows floors, GFA and FAR on each concept card', () => {
   render(<ConceptsPanel store={fixtureStore()} />)
   expect(screen.getByText('8 floors | 8,512.00 m² | FAR 4.26')).toBeTruthy()
 })
+
+it('lists the zone rules before a plot is drawn', () => {
+  render(<RulesPanel store={createAppStore()} />)
+  expect(screen.getByText('All ย.10 rules')).toBeTruthy()
+})

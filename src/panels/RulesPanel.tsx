@@ -4,15 +4,18 @@ import { Card } from '../ui/Card'
 import { RulesTable } from '../ui/RulesTable'
 import { sourceLink } from './format'
 import { RuleInfo } from './RuleInfo'
+import { loadRules } from '../rules/rules'
+
+const ZONE_RULES = loadRules()
 
 export function RulesPanel({ store = appStore }: { store?: AppStore }) {
   const result = useStore(store, selectShownResult)
-  if (!result) return null
+  const rules = result?.rules ?? ZONE_RULES
   return (
     <Card title="Rules">
       <RulesTable
-        caption="Rules for this plot"
-        rows={result.rules.map((rule) => ({
+        caption={result ? 'Rules for this plot' : 'All ย.10 rules'}
+        rows={rules.map((rule) => ({
           id: rule.id,
           rule: rule.label,
           value: rule.shortValue ?? rule.value,
