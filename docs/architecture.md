@@ -78,7 +78,7 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/map/edgePicking.ts`           | Hover highlights an edge, a click marks or selects a road; corner handles keep priority                                                      |
 | `src/map/contextBuildings.ts`      | Hides OSM buildings standing on the plot by tile id; the surrounding buildings switch                                                        |
 | `src/map/LayersControl.tsx`        | Layer switches; visibility only                                                                                                              |
-| `src/map/MapView.tsx`              | React boundary for the map; toolbar above, hints and view controls over it                                                                   |
+| `src/map/MapView.tsx`              | React boundary for the map; toolbar, hints and view controls float over it                                                                   |
 | `src/render/attach.ts`             | Adds the three.js layer once the style is ready                                                                                              |
 | `src/render/layer.ts`              | Custom layer: shared context, `autoClear=false`, `resetState()`, repaint only on change                                                      |
 | `src/render/scene.ts`              | Store results and layer switches to the scene; origin matrix per plot                                                                        |

@@ -72,15 +72,15 @@ export function MapView({
 
   return (
     <div className={styles.frame}>
-      <MapToolbar
-        mode={mode}
-        onModeChange={(next) => onModeChange?.(next)}
-        hasPlot={hasPlot}
-        onFocus={() => withMap((map) => focusPlot(map, appStore.getState().plot?.ring ?? []))}
-        tilted={tilted}
-        onTilt={() => withMap(flatOrTilted)}
-      />
       <div className={styles.stage}>
+        <MapToolbar
+          mode={mode}
+          onModeChange={(next) => onModeChange?.(next)}
+          hasPlot={hasPlot}
+          onFocus={() => withMap((map) => focusPlot(map, appStore.getState().plot?.ring ?? []))}
+          tilted={tilted}
+          onTilt={() => withMap(flatOrTilted)}
+        />
         <div ref={container} className={styles.map} aria-label="Bangkok plot map" />
         <MapHints
           mode={mode}
