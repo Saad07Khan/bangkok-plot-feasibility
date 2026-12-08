@@ -19,7 +19,7 @@ UI (React) ──writes inputs──▶ store ◀──subscribe── engine br
 
 ## Modules
 
-Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the render harness) and starts the engine worker. `src/App.tsx` lays out the map, draw hints and panels. Contracts in `src/types/`, reference plots A to F in `src/fixtures/plots.ts`.
+Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the render harness) and starts the engine worker. `src/App.tsx` composes the navbar, map, bottom dock and right assessment panel; `src/shell/` owns those frames and their open/tab state. Contracts in `src/types/`, reference plots A to F in `src/fixtures/plots.ts`.
 
 | Path                               | Responsibility                                                                                                                               |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -63,7 +63,9 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/ui/DrawingToolbar.tsx`        | Area-tool selection, history and delete controls with store-backed disabled states                                                           |
 | `src/map/edges.ts`                 | Pick the plot edge under a click, keep road flags across edits                                                                               |
 | `src/map/camera.ts`                | Camera moves for the map buttons: zoom, turn, reset view                                                                                     |
-| `src/map/MapControls.tsx`          | Map view buttons and the how-to-move hint                                                                                                    |
+| `src/map/MapControls.tsx`          | Zoom, turn and reset view buttons, bottom right of the map                                                                                   |
+| `src/map/MapToolbar.tsx`           | One toolbar across the map: drawing, history, layers, focus plot and 2D/3D; labels go icon-only on narrow maps                               |
+| `src/map/MapHints.tsx`             | Bottom-left map notes: draw error, zoom-in note, mode hint from `hints.ts`, draw a new plot, how to move                                     |
 | `src/map/mapSession.ts`            | Creates map and drawing; on load adds overlays, edge picking and building hiding; view state                                                 |
 | `src/map/overlay.ts`               | One GeoJSON source and its layers: install, data, visibility, style reload, removal                                                          |
 | `src/map/zoneAreas.ts`             | BMA ย.10 outlines for 13 subzones: fill, boundary and labels; visibility only, no plot-in-zone check                                         |
@@ -76,7 +78,7 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/map/edgePicking.ts`           | Hover highlights an edge, a click marks or selects a road; corner handles keep priority                                                      |
 | `src/map/contextBuildings.ts`      | Hides OSM buildings standing on the plot by tile id; the surrounding buildings switch                                                        |
 | `src/map/LayersControl.tsx`        | Layer switches; visibility only                                                                                                              |
-| `src/map/MapView.tsx`              | React boundary for the map; layers, focus plot, 2D/3D and the zoom-in note                                                                   |
+| `src/map/MapView.tsx`              | React boundary for the map; toolbar above, hints and view controls over it                                                                   |
 | `src/render/attach.ts`             | Adds the three.js layer once the style is ready                                                                                              |
 | `src/render/layer.ts`              | Custom layer: shared context, `autoClear=false`, `resetState()`, repaint only on change                                                      |
 | `src/render/scene.ts`              | Store results and layer switches to the scene; origin matrix per plot                                                                        |
@@ -85,6 +87,10 @@ Shell: `src/main.tsx` mounts the app (`#kit` shows the UI kit, `#render` the ren
 | `src/render/materials.ts`          | Materials per role (envelope ghost, design, outside-envelope red)                                                                            |
 | `src/render/origin.ts`             | Local metres to Mercator matrix                                                                                                              |
 | `src/panels/*.tsx`                 | Status row, inputs, concepts, design metrics, grouped checks, not evaluated, rules table                                                     |
+| `src/panels/AssessmentPanel.tsx`   | Status and summary chips above Checks, Review, Rules and How to use tabs                                                                     |
+| `src/panels/AdjustPanel.tsx`       | Adjust building card: design sliders with the reset-to-generated icon                                                                        |
+| `src/shell/*`                      | Navbar, bottom dock and right panel frames; `useWorkspaceLayout` holds dock, panel, tab and check-reveal state                               |
+| `src/ui/Tabs.tsx`                  | Tab list with roving focus, arrows, Home and End; panels stay mounted                                                                        |
 | `src/panels/DesignControls.tsx`    | Store-backed floors, floor height, footprint inset and coverage sliders, with generated reset                                                |
 | `src/panels/checkGroups.ts`        | Checks to ordered category groups with status counts; whether a design fits                                                                  |
 | `src/panels/statusLine.ts`         | The one-line inspector status from plot, result, engine error and selected design                                                            |
