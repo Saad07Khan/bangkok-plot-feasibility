@@ -31,7 +31,11 @@ export function flatOrTilted(map: TiltCamera): void {
   map.easeTo({ pitch: isTilted(map) ? 0 : START_PITCH })
 }
 
-export function focusPlot(map: FitCamera, ring: readonly LngLat[]): void {
+export function focusPlot(
+  map: FitCamera,
+  ring: readonly LngLat[],
+  bearing = map.getBearing(),
+): void {
   if (!ring.length) return
   const lngs = ring.map(([lng]) => lng)
   const lats = ring.map(([, lat]) => lat)
@@ -40,6 +44,6 @@ export function focusPlot(map: FitCamera, ring: readonly LngLat[]): void {
       [Math.min(...lngs), Math.min(...lats)],
       [Math.max(...lngs), Math.max(...lats)],
     ],
-    { padding: FOCUS_PADDING_PX, pitch: map.getPitch(), bearing: map.getBearing() },
+    { padding: FOCUS_PADDING_PX, pitch: map.getPitch(), bearing },
   )
 }

@@ -15,6 +15,7 @@ import { UnassessedPanel } from './panels/UnassessedPanel'
 import { NotEvaluatedPanel } from './panels/NotEvaluatedPanel'
 import { attachRenderLayer } from './render/attach'
 import { loadSample } from './state/samples'
+import { placeSample } from './state/sampleSites'
 import { focusPlot } from './map/camera'
 import { appStore } from './state/store'
 import { Alert } from './ui/Alert'
@@ -48,11 +49,11 @@ export function App() {
             onSample={(fixture) => {
               const map = mapRef.current
               if (!map) return
-              const centre = map.getCenter()
-              loadSample(appStore, fixture, [centre.lng, centre.lat])
+              const placed = placeSample(fixture)
+              loadSample(appStore, placed.fixture, placed.centre)
               setMode('select')
               setDrawError(null)
-              focusPlot(map, appStore.getState().plot?.ring ?? [])
+              focusPlot(map, appStore.getState().plot?.ring ?? [], placed.bearingDeg)
             }}
           />
           <InputsPanel />

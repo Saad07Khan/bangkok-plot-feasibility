@@ -33,6 +33,15 @@ describe('camera', () => {
     )
   })
 
+  it('turns to a given bearing when one is passed', () => {
+    const map = camera(40)
+    focusPlot(map, [[100.5, 13.7]], -84)
+    expect(map.fitBounds).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ pitch: 40, bearing: -84 }),
+    )
+  })
+
   it('does nothing without a plot', () => {
     const map = camera(40)
     focusPlot(map, [])
