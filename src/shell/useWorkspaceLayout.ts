@@ -1,7 +1,6 @@
 import { useState } from 'react'
+import type { AssessmentTab } from '../panels/AssessmentPanel'
 import type { InspectorReveal } from '../panels/ChecksPanel'
-
-export type AssessmentTab = 'checks' | 'review' | 'rules' | 'help'
 
 export function useWorkspaceLayout() {
   const [dockOpen, setDockOpen] = useState(true)

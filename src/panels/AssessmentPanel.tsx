@@ -1,6 +1,5 @@
 import { useStore } from 'zustand'
 import { appStore, selectSelectedDesign, type AppStore } from '../state/store'
-import type { AssessmentTab } from '../shell/useWorkspaceLayout'
 import { Tabs } from '../ui/Tabs'
 import { ChecksPanel, type InspectorReveal } from './ChecksPanel'
 import { countStatuses } from './checkGroups'
@@ -10,6 +9,8 @@ import { RulesPanel } from './RulesPanel'
 import { StatusPanel } from './StatusPanel'
 import { UnassessedPanel } from './UnassessedPanel'
 import styles from './Panels.module.css'
+
+export type AssessmentTab = 'checks' | 'review' | 'rules' | 'help'
 
 type Props = {
   store?: AppStore
