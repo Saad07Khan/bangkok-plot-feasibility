@@ -21,14 +21,7 @@ const steps = [
   },
 ] as const
 
-export function HowToPanel({
-  onSample,
-  store = appStore,
-}: {
-  onSample?: (fixture: PlotFixture) => void
-  store?: AppStore
-}) {
-  const sampleId = useStore(store, (state) => state.sampleId)
+export function HowToSteps() {
   return (
     <Card title="How to use">
       <ol className={styles.steps}>
@@ -44,18 +37,30 @@ export function HowToPanel({
           </li>
         ))}
       </ol>
-      <Select
-        label="Try a sample"
-        value={sampleId ?? ''}
-        options={[
-          { value: '', label: 'Choose a plot' },
-          ...plotFixtures.map((f) => ({ value: f.id, label: `${f.id}: ${f.name}` })),
-        ]}
-        onChange={(id) => {
-          const fixture = plotFixtures.find((f) => f.id === id)
-          if (fixture) onSample?.(fixture)
-        }}
-      />
     </Card>
+  )
+}
+
+export function SampleSelect({
+  onSample,
+  store = appStore,
+}: {
+  onSample?: (fixture: PlotFixture) => void
+  store?: AppStore
+}) {
+  const sampleId = useStore(store, (state) => state.sampleId)
+  return (
+    <Select
+      label="Try a sample"
+      value={sampleId ?? ''}
+      options={[
+        { value: '', label: 'Choose a plot' },
+        ...plotFixtures.map((f) => ({ value: f.id, label: `${f.id}: ${f.name}` })),
+      ]}
+      onChange={(id) => {
+        const fixture = plotFixtures.find((f) => f.id === id)
+        if (fixture) onSample?.(fixture)
+      }}
+    />
   )
 }

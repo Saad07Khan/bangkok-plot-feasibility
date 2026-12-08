@@ -3,10 +3,11 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 import styles from './App.module.css'
 import { MapView } from './map/MapView'
 import type { DrawMode } from './map/drawingModes'
-import { HowToPanel } from './panels/HowToPanel'
+import { HowToSteps, SampleSelect } from './panels/HowToPanel'
 import { InputsPanel } from './panels/InputsPanel'
 import { RulesPanel } from './panels/RulesPanel'
 import { DesignPanel } from './panels/DesignPanel'
+import { AdjustPanel } from './panels/AdjustPanel'
 import { StatusPanel } from './panels/StatusPanel'
 import { ConceptsPanel } from './panels/ConceptsPanel'
 import { ChecksPanel, type InspectorReveal } from './panels/ChecksPanel'
@@ -34,7 +35,8 @@ export function App() {
       </header>
       <main className={styles.workspace}>
         <aside className={`${styles.panel} ${styles.inputs}`} aria-label="Plot inputs">
-          <HowToPanel
+          <HowToSteps />
+          <SampleSelect
             onSample={(fixture) => {
               const map = mapRef.current
               if (!map) return
@@ -48,6 +50,7 @@ export function App() {
           <InputsPanel />
           <ConceptsPanel />
           <DesignPanel />
+          <AdjustPanel />
         </aside>
         <div className={styles.map} data-testid="map-area">
           <MapView

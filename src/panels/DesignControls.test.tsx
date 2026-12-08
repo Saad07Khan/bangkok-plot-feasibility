@@ -2,14 +2,14 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { selectDesignOverrides } from '../state/store'
-import { DesignPanel } from './DesignPanel'
+import { AdjustPanel } from './AdjustPanel'
 import { fixtureResult } from './fixtureResult'
 import { fixtureStore } from './fixtureStore'
 
 afterEach(cleanup)
 it('prefills generated controls, keeps units and per-concept edits, and resets', () => {
   const store = fixtureStore()
-  render(<DesignPanel store={store} />)
+  render(<AdjustPanel store={store} />)
   const reset = () => screen.getByRole('button', { name: 'Reset design' })
   expect(reset().hasAttribute('disabled')).toBe(true)
   expect(screen.getByRole('slider', { name: 'Floors' }).getAttribute('value')).toBe('8')
@@ -29,7 +29,7 @@ it('prefills generated controls, keeps units and per-concept edits, and resets',
 
 it('writes each control in engine units without waiting for a result', () => {
   const store = fixtureStore()
-  render(<DesignPanel store={store} />)
+  render(<AdjustPanel store={store} />)
   fireEvent.change(screen.getByRole('slider', { name: 'Floor height' }), {
     target: { value: '4.5' },
   })
@@ -55,7 +55,7 @@ it('writes each control in engine units without waiting for a result', () => {
 
 it('shows house defaults for a shared concept id and restores condo adjustments on switching back', () => {
   const store = fixtureStore()
-  render(<DesignPanel store={store} />)
+  render(<AdjustPanel store={store} />)
   fireEvent.change(screen.getByRole('slider', { name: 'Floors' }), { target: { value: '50' } })
   act(() => {
     store.getState().setBuildingType('house')

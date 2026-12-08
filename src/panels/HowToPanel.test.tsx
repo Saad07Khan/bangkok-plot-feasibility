@@ -4,12 +4,12 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, vi } from 'vitest'
 import { act } from '@testing-library/react'
 import { createAppStore } from '../state/store'
-import { HowToPanel } from './HowToPanel'
+import { HowToSteps, SampleSelect } from './HowToPanel'
 
 afterEach(cleanup)
 
 it('lists the steps in order, each with its number in a circle', () => {
-  render(<HowToPanel />)
+  render(<HowToSteps />)
   expect(screen.getByRole('heading', { name: 'How to use' })).toBeTruthy()
   const steps = within(screen.getByRole('list')).getAllByRole('listitem')
   expect(steps.map((step) => step.querySelector('[data-step]')?.textContent)).toEqual([
@@ -24,7 +24,7 @@ it('lists the steps in order, each with its number in a circle', () => {
 
 it('offers all six samples and passes the selected fixture to the map action', () => {
   const onSample = vi.fn()
-  render(<HowToPanel onSample={onSample} />)
+  render(<SampleSelect onSample={onSample} />)
   const select = screen.getByRole('combobox', { name: 'Try a sample' })
   expect(within(select).getAllByRole('option')).toHaveLength(7)
   for (const fixture of plotFixtures) {
@@ -36,7 +36,7 @@ it('offers all six samples and passes the selected fixture to the map action', (
 it('shows the loaded sample and clears it when provenance clears', () => {
   const store = createAppStore()
   store.setState({ sampleId: 'A' })
-  render(<HowToPanel store={store} />)
+  render(<SampleSelect store={store} />)
   const select = screen.getByRole('combobox', { name: 'Try a sample' })
   expect(select).toHaveProperty('value', 'A')
   act(() => store.setState({ sampleId: null }))

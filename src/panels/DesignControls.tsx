@@ -3,7 +3,6 @@ import { selectDesignOverrides, type AppStore } from '../state/store'
 import type { Design } from '../types/results'
 import type { DesignOverrides } from '../types/engine'
 import { Slider } from '../ui/Slider'
-import { Button } from '../ui/Button'
 import styles from './DesignControls.module.css'
 
 const CONTROL_RANGES = {
@@ -26,16 +25,6 @@ export function DesignControls({ store, design }: { store: AppStore; design: Des
     store.getState().setDesignOverride(design.id, field, value)
   return (
     <div className={styles.controls} aria-label="Design controls">
-      <div className={styles.header}>
-        <span className={styles.heading}>Design parameters</span>
-        <Button
-          variant="secondary"
-          disabled={!overrides}
-          onClick={() => store.getState().resetDesign(design.id)}
-        >
-          Reset design
-        </Button>
-      </div>
       <Slider
         label="Floors"
         unit="floors"
