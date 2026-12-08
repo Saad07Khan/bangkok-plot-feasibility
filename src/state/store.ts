@@ -97,7 +97,6 @@ export function createAppStore() {
       )
         return
       set({
-        selectedCheckId: null,
         overridesByConcept: {
           ...get().overridesByConcept,
           [id]: { ...get().overridesByConcept[id], [field]: value },
@@ -229,20 +228,27 @@ export function createAppStore() {
 
     beginRequest: () => {
       const id = get().latestRequestId + 1
-      set({ latestRequestId: id, pending: true, selectedCheckId: null })
+      set({ latestRequestId: id, pending: true })
       return id
     },
 
     applyResult: (result) => {
-      const { latestRequestId, selectedDesignId } = get()
+      const { latestRequestId, selectedDesignId, selectedCheckId } = get()
       if (result.id !== latestRequestId) return
+      const nextDesignId = keepSelection(selectedDesignId, result)
+      const design =
+        result.kind === 'ok'
+          ? result.designs.find((design) => design.id === nextDesignId)
+          : undefined
       set({
         result,
-        selectedCheckId: null,
+        selectedCheckId: design?.checks.some((check) => check.id === selectedCheckId)
+          ? selectedCheckId
+          : null,
         lastOk: result.kind === 'ok' ? result : get().lastOk,
         pending: false,
         engineError: null,
-        selectedDesignId: keepSelection(selectedDesignId, result),
+        selectedDesignId: nextDesignId,
       })
     },
 
