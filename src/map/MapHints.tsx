@@ -1,6 +1,5 @@
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
-import { InfoTip } from '../ui/InfoTip'
 import type { DrawMode } from './drawingModes'
 import { modeHints } from './hints'
 import styles from './MapHints.module.css'
@@ -24,10 +23,6 @@ export function MapHints({ mode, drawError, buildingsShown, onDrawNew }: Props) 
               Draw a new plot
             </Button>
           )}
-          <InfoTip label="How to use the map">
-            {modeHints[mode]} Drag to move. Scroll to zoom. Right-drag or Ctrl + drag to turn and
-            tilt.
-          </InfoTip>
         </div>
       </div>
       {!buildingsShown && <p className={styles.note}>Zoom in to see surrounding buildings</p>}

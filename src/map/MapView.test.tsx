@@ -208,12 +208,6 @@ it('says to zoom in when 3D buildings are not shown', () => {
   expect(screen.getByText('Zoom in to see surrounding buildings')).toBeTruthy()
 })
 
-it('says how to move the map', () => {
-  render(<MapView onValidation={vi.fn()} />)
-  expect(screen.getByText(/Drag to move/)).toBeTruthy()
-  expect(screen.getByText(/Right-drag or Ctrl \+ drag to turn and tilt/)).toBeTruthy()
-})
-
 it('puts drawing, layers, focus and the 2D or 3D switch in one toolbar, in that order', () => {
   render(<MapView onValidation={vi.fn()} />)
   const toolbar = screen.getByRole('toolbar', { name: 'Map tools' })
