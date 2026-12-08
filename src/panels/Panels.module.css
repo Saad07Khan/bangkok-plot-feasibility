@@ -129,6 +129,8 @@
 .placeholder {
   grid-column: 2 / -1;
   align-self: center;
+  justify-self: center;
+  text-align: center;
   margin: 0;
   font: var(--type-body-m);
   color: var(--color-muted);
