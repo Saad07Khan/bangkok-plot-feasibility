@@ -1,6 +1,7 @@
 import { useStore } from 'zustand'
 import { appStore } from '../state/store'
 import type { LayerId } from '../types/view'
+import { LayersIcon } from '../ui/icons'
 import styles from './LayersControl.module.css'
 
 const LAYERS: readonly { id: LayerId; label: string }[] = [
@@ -20,7 +21,10 @@ export function LayersControl() {
   const setLayerVisible = useStore(appStore, (state) => state.setLayerVisible)
   return (
     <details className={styles.layers}>
-      <summary className={styles.summary}>Layers</summary>
+      <summary className={styles.summary} aria-label="Layers" title="Layers">
+        <LayersIcon />
+        <span data-tool-label>Layers</span>
+      </summary>
       <ul className={styles.list}>
         {LAYERS.map(({ id, label }) => (
           <li key={id}>

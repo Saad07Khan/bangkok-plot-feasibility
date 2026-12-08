@@ -12,38 +12,21 @@ const buttons: readonly { move: Move; label: string; icon: ReactNode }[] = [
   { move: 'reset', label: 'Reset view', icon: <CompassIcon /> },
 ]
 
-type Props = { tilted: boolean; onMove(move: Move): void; onTilt(): void }
-
-export function MapControls({ tilted, onMove, onTilt }: Props) {
-  const tiltLabel = tilted ? 'Switch to 2D' : 'Switch to 3D'
+export function MapControls({ onMove }: { onMove(move: Move): void }) {
   return (
-    <>
-      <div className={styles.controls} role="group" aria-label="Map view">
-        {buttons.map(({ move, label, icon }) => (
-          <button
-            key={move}
-            type="button"
-            className={styles.button}
-            aria-label={label}
-            title={label}
-            onClick={() => onMove(move)}
-          >
-            {icon}
-          </button>
-        ))}
+    <div className={styles.controls} role="group" aria-label="Map view controls">
+      {buttons.map(({ move, label, icon }) => (
         <button
+          key={move}
           type="button"
-          className={`${styles.button} ${styles.text}`}
-          aria-label={tiltLabel}
-          title={tiltLabel}
-          onClick={onTilt}
+          className={styles.button}
+          aria-label={label}
+          title={label}
+          onClick={() => onMove(move)}
         >
-          {tilted ? '2D' : '3D'}
+          {icon}
         </button>
-      </div>
-      <p className={styles.help}>
-        Drag to move. Scroll to zoom. Right-drag or Ctrl + drag to turn and tilt.
-      </p>
-    </>
+      ))}
+    </div>
   )
 }

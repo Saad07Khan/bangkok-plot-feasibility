@@ -213,3 +213,42 @@ it('says how to move the map', () => {
   expect(screen.getByText(/Drag to move/)).toBeTruthy()
   expect(screen.getByText(/Right-drag or Ctrl \+ drag to turn and tilt/)).toBeTruthy()
 })
+
+it('puts drawing, layers, focus and the 2D or 3D switch in one toolbar, in that order', () => {
+  render(<MapView onValidation={vi.fn()} />)
+  const toolbar = screen.getByRole('toolbar', { name: 'Map tools' })
+  const names = Array.from(toolbar.querySelectorAll('button, summary')).map(
+    (element) => element.getAttribute('aria-label') ?? element.textContent,
+  )
+  expect(names).toEqual([
+    'Undo',
+    'Redo',
+    'Delete plot',
+    'Select',
+    'Polygon',
+    'Rectangle',
+    'Circle',
+    'Freehand',
+    'Layers',
+    'Focus plot',
+    'Switch to 2D',
+  ])
+})
+
+it('shows the hint for the current mode and offers a new plot while selecting', () => {
+  const onModeChange = vi.fn()
+  const view = render(<MapView mode="polygon" onValidation={vi.fn()} onModeChange={onModeChange} />)
+  expect(screen.getByText(/Click to place each corner/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Draw a new plot' })).toBeNull()
+  view.rerender(<MapView mode="select" onValidation={vi.fn()} onModeChange={onModeChange} />)
+  expect(screen.getByText(/Click an edge to mark the road/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Draw a new plot' }))
+  expect(onModeChange).toHaveBeenCalledWith('polygon')
+})
+
+it('shows why a drawn plot was rejected', () => {
+  const view = render(<MapView onValidation={vi.fn()} drawError="The plot edges cross." />)
+  expect(screen.getByRole('alert').textContent).toContain('cross')
+  view.rerender(<MapView onValidation={vi.fn()} drawError={null} />)
+  expect(screen.queryByRole('alert')).toBeNull()
+})

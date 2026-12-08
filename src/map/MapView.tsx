@@ -3,16 +3,17 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 import { useStore } from 'zustand'
 import { appStore } from '../state/store'
 import type { EdgeKey } from '../types/plot'
-import { Button } from '../ui/Button'
 import type { DrawMode } from './drawingModes'
 import { cameraMoves, flatOrTilted, focusPlot } from './camera'
-import { LayersControl } from './LayersControl'
 import { MapControls } from './MapControls'
+import { MapHints } from './MapHints'
+import { MapToolbar } from './MapToolbar'
 import { startMapSession, type MapViewState } from './mapSession'
 import styles from './MapView.module.css'
 
 type MapViewProps = {
   mode?: DrawMode
+  drawError?: string | null
   onModeChange?(mode: DrawMode): void
   onValidation(reason: string | null): void
   onRoadSelect?(key: EdgeKey): void
@@ -22,6 +23,7 @@ type MapViewProps = {
 
 export function MapView({
   mode = 'polygon',
+  drawError = null,
   onValidation,
   onRoadSelect,
   onMapReady,
@@ -69,24 +71,25 @@ export function MapView({
   }
 
   return (
-    <>
-      <div ref={container} className={styles.map} aria-label="Bangkok plot map" />
-      <div className={styles.toolbar}>
-        <LayersControl />
-        <Button
-          variant="secondary"
-          disabled={!hasPlot}
-          onClick={() => withMap((map) => focusPlot(map, appStore.getState().plot?.ring ?? []))}
-        >
-          Focus plot
-        </Button>
-        {!buildingsShown && <p className={styles.note}>Zoom in to see surrounding buildings</p>}
-      </div>
-      <MapControls
+    <div className={styles.frame}>
+      <MapToolbar
+        mode={mode}
+        onModeChange={(next) => onModeChange?.(next)}
+        hasPlot={hasPlot}
+        onFocus={() => withMap((map) => focusPlot(map, appStore.getState().plot?.ring ?? []))}
         tilted={tilted}
         onTilt={() => withMap(flatOrTilted)}
-        onMove={(move) => withMap(cameraMoves[move])}
       />
-    </>
+      <div className={styles.stage}>
+        <div ref={container} className={styles.map} aria-label="Bangkok plot map" />
+        <MapHints
+          mode={mode}
+          drawError={drawError}
+          buildingsShown={buildingsShown}
+          onDrawNew={() => onModeChange?.('polygon')}
+        />
+        <MapControls onMove={(move) => withMap(cameraMoves[move])} />
+      </div>
+    </div>
   )
 }

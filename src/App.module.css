@@ -106,28 +106,3 @@
     overflow-y: auto;
   }
 }
-
-.mapTools {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  /* Leaves room for the map's layers and focus controls at the top right. */
-  right: calc(var(--space-8) * 2 + var(--space-4) * 2);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  pointer-events: none;
-}
-
-.mapTools > * {
-  pointer-events: auto;
-}
-
-.hint {
-  font: var(--type-body-m);
-  background: var(--color-surface);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-card);
-}

@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 
 const view = vi.hoisted(() => ({
   props: undefined as
-    { mode?: string; onValidation(reason: string | null): void; onFinish?(): void } | undefined,
+    | {
+        mode?: string
+        drawError?: string | null
+        onValidation(reason: string | null): void
+        onFinish?(): void
+      }
+    | undefined,
 }))
 vi.mock('./map/MapView', () => ({
   MapView: (props: NonNullable<typeof view.props>) => {
@@ -36,16 +42,13 @@ describe('App', () => {
     expect(screen.getByTestId('map-view').dataset.mode).toBe('polygon')
     act(() => view.props?.onFinish?.())
     expect(screen.getByTestId('map-view').dataset.mode).toBe('select')
-    expect(screen.getByText(/click an edge/i)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Draw a new plot' }))
-    expect(screen.getByTestId('map-view').dataset.mode).toBe('polygon')
   })
 
-  it('shows why a drawn plot was rejected, and clears it', () => {
+  it('passes why a drawn plot was rejected to the map, and clears it', () => {
     render(<App />)
     act(() => view.props?.onValidation('The plot edges cross each other.'))
-    expect(screen.getByRole('alert').textContent).toContain('cross')
+    expect(view.props?.drawError).toContain('cross')
     act(() => view.props?.onValidation(null))
-    expect(screen.queryByRole('alert')).toBeNull()
+    expect(view.props?.drawError).toBeNull()
   })
 })

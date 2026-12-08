@@ -3,7 +3,6 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 import styles from './App.module.css'
 import { MapView } from './map/MapView'
 import type { DrawMode } from './map/drawingModes'
-import { DrawingToolbar } from './ui/DrawingToolbar'
 import { HowToPanel } from './panels/HowToPanel'
 import { InputsPanel } from './panels/InputsPanel'
 import { RulesPanel } from './panels/RulesPanel'
@@ -18,17 +17,7 @@ import { loadSample } from './state/samples'
 import { placeSample } from './state/sampleSites'
 import { focusPlot } from './map/camera'
 import { appStore } from './state/store'
-import { Alert } from './ui/Alert'
-import { Button } from './ui/Button'
 import { Logo } from './ui/Logo'
-
-const hints: Record<DrawMode, string> = {
-  rectangle: 'Click one corner, then the opposite corner.',
-  circle: 'Click the centre, then click to set the radius.',
-  freehand: 'Click, then move to draw. Click again to close the plot.',
-  polygon: 'Click to place each corner. Click the first corner to close the plot.',
-  select: 'Click an edge to mark the road. Drag a corner to reshape the plot.',
-}
 
 const attachLayer = (map: MapLibreMap) => attachRenderLayer(map, appStore)
 
@@ -63,6 +52,7 @@ export function App() {
         <div className={styles.map} data-testid="map-area">
           <MapView
             mode={mode}
+            drawError={drawError}
             onValidation={setDrawError}
             onFinish={() => setMode('select')}
             onModeChange={setMode}
@@ -71,16 +61,6 @@ export function App() {
               attachLayer(map)
             }}
           />
-          <div className={styles.mapTools}>
-            <DrawingToolbar mode={mode} onModeChange={setMode} />
-            <p className={styles.hint}>{hints[mode]}</p>
-            {mode === 'select' && (
-              <Button variant="secondary" onClick={() => setMode('polygon')}>
-                Draw a new plot
-              </Button>
-            )}
-            {drawError && <Alert tone="error" title={drawError} />}
-          </div>
         </div>
         <aside className={`${styles.panel} ${styles.checks}`} aria-label="Plot checks">
           <StatusPanel
