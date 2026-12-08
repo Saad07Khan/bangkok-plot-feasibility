@@ -31,6 +31,27 @@ describe('InputsPanel', () => {
     expect(screen.getByText(/3.00 m/)).toBeTruthy()
   })
 
+  it.each([
+    [[100.57089, 13.73772], /Inside ย\.10-4 on the BMA land-use plan/],
+    [[100.4913, 13.75], /Outside ย\.10 on the BMA land-use plan/],
+  ] as const)('says whether the plot at %j is in ย.10', ([lng, lat], text) => {
+    const store = fixtureStore()
+    const d = 0.0002
+    store.setState({
+      plot: {
+        ring: [
+          [lng, lat],
+          [lng + d, lat],
+          [lng + d, lat + d],
+          [lng, lat + d],
+        ],
+        roads: [],
+      },
+    })
+    render(<InputsPanel store={store} />)
+    expect(screen.getByText(text)).toBeTruthy()
+  })
+
   it('calls store actions for the building type, selected road width and removal', () => {
     const store = fixtureStore()
     const building = vi.spyOn(store.getState(), 'setBuildingType')

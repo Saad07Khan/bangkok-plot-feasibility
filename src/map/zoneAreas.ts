@@ -1,5 +1,6 @@
 import type { FeatureCollection, MultiPolygon } from 'geojson'
 import type { LayerSpecification } from 'maplibre-gl'
+import type { ZoneArea } from '../geometry/zone-membership'
 import areas from './zone-y10-areas.json'
 
 // ย.10 outlines from BMA's land-use plan layer (GI_Platform/BMAGI_Planing MapServer/1), fetched 2026-12-07.
@@ -11,6 +12,13 @@ export const ZONE_AREAS: FeatureCollection<MultiPolygon, { subzone: string }> = 
     geometry: { type: 'MultiPolygon', coordinates: feature.geometry.coordinates },
   })),
 }
+
+export const ZONE_LOOKUP: readonly ZoneArea[] = areas.features.map((feature) => ({
+  subzone: feature.properties.subzone,
+  polygons: feature.geometry.coordinates.map((polygon) =>
+    polygon.map((ring) => ring.map(([lng = Number.NaN, lat = Number.NaN]) => [lng, lat] as const)),
+  ),
+}))
 
 export const ZONE_SOURCE_ID = 'zone-y10'
 const ZONE_COLOUR = '#b45309'
