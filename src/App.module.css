@@ -93,10 +93,13 @@
   .workspace {
     grid-template-columns: var(--inputs-panel) minmax(0, 1fr) var(--checks-panel);
     grid-template-areas: 'inputs map checks';
+    padding-right: 0;
   }
 
   .checks {
     --checks-sticky-top: 0px;
+    border-right: 0;
+    border-radius: var(--radius-card) 0 0 var(--radius-card);
     position: sticky;
     top: calc(var(--space-8) + var(--margin));
     max-height: calc(100dvh - var(--space-8) - var(--margin) * 2);
