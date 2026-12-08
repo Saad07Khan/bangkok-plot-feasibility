@@ -1,8 +1,7 @@
 .list {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(calc(var(--space-8) * 3), 1fr);
-  overflow-x: auto;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--space-3);
   margin: 0;
   padding: 0;
