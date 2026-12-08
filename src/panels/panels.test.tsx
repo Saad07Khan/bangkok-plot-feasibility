@@ -27,7 +27,7 @@ describe('InputsPanel', () => {
     expect(screen.getByRole('radio', { name: 'Condo' }).getAttribute('checked')).not.toBeNull()
     expect(screen.getByRole('slider', { name: 'Road width' }).getAttribute('value')).toBe('12')
     expect(screen.getByText('Zone ย.10')).toBeTruthy()
-    expect(screen.getByText(/Assumed for this plot/)).toBeTruthy()
+    expect(screen.queryByText(/Assumed for this plot/)).toBeNull()
     expect(screen.getByText(/3.00 m/)).toBeTruthy()
   })
 

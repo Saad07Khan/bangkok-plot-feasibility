@@ -22,10 +22,8 @@ const buildingTypes: readonly { value: BuildingType; label: string }[] = [
   { value: 'house', label: 'House' },
 ]
 
-const ZONE_ASSUMED = 'Assumed for this plot. Confirm the zone before proceeding.'
-
-function zoneNote(zone: PlotZone | null): { text: string; warn: boolean } {
-  if (!zone) return { text: ZONE_ASSUMED, warn: false }
+function zoneNote(zone: PlotZone | null): { text: string; warn: boolean } | null {
+  if (!zone) return null
   if (zone.kind === 'inside')
     return { text: `Inside ${zone.subzone} on the BMA land-use plan.`, warn: false }
   if (zone.kind === 'partly')
@@ -109,7 +107,7 @@ export function InputsPanel({
         )}
         <div className={styles.stackSmall}>
           <p>Zone ย.10</p>
-          <p className={zone.warn ? styles.error : styles.note}>{zone.text}</p>
+          {zone && <p className={zone.warn ? styles.error : styles.note}>{zone.text}</p>}
           <p className={styles.note}>Floor height: 3.00 m, assumed.</p>
         </div>
       </div>
