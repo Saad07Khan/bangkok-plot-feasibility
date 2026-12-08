@@ -18,18 +18,8 @@ describe('ConceptsPanel', () => {
     expect(cards).toHaveLength(2)
     const [first] = cards
     if (!first) throw new Error('Missing card')
-    for (const text of [
-      'Plot A condo',
-      'Fits',
-      '8,512.00 m²',
-      '4.26',
-      '24.00 m',
-      '8',
-      '1,064.00 m²',
-    ])
-      expect(within(first).getByText(text)).toBeTruthy()
-    for (const label of ['GFA', 'FAR', 'Height', 'Floors', 'Footprint'])
-      expect(within(first).getByText(label)).toBeTruthy()
+    for (const text of ['Plot A condo', 'Fits']) expect(within(first).getByText(text)).toBeTruthy()
+    expect(within(first).queryByText('GFA')).toBeNull()
     expect(screen.queryByText(/No concept fits/)).toBeNull()
   })
 

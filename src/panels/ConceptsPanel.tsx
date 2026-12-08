@@ -5,7 +5,6 @@ import type { Design } from '../types/results'
 import { Card } from '../ui/Card'
 import { ConceptSwitcher, type ConceptOption } from '../ui/ConceptSwitcher'
 import { designFits } from './checkGroups'
-import { formatAreaM2, formatMetres, formatRatio, formatCount } from './format'
 import styles from './Panels.module.css'
 
 const toOption = (design: Design, buildingType: BuildingType): ConceptOption => ({
@@ -14,13 +13,6 @@ const toOption = (design: Design, buildingType: BuildingType): ConceptOption => 
   fits: designFits(design),
   note: designFits(design) ? null : design.note,
   picture: `/concepts/${buildingType}-${design.concept}.webp`,
-  stats: [
-    { label: 'GFA', value: formatAreaM2(design.metrics.gfaM2) },
-    { label: 'FAR', value: formatRatio(design.metrics.far) },
-    { label: 'Height', value: formatMetres(design.metrics.heightM) },
-    { label: 'Floors', value: formatCount(design.metrics.floorCount) },
-    { label: 'Footprint', value: formatAreaM2(design.metrics.footprintM2) },
-  ],
 })
 
 export function ConceptsPanel({ store = appStore }: { store?: AppStore }) {

@@ -7,7 +7,6 @@ export type ConceptOption = {
   fits: boolean
   note: string | null
   picture?: string
-  stats: readonly { label: string; value: string }[]
 }
 
 type Props = {
@@ -48,14 +47,6 @@ function ConceptCard({
           alt={`${option.name} concept picture`}
         />
       )}
-      <dl className={styles.stats}>
-        {option.stats.map((stat) => (
-          <div key={stat.label} className={styles.stat}>
-            <dt>{stat.label}</dt>
-            <dd>{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
       {option.note && <p className={styles.note}>{option.note}</p>}
     </li>
   )
