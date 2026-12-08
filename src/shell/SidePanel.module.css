@@ -1,4 +1,6 @@
 .panel {
+  --type-title-l: var(--type-title-m);
+  --type-body-l: var(--type-body-m);
   display: flex;
   flex-direction: column;
   min-width: 0;

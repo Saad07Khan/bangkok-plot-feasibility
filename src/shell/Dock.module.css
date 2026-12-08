@@ -1,4 +1,8 @@
 .dock {
+  --type-title-l: var(--type-title-m);
+  --type-body-l: var(--type-body-s);
+  --type-body-m: var(--type-body-s);
+  --type-label-l: var(--type-body-s);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -66,7 +70,7 @@
 
 @media (min-width: 1200px) {
   .columns {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr);
     align-items: start;
     max-height: var(--dock-max-height);
   }

@@ -1,5 +1,6 @@
 .app {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--navbar-height) auto;
   min-height: 100dvh;
 }
@@ -32,7 +33,10 @@
   }
 
   .workspace {
-    --dock-max-height: calc(100dvh - var(--navbar-height) - var(--map-min-height) - var(--target));
+    --dock-max-height: min(
+      40dvh,
+      calc(100dvh - var(--navbar-height) - var(--map-min-height) - var(--target))
+    );
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--checks-panel);
     min-height: 0;
