@@ -20,6 +20,7 @@ export function MapControls({ onMove }: { onMove(move: Move): void }) {
           key={move}
           type="button"
           className={styles.button}
+          data-move={move}
           aria-label={label}
           title={label}
           onClick={() => onMove(move)}

@@ -41,3 +41,10 @@
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
+
+@media (max-width: 599px) {
+  .button[data-move='zoomIn'],
+  .button[data-move='zoomOut'] {
+    display: none;
+  }
+}
