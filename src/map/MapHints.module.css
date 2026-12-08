@@ -34,19 +34,11 @@
   font-weight: 600;
 }
 
-.notes {
+.note {
   position: absolute;
   right: calc(var(--target) + var(--space-3) * 2);
   bottom: var(--space-7);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-1);
-  max-width: calc(var(--space-8) * 3.5);
-  pointer-events: none;
-}
-
-.note {
+  max-width: calc(var(--space-8) * 3);
   margin: 0;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-control);
@@ -54,7 +46,7 @@
   box-shadow: var(--shadow-card);
   font: var(--type-body-s);
   color: var(--color-muted);
-  text-align: right;
+  pointer-events: none;
 }
 
 @container map (max-width: 900px) {
@@ -62,14 +54,9 @@
     bottom: var(--space-7);
   }
 
-  .notes {
-    right: auto;
-    left: var(--space-3);
-    bottom: calc(var(--space-8) * 2);
-    align-items: flex-start;
-  }
-
   .note {
-    text-align: left;
+    top: calc(var(--space-8) * 2);
+    bottom: auto;
+    right: var(--space-3);
   }
 }
