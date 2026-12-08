@@ -74,6 +74,7 @@ describe('app store', () => {
       setbacks: true,
       labels: true,
       context: true,
+      zone: true,
     })
     const plot = store.getState().plot
     store.getState().setLayerVisible('envelope', false)

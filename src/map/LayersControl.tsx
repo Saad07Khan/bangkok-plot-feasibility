@@ -11,6 +11,7 @@ const LAYERS: readonly { id: LayerId; label: string }[] = [
   { id: 'roads', label: 'Road right of way' },
   { id: 'labels', label: 'Measurements' },
   { id: 'context', label: 'Surrounding buildings' },
+  { id: 'zone', label: 'Zone ย.10 (BMA)' },
 ]
 
 // Visibility only: hiding a layer never switches a rule or a check off.

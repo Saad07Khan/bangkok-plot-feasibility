@@ -127,6 +127,7 @@ export function createAppStore() {
       setbacks: true,
       labels: true,
       context: true,
+      zone: true,
     },
     result: null,
     lastOk: null,

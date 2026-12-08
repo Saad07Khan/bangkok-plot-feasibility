@@ -22,6 +22,7 @@ import {
   type ScreenProjector,
 } from './labels'
 import { geoJsonOverlay, type OverlayMap } from './overlay'
+import { ZONE_AREAS, ZONE_LAYERS, ZONE_SOURCE_ID } from './zoneAreas'
 import { EDGE_LAYERS, EDGE_SOURCE_ID, edgeFeatures, HOVER_LAYER_ID, hoverFilter } from './plotEdges'
 import {
   EMPTY_STRIPS,
@@ -40,6 +41,7 @@ export const PLOT_OVERLAY_LAYER_IDS = [
   ...SETBACK_LAYERS,
   ...CHECK_EVIDENCE_LAYERS,
   ...INVALID_PLOT_LAYERS,
+  ...ZONE_LAYERS,
 ].map((layer) => layer.id)
 
 type ViewEvent = 'moveend' | 'resize' | 'style.load'
@@ -65,7 +67,9 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
   const setbacks = geoJsonOverlay(map, SETBACK_SOURCE_ID, SETBACK_LAYERS, 'ground')
   const evidence = geoJsonOverlay(map, CHECK_EVIDENCE_SOURCE, CHECK_EVIDENCE_LAYERS, 'top')
   const invalid = geoJsonOverlay(map, INVALID_PLOT_SOURCE, INVALID_PLOT_LAYERS, 'top')
-  const overlays = [strips, setbacks, edges, labels, evidence, invalid]
+  const zone = geoJsonOverlay(map, ZONE_SOURCE_ID, ZONE_LAYERS, 'ground')
+  zone.setData(ZONE_AREAS)
+  const overlays = [zone, strips, setbacks, edges, labels, evidence, invalid]
   let hover: EdgeKey | null = null
   let requested: PlotInput | null = store.getState().plot
   let stripSource: StripSource | null = null
@@ -110,6 +114,7 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
   }
   const applyLayers = ({ layers }: AppState) => {
     setbacks.setVisible(layers.setbacks)
+    zone.setVisible(layers.zone)
     labels.setVisible(layers.labels)
     strips.setVisible(layers.roads)
     evidence.setVisible(layers.roads)
