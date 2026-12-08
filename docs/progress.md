@@ -250,3 +250,5 @@ Serves brief section 3, accurate visible rule effects and understandable checked
 - 2026-12-08, brief §3 zone input and real site: BMA ย.10 outlines for all 13 subzones are shown by default with a Layers toggle; zoning remains assumed, with no plot-in-zone check. All 581 tests pass with one worker after the known district timing failure passed alone; typecheck, lint, format and build pass with existing icon and bundle warnings. Browser access was unavailable, so visual verification remains for Saad; no deployment or push.
 
 - 2026-12-08, brief §3 zone input: the Inputs panel says whether the drawn plot is inside a ย.10 subzone, partly inside, or outside, from the bundled BMA outlines (`src/geometry/zone-membership.ts`). Outside or partly inside shows a warning; ย.10 rules are still applied. Unassessed card zone item unchanged.
+
+- 2026-12-08, brief §3 real site: samples load at fixed spots inside ย.10 subzones 4 and 7, road edge on a real OpenFreeMap street, camera turned so the road sits at the bottom (`src/state/sampleSites.ts`). Sample C's second (west) road has no real street behind it.
