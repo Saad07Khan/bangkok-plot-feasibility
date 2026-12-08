@@ -8,6 +8,7 @@ type Props = {
   tabs: readonly Tab[]
   active: string
   onChange: (id: string) => void
+  header?: ReactNode
 }
 
 const step: Readonly<Record<string, (index: number, count: number) => number>> = {
@@ -17,7 +18,7 @@ const step: Readonly<Record<string, (index: number, count: number) => number>> =
   End: (_index, count) => count - 1,
 }
 
-export function Tabs({ label, tabs, active, onChange }: Props) {
+export function Tabs({ label, tabs, active, onChange, header }: Props) {
   const base = useId()
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const onKeyDown = (event: KeyboardEvent, index: number) => {
@@ -53,6 +54,7 @@ export function Tabs({ label, tabs, active, onChange }: Props) {
           </button>
         ))}
       </div>
+      {header}
       {tabs.map((tab) => (
         <div
           key={tab.id}
