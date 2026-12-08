@@ -47,6 +47,7 @@ export function StatusPanel({ store = appStore }: { store?: AppStore }) {
   )
   const line = statusLine({ plot, result, engineError, design })
   const chips = design && line?.tone !== 'error' ? reviewChips(design, notEvaluated) : []
+  if (line?.tone === 'empty') return null
   return (
     <div ref={header} className={styles.statusRow} data-testid="status-row">
       {line && (

@@ -255,7 +255,7 @@ describe('StatusPanel', () => {
   it('shows nothing while updating, keeps the last result, and an empty state before drawing', () => {
     const store = createAppStore()
     render(<StatusPanel store={store} />)
-    expect(statusText()).toBe('Draw your plot on the map')
+    expect(screen.queryByTestId('status-row')).toBeNull()
     act(() => store.setState({ plot: { ring: [], roads: [] }, pending: true }))
     expect(screen.queryByText(/Updating/)).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
