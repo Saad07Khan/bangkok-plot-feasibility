@@ -104,6 +104,7 @@ function mountDrawing(map: ReturnType<typeof fakeMap>['map']) {
 beforeEach(() => {
   appStore.setState({
     plot: null,
+    overridesByConcept: {},
     pastPlots: [],
     futurePlots: [],
     historyRoadKey: null,
@@ -153,8 +154,10 @@ describe('drawing boundary', () => {
     const b = ring[1]
     if (!a || !b) throw new Error('Missing test edge')
     appStore.getState().setRoad(edgeKey(a, b), 12)
+    appStore.getState().setDesignOverride('low-rise', 'floorCount', 30)
     fake.features.push(polygon('replacement'))
     fake.finish?.('replacement', { mode: 'polygon', action: 'draw' })
+    expect(appStore.getState().overridesByConcept).toEqual({})
     expect(fake.removeFeatures).toHaveBeenCalledWith(['plot'])
     expect(appStore.getState().plot?.roads).toEqual([])
     expect(fake.setMode).toHaveBeenLastCalledWith('select')

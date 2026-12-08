@@ -137,22 +137,31 @@ export function createAppStore() {
     setPlot: (plot) =>
       set({
         plot,
+        overridesByConcept: plot && get().plot ? get().overridesByConcept : {},
         selectedCheckId: null,
         sampleId: samePlot(plot, get().plot) ? get().sampleId : null,
         selectedRoadKey: selectedRoad(plot, get().selectedRoadKey, get().plot),
       }),
 
-    commitPlot: (plot, before = get().plot, sampleId) => {
-      if (samePlot(before, plot)) {
-        if (sampleId !== undefined) set({ sampleId })
+    commitPlot: (plot, before, sampleId) => {
+      const previous = before === undefined ? get().plot : before
+      const overridesByConcept = before === undefined ? {} : get().overridesByConcept
+      if (samePlot(previous, plot)) {
+        if (before === undefined)
+          set({
+            overridesByConcept,
+            selectedCheckId: null,
+            sampleId: sampleId ?? get().sampleId,
+          })
         return
       }
       set({
         plot,
+        overridesByConcept,
         selectedCheckId: null,
         sampleId: sampleId ?? null,
         selectedRoadKey: selectedRoad(plot, get().selectedRoadKey, get().plot),
-        pastPlots: [...get().pastPlots, copyPlot(before)].slice(-PLOT_HISTORY_LIMIT),
+        pastPlots: [...get().pastPlots, copyPlot(previous)].slice(-PLOT_HISTORY_LIMIT),
         futurePlots: [],
         historyRoadKey: null,
       })
@@ -166,6 +175,7 @@ export function createAppStore() {
       const restored = copyPlot(pastPlots.at(-1) ?? null)
       set({
         plot: restored,
+        overridesByConcept: plot && restored ? get().overridesByConcept : {},
         selectedCheckId: null,
         sampleId: null,
         selectedRoadKey: selectedRoad(restored, get().selectedRoadKey, plot),
@@ -181,6 +191,7 @@ export function createAppStore() {
       const restored = copyPlot(futurePlots[0] ?? null)
       set({
         plot: restored,
+        overridesByConcept: plot && restored ? get().overridesByConcept : {},
         selectedCheckId: null,
         sampleId: null,
         selectedRoadKey: selectedRoad(restored, get().selectedRoadKey, plot),
@@ -207,7 +218,7 @@ export function createAppStore() {
       if (exists && get().historyRoadKey === key)
         set({ plot: next, futurePlots: [], sampleId: null, selectedCheckId: null })
       else {
-        get().commitPlot(next)
+        get().commitPlot(next, plot)
         if (exists) set({ historyRoadKey: key })
       }
     },
@@ -215,7 +226,7 @@ export function createAppStore() {
     removeRoad: (key) => {
       const { plot } = get()
       if (!plot) return
-      get().commitPlot({ ...plot, roads: plot.roads.filter((r) => r.key !== key) })
+      get().commitPlot({ ...plot, roads: plot.roads.filter((r) => r.key !== key) }, plot)
     },
 
     setBuildingType: (buildingType) => set({ buildingType, selectedCheckId: null }),
