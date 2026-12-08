@@ -48,6 +48,7 @@
   --ease: 160ms ease-out;
 
   --target: 32px;
+  --navbar-height: calc(var(--target) + var(--space-2));
 
   --type-display-s: 36px/44px var(--font);
   --type-headline-m: 28px/36px var(--font);

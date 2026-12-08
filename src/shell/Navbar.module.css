@@ -1,0 +1,29 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--navbar-height);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.navbar svg[data-logo] {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.title {
+  margin: 0;
+  font: var(--type-title-m);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
