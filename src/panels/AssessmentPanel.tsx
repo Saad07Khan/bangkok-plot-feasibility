@@ -17,13 +17,12 @@ type Props = {
   tab: AssessmentTab
   onTabChange(tab: AssessmentTab): void
   reveal?: InspectorReveal
-  onReveal(designId: string, checkId: string): void
 }
 
 const isTab = (id: string): id is AssessmentTab =>
   id === 'checks' || id === 'review' || id === 'rules' || id === 'help'
 
-export function AssessmentPanel({ store = appStore, tab, onTabChange, reveal, onReveal }: Props) {
+export function AssessmentPanel({ store = appStore, tab, onTabChange, reveal }: Props) {
   const design = useStore(store, selectSelectedDesign)
   const review = design ? countStatuses(design.checks).warn : 0
   return (
@@ -34,7 +33,7 @@ export function AssessmentPanel({ store = appStore, tab, onTabChange, reveal, on
         onChange={(id) => {
           if (isTab(id)) onTabChange(id)
         }}
-        header={<StatusPanel store={store} onReveal={onReveal} />}
+        header={<StatusPanel store={store} />}
         tabs={[
           { id: 'checks', label: 'Checks', content: <ChecksPanel store={store} reveal={reveal} /> },
           {

@@ -79,12 +79,7 @@ export function App() {
         </div>
         <div className={styles.panel}>
           <SidePanel id={PANEL_ID} open={layout.panelOpen} onToggle={layout.togglePanel}>
-            <AssessmentPanel
-              tab={layout.tab}
-              onTabChange={layout.setTab}
-              reveal={layout.reveal}
-              onReveal={layout.revealCheck}
-            />
+            <AssessmentPanel tab={layout.tab} onTabChange={layout.setTab} reveal={layout.reveal} />
           </SidePanel>
         </div>
       </main>

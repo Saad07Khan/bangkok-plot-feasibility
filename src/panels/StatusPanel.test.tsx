@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach } from 'vitest'
 import { StatusPanel } from './StatusPanel'
 import { fixtureDesign, fixtureStore } from './fixtureStore'
 
 afterEach(cleanup)
 
-it('names failures with the engine amount and requests the matching check', () => {
+it('shows only the counts, not each failure', () => {
   const design = fixtureDesign(0)
   const store = fixtureStore([
     {
@@ -23,11 +23,9 @@ it('names failures with the engine amount and requests the matching check', () =
       ),
     },
   ])
-  const onReveal = vi.fn()
-  render(<StatusPanel store={store} onReveal={onReveal} />)
-  fireEvent.click(screen.getByRole('button', { name: /Floor area ratio.*220.00 m² over/ }))
-  expect(onReveal).toHaveBeenCalledWith(design.id, 'far')
-  expect(store.getState().selectedCheckId).toBe('far')
+  render(<StatusPanel store={store} />)
+  expect(screen.getByText(/calculated check/)).toBeTruthy()
+  expect(screen.queryByText(/220.00 m² over/)).toBeNull()
 })
 
 it('keeps invalid and stale-result messages ahead of failure links', () => {

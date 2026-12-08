@@ -16,13 +16,7 @@ function Line({ line }: { line: StatusLine }) {
   return <StatusChip status={line.tone} label={line.text} />
 }
 
-export function StatusPanel({
-  store = appStore,
-  onReveal,
-}: {
-  store?: AppStore
-  onReveal?: (designId: string, checkId: string) => void
-}) {
+export function StatusPanel({ store = appStore }: { store?: AppStore }) {
   const header = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const element = header.current
@@ -43,9 +37,6 @@ export function StatusPanel({
       panel.style.removeProperty('--checks-status-height')
     }
   }, [])
-  const selectCheck = useStore(store, (state) => state.selectCheck)
-  const pending = useStore(store, (state) => state.pending)
-  const current = useStore(store, (state) => state.result?.kind === 'ok' && !state.engineError)
   const plot = useStore(store, (state) => state.plot)
   const result = useStore(store, (state) => state.result)
   const engineError = useStore(store, (state) => state.engineError)
@@ -65,26 +56,6 @@ export function StatusPanel({
             <StatusChip key={chip.status} status={chip.status} label={chip.text} />
           ))}
         </div>
-      )}
-      {line?.tone === 'fail' && design && (
-        <ul className={styles.failures} aria-label="Calculated failures" tabIndex={0}>
-          {design.checks
-            .filter((check) => check.status === 'fail' && !check.notApplicableReason)
-            .map((check) => (
-              <li key={check.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!pending && current) selectCheck(check.id)
-                    onReveal?.(design.id, check.id)
-                  }}
-                >
-                  {check.label}
-                  {check.failureSummary ? ` · ${check.failureSummary}` : ''}
-                </button>
-              </li>
-            ))}
-        </ul>
       )}
     </div>
   )
