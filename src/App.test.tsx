@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 
@@ -50,5 +50,13 @@ describe('App', () => {
     expect(view.props?.drawError).toContain('cross')
     act(() => view.props?.onValidation(null))
     expect(view.props?.drawError).toBeNull()
+  })
+
+  it('opens the how to use tab from the navbar', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'How to use' }))
+    expect(screen.getByRole('tab', { name: 'How to use' }).getAttribute('aria-selected')).toBe(
+      'true',
+    )
   })
 })

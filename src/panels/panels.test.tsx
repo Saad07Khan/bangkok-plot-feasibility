@@ -290,8 +290,8 @@ it('lays out the map and store-backed panels without em dashes', () => {
   appStore.setState({ plot, result, selectedDesignId })
   const { container } = render(<App />)
   expect(screen.getByTestId('map-area')).toBeTruthy()
-  expect(screen.getByRole('complementary', { name: 'Plot inputs' })).toBeTruthy()
-  expect(screen.getByRole('complementary', { name: 'Plot checks' })).toBeTruthy()
+  expect(screen.getByRole('region', { name: 'Plot and building' })).toBeTruthy()
+  expect(screen.getByRole('complementary', { name: 'Regulatory assessment' })).toBeTruthy()
   expect(container.textContent).not.toContain('—')
   fireEvent.click(screen.getByRole('radio', { name: 'House' }))
   expect(appStore.getState().buildingType).toBe('house')
@@ -307,23 +307,22 @@ const expectInOrder = (container: HTMLElement, order: HTMLElement[]) => {
   }
 }
 
-it('puts inputs left of the map and checks right of it', () => {
+it('puts the dock under the map and the assessment panel after them', () => {
   const { plot, result, selectedDesignId } = fixtureStore().getState()
   appStore.setState({ plot, result, selectedDesignId })
   render(<App />)
-  const inputs = screen.getByRole('complementary', { name: 'Plot inputs' })
-  const checks = screen.getByRole('complementary', { name: 'Plot checks' })
-  expectInOrder(document.body, [inputs, screen.getByTestId('map-area'), checks])
-  expectInOrder(inputs, [
-    screen.getByRole('heading', { name: 'How to use' }),
+  const dock = screen.getByRole('region', { name: 'Plot and building' })
+  const panel = screen.getByRole('complementary', { name: 'Regulatory assessment' })
+  expectInOrder(document.body, [screen.getByTestId('map-area'), dock, panel])
+  expectInOrder(dock, [
     screen.getByRole('heading', { name: 'Inputs' }),
     screen.getByRole('heading', { name: 'Concepts' }),
+    screen.getByRole('heading', { name: 'Adjust building' }),
     screen.getByRole('heading', { name: 'Plot A condo' }),
   ])
-  expectInOrder(checks, [
+  expectInOrder(panel, [
+    screen.getByRole('tablist', { name: 'Regulatory assessment' }),
     screen.getByTestId('status-row'),
     screen.getByRole('heading', { name: 'Checks' }),
-    screen.getByRole('button', { name: /Not evaluated/ }),
-    screen.getByRole('heading', { name: 'Rules' }),
   ])
 })

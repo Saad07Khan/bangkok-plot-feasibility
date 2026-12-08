@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { roadLetter } from '../types/roadLabel'
 import { useStore } from 'zustand'
 import { plotZone, type PlotZone } from '../geometry/zone-membership'
@@ -39,7 +39,13 @@ function zoneNote(zone: PlotZone | null): { text: string; warn: boolean } {
   }
 }
 
-export function InputsPanel({ store = appStore }: { store?: AppStore }) {
+export function InputsPanel({
+  store = appStore,
+  sample,
+}: {
+  store?: AppStore
+  sample?: ReactNode
+}) {
   const plot = useStore(store, (state) => state.plot)
   const buildingType = useStore(store, (state) => state.buildingType)
   const setBuildingType = useStore(store, (state) => state.setBuildingType)
@@ -60,6 +66,7 @@ export function InputsPanel({ store = appStore }: { store?: AppStore }) {
   return (
     <Card title="Inputs">
       <div className={styles.stack}>
+        {sample}
         <SegmentedControl
           label="Building type"
           options={buildingTypes}

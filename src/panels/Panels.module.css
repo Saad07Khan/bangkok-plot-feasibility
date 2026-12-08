@@ -118,3 +118,17 @@
 .statusRow > [data-status] {
   white-space: normal;
 }
+
+.assessment {
+  --checks-sticky-top: calc(var(--target) + 1px);
+  display: flex;
+  flex-direction: column;
+}
+
+.placeholder {
+  grid-column: span 3;
+  align-self: center;
+  margin: 0;
+  font: var(--type-body-m);
+  color: var(--color-muted);
+}
