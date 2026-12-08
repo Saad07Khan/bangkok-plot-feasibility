@@ -221,3 +221,8 @@
   width: 18px;
   height: 18px;
 }
+
+.source {
+  display: block;
+  padding-block: var(--space-2) var(--space-1);
+}

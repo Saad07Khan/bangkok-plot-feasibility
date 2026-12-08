@@ -21,6 +21,8 @@ export type CheckItem = {
   info?: ReactNode
   facts?: readonly CheckFact[]
   link?: { label: string; url: string }
+  // Shown on the row itself, without expanding.
+  source?: { label: string; url: string }
   note?: string
 }
 
@@ -119,6 +121,16 @@ function CheckRow({
         </span>
       )}
       {item.detail && <span className={styles.detail}>{item.detail}</span>}
+      {item.source && (
+        <a
+          className={`${styles.link} ${styles.source}`}
+          href={item.source.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {item.source.label}
+        </a>
+      )}
     </>
   )
   return (

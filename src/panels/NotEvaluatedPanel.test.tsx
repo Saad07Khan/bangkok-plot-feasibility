@@ -17,7 +17,6 @@ describe('NotEvaluatedPanel', () => {
       const row = screen.getByText(item.label).closest('li')
       if (!row) throw new Error('Missing row')
       expect(within(row).getByText(item.reason)).toBeTruthy()
-      fireEvent.click(within(row).getByRole('button', { name: new RegExp(item.label) }))
       expect(within(row).getByText('Not evaluated')).toBeTruthy()
       const link = within(row).getByRole('link')
       expect(link.getAttribute('href')).toBe(item.source.url)

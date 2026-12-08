@@ -25,7 +25,7 @@ export function NotEvaluatedPanel({ store = appStore }: { store?: AppStore }) {
             label: item.label,
             status: 'not-evaluated',
             detail: item.reason,
-            link: sourceLink(item.source),
+            source: sourceLink(item.source),
           }))}
         />
       </Collapsible>
