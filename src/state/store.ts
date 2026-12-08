@@ -274,3 +274,16 @@ export function selectSelectedDesign(state: AppState): Design | null {
 }
 
 export const appStore = createAppStore()
+
+export function selectedHighlightId(
+  result: EngineOk,
+  design: Design | undefined,
+  selectedId: string | null,
+): string | null {
+  if (!design || !selectedId) return null
+  const check = design.checks.find((check) => check.id === selectedId)
+  return check?.status === 'fail' &&
+    result.meshes.checkHighlights?.[result.designs.indexOf(design)]?.[selectedId]
+    ? selectedId
+    : null
+}

@@ -65,7 +65,7 @@ it('targets actual failed roads by default and isolates the selected check', () 
     features.some((feature) => feature.properties.text === 'Entered 4.50 m | Required 10.00 m'),
   ).toBe(true)
   store.getState().selectCheck('unrelated')
-  expect(roadEvidence(store.getState(), plot, result).features).toEqual([])
+  expect(roadEvidence(store.getState(), plot, result).features).toEqual(features)
   store.getState().selectCheck(check.id)
   expect(roadEvidence(store.getState(), plot, result).features.length).toBeGreaterThan(0)
   store.getState().removeRoad(key)
@@ -124,4 +124,46 @@ it('drops map evidence on type changes and respects the road-layer switch', () =
   store.getState().undoPlot()
   expect(data()).not.toContain('Entered 4.50 m')
   overlays.detach()
+})
+
+it.each([
+  { status: 'pass', highlight: true, narrowed: false },
+  { status: 'warn', highlight: true, narrowed: false },
+  { status: 'info', highlight: true, narrowed: false },
+  { status: 'fail', highlight: false, narrowed: false },
+  { status: 'fail', highlight: true, narrowed: true },
+] as const)(
+  'narrows road evidence only for a failed check with a highlight ($status, $highlight)',
+  ({ status, highlight, narrowed }) => {
+    const { store, plot, result, check } = setup()
+    const next = {
+      ...result,
+      meshes: {
+        ...result.meshes,
+        checkHighlights: highlight
+          ? [{ selected: { design: result.meshes.envelope, outside: result.meshes.envelope } }]
+          : [],
+      },
+      designs: result.designs.map((design) => ({
+        ...design,
+        checks: [...design.checks, { ...check, id: 'selected', status, visual: undefined }],
+      })),
+    }
+    store.setState({ result: next, selectedCheckId: 'selected' })
+    const features = roadEvidence(store.getState(), plot, next).features
+    expect(features.length > 0).toBe(!narrowed)
+  },
+)
+
+it('shows no road evidence when every check passes', () => {
+  const { store, plot, result } = setup()
+  const next = {
+    ...result,
+    designs: result.designs.map((design) => ({
+      ...design,
+      checks: design.checks.map((check) => ({ ...check, status: 'pass' as const })),
+    })),
+  }
+  store.setState({ result: next })
+  expect(roadEvidence(store.getState(), plot, next).features).toEqual([])
 })

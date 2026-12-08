@@ -1,5 +1,5 @@
 import { Camera, Matrix4, Scene } from 'three'
-import type { AppState } from '../state/store'
+import { selectedHighlightId, type AppState } from '../state/store'
 import type { LngLat } from '../types/geometry'
 import type { MeshBuffers } from '../types/results'
 import type { LayerVisibility } from '../types/view'
@@ -34,18 +34,19 @@ function selectedBuffers(input: SceneInput): { design: MeshBuffers; outside: Mes
   if (input.result?.kind !== 'ok') return { design: EMPTY_BUFFERS, outside: EMPTY_BUFFERS }
   const index = input.result.designs.findIndex((d) => d.id === input.selectedDesignId)
   const meshes = input.result.meshes
-  if (input.pending || input.selectedCheckId !== null) {
-    const highlight =
-      !input.pending && input.selectedCheckId
-        ? meshes.checkHighlights?.[index]?.[input.selectedCheckId]
-        : undefined
-    return (
-      highlight ?? {
-        design: meshes.unmarked?.[index] ?? meshes.designs[index] ?? EMPTY_BUFFERS,
-        outside: EMPTY_BUFFERS,
-      }
-    )
+  if (input.pending) {
+    return {
+      design: meshes.unmarked?.[index] ?? meshes.designs[index] ?? EMPTY_BUFFERS,
+      outside: EMPTY_BUFFERS,
+    }
   }
+  const selected = selectedHighlightId(
+    input.result,
+    input.result.designs[index],
+    input.selectedCheckId,
+  )
+  const highlight = selected ? meshes.checkHighlights?.[index]?.[selected] : undefined
+  if (highlight) return highlight
   return {
     design: meshes.designs[index] ?? EMPTY_BUFFERS,
     outside: meshes.outside[index] ?? EMPTY_BUFFERS,

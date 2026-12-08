@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import type { CustomLayerInterface } from 'maplibre-gl'
 import { BufferGeometry, LineSegments, Material, Matrix4, Mesh, type Object3D } from 'three'
+import { fixtureResult } from '../panels/fixtureResult'
 import { createAppStore } from '../state/store'
 import { createRenderLayer } from './layer'
 import { writeOriginMatrix } from './origin'
@@ -206,6 +207,14 @@ describe('createRenderLayer', () => {
     const result = okResult()
     pushResult(store, {
       ...result,
+      designs: result.designs.map((design) => ({
+        ...design,
+        checks: ['far', 'osr'].map((id) => {
+          const check = fixtureResult.designs[0]?.checks[0]
+          if (!check) throw new Error('Missing check')
+          return { ...check, id, status: 'fail' as const }
+        }),
+      })),
       meshes: {
         ...result.meshes,
         unmarked: [triangleBuffers(3)],
@@ -234,7 +243,7 @@ describe('createRenderLayer', () => {
     store.getState().selectCheck('osr')
     expect(outside.geometry.drawRange.count).toBe(0)
     store.getState().selectCheck('fire-road')
-    expect(outside.geometry.drawRange.count).toBe(0)
+    expect(outside.geometry.getAttribute('position').getZ(0)).toBe(10)
     store.getState().selectCheck(null)
     expect(outside.geometry.getAttribute('position').getZ(0)).toBe(10)
     store.getState().beginRequest()

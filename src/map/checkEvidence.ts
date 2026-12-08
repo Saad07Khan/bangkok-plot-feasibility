@@ -1,6 +1,6 @@
 import type { FeatureCollection, Geometry } from 'geojson'
 import type { LayerSpecification } from 'maplibre-gl'
-import type { AppState } from '../state/store'
+import { selectedHighlightId, type AppState } from '../state/store'
 import type { EngineOk } from '../types/engine'
 import type { PlotInput } from '../types/plot'
 import { ringEdges } from './edges'
@@ -27,10 +27,10 @@ export function roadEvidence(
   )
     return EMPTY_EVIDENCE
   const design = result.designs.find((design) => design.id === state.selectedDesignId)
+  const selected = selectedHighlightId(result, design, state.selectedCheckId)
   const checks =
     design?.checks.filter(
-      (check) =>
-        check.status === 'fail' && (!state.selectedCheckId || check.id === state.selectedCheckId),
+      (check) => check.status === 'fail' && (!selected || check.id === selected),
     ) ?? []
   const targets = checks.flatMap((check) =>
     check.visual?.kind === 'roads' ? check.visual.roads : [],
