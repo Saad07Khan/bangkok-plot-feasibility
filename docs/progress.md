@@ -252,3 +252,5 @@ Serves brief section 3, accurate visible rule effects and understandable checked
 - 2026-12-08, brief §3 zone input: the Inputs panel says whether the drawn plot is inside a ย.10 subzone, partly inside, or outside, from the bundled BMA outlines (`src/geometry/zone-membership.ts`). Outside or partly inside shows a warning; ย.10 rules are still applied. Unassessed card zone item unchanged.
 
 - 2026-12-08, brief §3 real site: samples load at fixed spots inside ย.10 subzones 4 and 7, road edge on a real OpenFreeMap street, camera turned so the road sits at the bottom (`src/state/sampleSites.ts`). Sample C's second (west) road has no real street behind it.
+
+- 2026-12-08, bugs from the 7-item list: selecting a passing check keeps the combined red (3D and map), slider moves keep the selected check, overrides clear on a new sample, drawn plot or delete and are keyed by building type and concept, and "Reset design" sits in the sliders header, disabled with nothing to reset.
