@@ -6,7 +6,7 @@ import type { InspectorReveal } from '../panels/ChecksPanel'
 export function useWorkspaceLayout(store: AppStore = appStore) {
   const [dockOpen, setDockOpen] = useState(true)
   const [panelOpen, setPanelOpen] = useState(true)
-  const [tab, setTab] = useState<AssessmentTab>('help')
+  const [tab, setTab] = useState<AssessmentTab>(() => (store.getState().plot ? 'checks' : 'help'))
   const [reveal, setReveal] = useState<InspectorReveal>()
   useEffect(
     () =>
