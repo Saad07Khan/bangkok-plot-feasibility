@@ -121,7 +121,7 @@ describe('engine bridge', () => {
   })
 })
 
-it('never flashes a stale response during rapid controls and a building type switch', async () => {
+it('keeps type overrides separate during queued controls and restores them on switching back', async () => {
   const store = createAppStore()
   const engine = fakeEngine()
   store.getState().selectDesign('low-rise')
@@ -136,7 +136,23 @@ it('never flashes a stale response during rapid controls and a building type swi
   expect(engine.calls.at(-1)?.request).toMatchObject({
     buildingType: 'house',
     selectedDesignId: 'low-rise',
+    overrides: undefined,
+  })
+  store.getState().setDesignOverride('low-rise', 'floorCount', 2)
+  store.getState().setBuildingType('condo')
+  engine.calls.at(-1)?.resolve()
+  await settle()
+  expect(store.getState().result).toBeNull()
+  expect(engine.calls.at(-1)?.request).toMatchObject({
+    buildingType: 'condo',
     overrides: { floorCount: 30 },
+  })
+  engine.calls.at(-1)?.resolve()
+  await settle()
+  store.getState().setBuildingType('house')
+  expect(engine.calls.at(-1)?.request).toMatchObject({
+    buildingType: 'house',
+    overrides: { floorCount: 2 },
   })
   engine.calls.at(-1)?.resolve()
   await settle()

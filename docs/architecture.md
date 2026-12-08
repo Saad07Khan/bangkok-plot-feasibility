@@ -12,7 +12,7 @@ UI (React) ──writes inputs──▶ store ◀──subscribe── engine br
 ## Data flow
 
 1. User draws/edits the plot (terra-draw) or changes road width, edge types, building type.
-2. Inputs go into the store. Design overrides persist per concept id for the current plot, independently of plot history; loading a sample, drawing a replacement or deleting the plot clears them.
+2. Inputs go into the store. Design overrides persist per building type and concept id for the current plot, independently of plot history; loading a sample, drawing a replacement or deleting the plot clears them.
 3. The engine bridge sends inputs plus the selected concept id and its overrides to the worker; one request runs at a time and responses are dropped whenever a newer input is queued.
 4. Worker returns envelope floors, designs, metrics and checks as plain data plus transferable vertex buffers.
 5. Store holds results; UI panels re-render via selectors; the render layer updates meshes in place.
@@ -107,7 +107,7 @@ Planned, not built: `src/render/animate.ts` (floor-stack and footprint tweens on
 
 ## Design controls
 
-`EngineRequest.overrides` has optional `floorCount`, `floorHeightM`, `footprintInsetM` and `coverage` fields. It applies only to `selectedDesignId`; omitted fields use that concept's generated baseline. `Design.generated` supplies the four baseline control values independently of edited metrics. Reset removes that concept's saved overrides. Current-plot and building-type edits preserve overrides; replacement and deletion clear them. Plot Undo/Redo stores only plot rings and roads, so undoing a deletion restores generated defaults.
+`EngineRequest.overrides` has optional `floorCount`, `floorHeightM`, `footprintInsetM` and `coverage` fields. It applies only to `selectedDesignId`; omitted fields use that concept's generated baseline. `Design.generated` supplies the four baseline control values independently of edited metrics. Reset removes that concept's saved overrides for the current building type. Switching types restores each type's own saved adjustments. Current-plot and building-type edits preserve overrides; replacement and deletion clear them. Plot Undo/Redo stores only plot rings and roads, so undoing a deletion restores generated defaults.
 
 The worker builds attempted floors without the generated FAR, OSR or road-height caps, then classifies and checks their actual geometry. Footprint inset is additional to required setbacks, and coverage is an upper bound on covered land. If no floor or only some requested floors fit the inset and setbacks, a note and failing design-fit check explain the shortfall. Class resolution is bounded and reports an unsettled class.
 

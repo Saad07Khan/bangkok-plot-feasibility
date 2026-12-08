@@ -84,6 +84,10 @@ function selectedRoad(plot: PlotInput | null, key: EdgeKey | null, previous?: Pl
   return plot?.roads[0]?.key ?? null
 }
 
+function designOverrideKey(buildingType: BuildingType, id: string): string {
+  return `${buildingType}:${id}`
+}
+
 export function createAppStore() {
   return createStore<AppState>()((set, get) => ({
     overridesByConcept: {},
@@ -96,16 +100,17 @@ export function createAppStore() {
         (field === 'coverage' && value > 1)
       )
         return
+      const key = designOverrideKey(get().buildingType, id)
       set({
         overridesByConcept: {
           ...get().overridesByConcept,
-          [id]: { ...get().overridesByConcept[id], [field]: value },
+          [key]: { ...get().overridesByConcept[key], [field]: value },
         },
       })
     },
     resetDesign: (id) => {
       const overridesByConcept = { ...get().overridesByConcept }
-      delete overridesByConcept[id]
+      delete overridesByConcept[designOverrideKey(get().buildingType, id)]
       set({ overridesByConcept, selectedCheckId: null })
     },
     sampleId: null,
@@ -303,4 +308,11 @@ export function selectedHighlightId(
     result.meshes.checkHighlights?.[result.designs.indexOf(design)]?.[selectedId]
     ? selectedId
     : null
+}
+
+export function selectDesignOverrides(
+  state: AppState,
+  id: string | null,
+): DesignOverrides | undefined {
+  return id ? state.overridesByConcept[designOverrideKey(state.buildingType, id)] : undefined
 }

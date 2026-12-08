@@ -11,7 +11,12 @@ import {
   EMPTY_EVIDENCE,
 } from './checkEvidence'
 import { EMPTY_SETBACKS, SETBACK_LAYERS, SETBACK_SOURCE_ID, setbackFeatures } from './setbacks'
-import { selectSelectedDesign, type AppState, type AppStore } from '../state/store'
+import {
+  selectDesignOverrides,
+  selectSelectedDesign,
+  type AppState,
+  type AppStore,
+} from '../state/store'
 import type { EngineOk } from '../types/engine'
 import type { EdgeKey, PlotInput } from '../types/plot'
 import {
@@ -74,7 +79,12 @@ export function attachPlotOverlays(map: PlotOverlayMap, store: AppStore): PlotOv
   let requested: PlotInput | null = store.getState().plot
   let stripSource: StripSource | null = null
   const signature = (state: AppState) =>
-    JSON.stringify([state.plot, state.buildingType, state.overridesByConcept])
+    JSON.stringify([
+      state.plot,
+      state.buildingType,
+      state.selectedDesignId,
+      selectDesignOverrides(state, state.selectedDesignId),
+    ])
   let requestedSignature = signature(store.getState())
   let evidenceSignature = requestedSignature
   const refreshEvidence = (state: AppState) => {

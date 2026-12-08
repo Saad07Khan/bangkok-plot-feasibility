@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
+import { selectDesignOverrides } from '../state/store'
 import { DesignPanel } from './DesignPanel'
+import { fixtureResult } from './fixtureResult'
 import { fixtureStore } from './fixtureStore'
 
 afterEach(cleanup)
@@ -12,7 +14,7 @@ it('prefills generated controls, keeps units and per-concept edits, and resets',
   expect(screen.getByRole('slider', { name: 'Floor height' }).getAttribute('value')).toBe('3')
   expect(screen.getByRole('slider', { name: 'Coverage' }).getAttribute('value')).toBe('53.2')
   fireEvent.change(screen.getByRole('slider', { name: 'Floors' }), { target: { value: '50' } })
-  expect(store.getState().overridesByConcept['plot-a-condo']).toEqual({ floorCount: 50 })
+  expect(selectDesignOverrides(store.getState(), 'plot-a-condo')).toEqual({ floorCount: 50 })
   act(() => store.getState().selectDesign('plot-a-low-rise'))
   expect(screen.getByRole('slider', { name: 'Floors' }).getAttribute('value')).toBe('7')
   act(() => store.getState().selectDesign('plot-a-condo'))
@@ -31,7 +33,7 @@ it('writes each control in engine units without waiting for a result', () => {
     target: { value: '10' },
   })
   fireEvent.change(screen.getByRole('slider', { name: 'Coverage' }), { target: { value: '60' } })
-  expect(store.getState().overridesByConcept['plot-a-condo']).toEqual({
+  expect(selectDesignOverrides(store.getState(), 'plot-a-condo')).toEqual({
     floorHeightM: 4.5,
     footprintInsetM: 10,
     coverage: 0.6,
@@ -45,4 +47,30 @@ it('writes each control in engine units without waiting for a result', () => {
   expect(
     Number(screen.getByRole('slider', { name: 'Footprint inset' }).getAttribute('max')),
   ).toBeGreaterThan(Math.sqrt(2000))
+})
+
+it('shows house defaults for a shared concept id and restores condo adjustments on switching back', () => {
+  const store = fixtureStore()
+  render(<DesignPanel store={store} />)
+  fireEvent.change(screen.getByRole('slider', { name: 'Floors' }), { target: { value: '50' } })
+  act(() => {
+    store.getState().setBuildingType('house')
+    store.setState({
+      result: {
+        ...fixtureResult,
+        designs: fixtureResult.designs.map((design) => ({
+          ...design,
+          floors: design.floors.slice(0, 2),
+          metrics: { ...design.metrics, floorCount: 2 },
+        })),
+      },
+    })
+  })
+  expect(screen.getByRole('slider', { name: 'Floors' }).getAttribute('value')).toBe('2')
+  fireEvent.change(screen.getByRole('slider', { name: 'Floors' }), { target: { value: '3' } })
+  act(() => {
+    store.getState().setBuildingType('condo')
+    store.setState({ result: fixtureResult })
+  })
+  expect(screen.getByRole('slider', { name: 'Floors' }).getAttribute('value')).toBe('50')
 })

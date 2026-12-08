@@ -1,4 +1,4 @@
-import type { AppState, AppStore } from '../state/store'
+import { selectDesignOverrides, type AppState, type AppStore } from '../state/store'
 import type { EngineApi } from '../types/engine'
 
 const ENGINE_FAILED = 'The engine stopped on this plot. Edit the plot to try again.'
@@ -17,7 +17,8 @@ export function startEngineBridge(store: AppStore, api: Pick<EngineApi, 'run'>):
 
   const send = () => {
     dirty = false
-    const { plot, buildingType, selectedDesignId, overridesByConcept } = store.getState()
+    const state = store.getState()
+    const { plot, buildingType, selectedDesignId } = state
     if (!plot) {
       store.getState().clearResult()
       return
@@ -30,7 +31,7 @@ export function startEngineBridge(store: AppStore, api: Pick<EngineApi, 'run'>):
         plot,
         buildingType,
         ...(selectedDesignId
-          ? { selectedDesignId, overrides: overridesByConcept[selectedDesignId] }
+          ? { selectedDesignId, overrides: selectDesignOverrides(state, selectedDesignId) }
           : {}),
       })
       .then((result) => {

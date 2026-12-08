@@ -1,5 +1,5 @@
 import { useStore } from 'zustand'
-import type { AppStore } from '../state/store'
+import { selectDesignOverrides, type AppStore } from '../state/store'
 import type { Design } from '../types/results'
 import type { DesignOverrides } from '../types/engine'
 import { Slider } from '../ui/Slider'
@@ -14,7 +14,7 @@ const CONTROL_RANGES = {
 }
 
 export function DesignControls({ store, design }: { store: AppStore; design: Design }) {
-  const overrides = useStore(store, (state) => state.overridesByConcept[design.id])
+  const overrides = useStore(store, (state) => selectDesignOverrides(state, design.id))
   const generated = design.generated ?? {
     floorCount: design.metrics.floorCount,
     floorHeightM: design.floors[0]?.heightM ?? 3,

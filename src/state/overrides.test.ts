@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { createAppStore } from './store'
+import { createAppStore, selectDesignOverrides } from './store'
 import { plotFixtures } from '../fixtures/plots'
 import { loadSample } from './samples'
 import { fixtureInput } from '../geometry/test-plots'
@@ -17,12 +17,13 @@ it('keeps overrides per concept through roads, type switches and history; reset 
   s.setRoad(road.key, 8)
   s.undoPlot()
   s.redoPlot()
-  expect(store.getState().overridesByConcept).toEqual({
-    'low-rise': { floorCount: 80 },
-    tower: { coverage: 0 },
-  })
+  expect(selectDesignOverrides(store.getState(), 'low-rise')).toBeUndefined()
+  s.setBuildingType('condo')
+  expect(selectDesignOverrides(store.getState(), 'low-rise')).toEqual({ floorCount: 80 })
+  expect(selectDesignOverrides(store.getState(), 'tower')).toEqual({ coverage: 0 })
   s.resetDesign('low-rise')
-  expect(store.getState().overridesByConcept).toEqual({ tower: { coverage: 0 } })
+  expect(selectDesignOverrides(store.getState(), 'low-rise')).toBeUndefined()
+  expect(selectDesignOverrides(store.getState(), 'tower')).toEqual({ coverage: 0 })
 })
 
 it.each(['sample', 'same-sample', 'draw', 'delete-undo'] as const)(
@@ -35,6 +36,9 @@ it.each(['sample', 'same-sample', 'draw', 'delete-undo'] as const)(
     const original = store.getState().plot
     store.getState().setDesignOverride('low-rise', 'floorCount', 30)
     store.getState().setDesignOverride('tower', 'coverage', 0.9)
+    store.getState().setBuildingType('house')
+    store.getState().setDesignOverride('low-rise', 'floorCount', 2)
+    store.getState().setDesignOverride('tower', 'footprintInsetM', 4)
     store.getState().selectCheck('far')
     if (replacement === 'sample') loadSample(store, sample, [100.7, 13.9])
     else if (replacement === 'same-sample') loadSample(store, sample, [100.6, 13.8])

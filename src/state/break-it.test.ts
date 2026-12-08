@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { createAppStore } from './store'
+import { createAppStore, selectDesignOverrides } from './store'
 import { edgeKey, preparePlot } from '../geometry/plot'
 import { fixtureInput } from '../geometry/test-plots'
 import { rematchRoads } from '../map/edges'
@@ -56,13 +56,14 @@ it('reruns saved overrides through road and type edits, concept switching and re
   store.getState().setDesignOverride('low-rise', 'floorCount', 50)
   store.getState().setDesignOverride('tower', 'floorCount', 1)
   const stop = startEngineBridge(store, { run: async (request) => run(request) })
-  const updated = async (id: string, count: number) => {
+  const updated = async (id: string, count?: number) => {
     await vi.waitFor(() => {
       expect(store.getState().pending).toBe(false)
       const result = store.getState().result
       expect(result?.kind).toBe('ok')
       if (result?.kind !== 'ok') throw new Error('Expected result')
-      expect(result.designs.find((d) => d.id === id)?.metrics.floorCount).toBe(count)
+      const design = result.designs.find((design) => design.id === id)
+      expect(design?.metrics.floorCount).toBe(count ?? design?.generated?.floorCount)
     })
   }
   try {
@@ -72,11 +73,15 @@ it('reruns saved overrides through road and type edits, concept switching and re
     store.getState().setRoad(road.key, 8)
     await updated('low-rise', 50)
     store.getState().setBuildingType('house')
-    await updated('low-rise', 50)
+    await updated('low-rise')
+    store.getState().setDesignOverride('low-rise', 'floorCount', 4)
+    await updated('low-rise', 4)
     store.getState().selectDesign('tower')
+    await updated('tower')
+    store.getState().setDesignOverride('tower', 'floorCount', 1)
     await updated('tower', 1)
     store.getState().selectDesign('low-rise')
-    await updated('low-rise', 50)
+    await updated('low-rise', 4)
     store.getState().resetDesign('low-rise')
     await vi.waitFor(() => {
       expect(store.getState().pending).toBe(false)
@@ -84,7 +89,11 @@ it('reruns saved overrides through road and type edits, concept switching and re
       if (result?.kind !== 'ok') throw new Error('Expected result')
       expect(result.designs[0]?.metrics.floorCount).toBe(result.designs[0]?.generated?.floorCount)
     })
-    expect(store.getState().overridesByConcept).toEqual({ tower: { floorCount: 1 } })
+    expect(selectDesignOverrides(store.getState(), 'low-rise')).toBeUndefined()
+    expect(selectDesignOverrides(store.getState(), 'tower')).toEqual({ floorCount: 1 })
+    store.getState().setBuildingType('condo')
+    expect(selectDesignOverrides(store.getState(), 'low-rise')).toEqual({ floorCount: 50 })
+    await updated('low-rise', 50)
   } finally {
     stop()
   }
