@@ -81,6 +81,6 @@
 .picture {
   display: block;
   width: 100%;
-  height: calc(var(--space-8) * 1.5);
+  height: var(--space-8);
   object-fit: contain;
 }
