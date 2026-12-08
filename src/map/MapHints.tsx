@@ -18,14 +18,15 @@ export function MapHints({ mode, drawError, buildingsShown, onDrawNew }: Props) 
       <div className={styles.status}>
         {drawError && <Alert tone="error" title={drawError} />}
         <div className={styles.hint}>
-          <p>{modeHints[mode]}</p>
+          <p className={styles.text}>{modeHints[mode]}</p>
           {mode === 'select' && (
             <Button variant="secondary" className={styles.action} onClick={onDrawNew}>
               Draw a new plot
             </Button>
           )}
-          <InfoTip label="How to move the map">
-            Drag to move. Scroll to zoom. Right-drag or Ctrl + drag to turn and tilt.
+          <InfoTip label="How to use the map">
+            {modeHints[mode]} Drag to move. Scroll to zoom. Right-drag or Ctrl + drag to turn and
+            tilt.
           </InfoTip>
         </div>
       </div>

@@ -238,10 +238,10 @@ it('puts drawing, layers, focus and the 2D or 3D switch in one toolbar, in that 
 it('shows the hint for the current mode and offers a new plot while selecting', () => {
   const onModeChange = vi.fn()
   const view = render(<MapView mode="polygon" onValidation={vi.fn()} onModeChange={onModeChange} />)
-  expect(screen.getByText(/Click to place each corner/)).toBeTruthy()
+  expect(screen.getAllByText(/Click to place each corner/).length).toBeGreaterThan(0)
   expect(screen.queryByRole('button', { name: 'Draw a new plot' })).toBeNull()
   view.rerender(<MapView mode="select" onValidation={vi.fn()} onModeChange={onModeChange} />)
-  expect(screen.getByText(/Click an edge to mark the road/)).toBeTruthy()
+  expect(screen.getAllByText(/Click an edge to mark the road/).length).toBeGreaterThan(0)
   fireEvent.click(screen.getByRole('button', { name: 'Draw a new plot' }))
   expect(onModeChange).toHaveBeenCalledWith('polygon')
 })
