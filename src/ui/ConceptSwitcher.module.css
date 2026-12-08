@@ -83,3 +83,10 @@
   height: var(--space-8);
   object-fit: contain;
 }
+
+.summary {
+  margin: 0;
+  font: var(--type-body-s);
+  color: var(--color-muted);
+  text-align: center;
+}

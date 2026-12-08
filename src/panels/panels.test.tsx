@@ -326,3 +326,8 @@ it('puts the dock under the map and the assessment panel after them', () => {
     screen.getByRole('heading', { name: 'Checks' }),
   ])
 })
+
+it('shows floors, GFA and FAR on each concept card', () => {
+  render(<ConceptsPanel store={fixtureStore()} />)
+  expect(screen.getByText('8 floors | 8,512.00 m² | FAR 4.26')).toBeTruthy()
+})

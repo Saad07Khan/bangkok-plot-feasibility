@@ -7,6 +7,7 @@ export type ConceptOption = {
   fits: boolean
   note: string | null
   picture?: string
+  summary?: string
 }
 
 type Props = {
@@ -47,6 +48,7 @@ function ConceptCard({
           alt={`${option.name} concept picture`}
         />
       )}
+      {option.summary && <p className={styles.summary}>{option.summary}</p>}
       {option.note && <p className={styles.note}>{option.note}</p>}
     </li>
   )
